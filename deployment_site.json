@@ -1,0 +1,11 @@
+{
+  "data_root": "data",
+  "python": ".venv/Scripts/python.exe",
+  "backbone": "assets/dinov2-with-registers-base",
+  "aoi_inbox": "{data_root}/tri/inbox/aoi",
+  "json_output": "{data_root}/tri/output",
+  "manual_review_root": "{data_root}/manual_review",
+  "initial_ok_root": "{data_root}/initial_ok",
+  "chiprc_host": "127.0.0.1",
+  "chiprc_port": 8011
+}

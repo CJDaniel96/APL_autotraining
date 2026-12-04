@@ -1,0 +1,38 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": "Retire obsolete install lists and disabled launchers; update the surviving references and startup verification",
+  "files": {
+    "deployment\\live.py": {
+      "before_sha256": "9f4e90200768a9877f43bcd4ac4dd3d1df5d088eecb7c60449ff3fd34b38d197",
+      "sha256": "f6fdc52665c53f8eece1c2e612860890a80705f6f59ab250b266d56fb938c491"
+    },
+    "tools\\data_root_bootstrap.py": {
+      "before_sha256": "5f171ebe0f626e87e420939b75d756ca7308ca0de610450aa2cdd14bcc1f82c2",
+      "sha256": "b7842df17c38dc2373b342002ec870b04270bc177d6542bdde0a3874604dfd39"
+    },
+    "deployment\\apl_test.py": {
+      "before_sha256": "4d5bf777bbcea04877d63718d8753165ae8d14e44dab197cab5a0342fe8c7418",
+      "sha256": "f92666d468bc8b5a0d8b1d2357f11c8a4f097b96ecb7e3e761a61aa274244116"
+    },
+    "autotraining\\evaluate.py": {
+      "before_sha256": "8c67766e8a37d6d8bb7ca60ffd25dd947a028362b64fe6b9735883d7145846b8",
+      "sha256": "41c645617502576acce58f5f953efac39fcace714ba8137f7df2b3ba9de966f7"
+    },
+    "launchers\\31_Evaluate_XML_RS.bat": {
+      "before_sha256": "650725f096ae55fd7d42dbb4a28da934f41f78577e9260a84ade70d71eb2806e",
+      "sha256": "de01693ce6a8da5b2313c6434b018d6430074b28ed5749a0e584438ca8bf56d2"
+    }
+  },
+  "removed_verified_files": {
+    "autotraining\\requirements.txt": "52754d859820e2541d8f65a619fa5191b6dc0e5976934c184d13e4b4f4fe7c08",
+    "autotraining\\requirements-evaluation.txt": "1bb4929dc3c5cf514a7c157febf897f52d1c97c388a9f61e17747bad811d1359",
+    "03_APL_Simulate.bat": "990af6567f997840dc46c0f51b03ad4b6db19faabf0131a1ad3bf2c73cde3747",
+    "11_APL_Send_AOI.bat": "990af6567f997840dc46c0f51b03ad4b6db19faabf0131a1ad3bf2c73cde3747",
+    "12_APL_Send_RS.bat": "990af6567f997840dc46c0f51b03ad4b6db19faabf0131a1ad3bf2c73cde3747",
+    "31_Production_XML_RS_Report.bat": "6f7c5fc2c433592e91f77bf737902fc6dd9b9d026cdd8c125cb168e23d5a638e",
+    "32_Production_Current_Model_Report.bat": "6f7c5fc2c433592e91f77bf737902fc6dd9b9d026cdd8c125cb168e23d5a638e",
+    "run_01_prepare.ps1": "47536694aa864a6efb187fde17f4e707887fd003d458c9c4e666322bf9622a5f",
+    "run_03_simulate.ps1": "47536694aa864a6efb187fde17f4e707887fd003d458c9c4e666322bf9622a5f",
+    "run_history.ps1": "47536694aa864a6efb187fde17f4e707887fd003d458c9c4e666322bf9622a5f"
+  }
+}

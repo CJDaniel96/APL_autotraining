@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "copied_from": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\KS_fastv9_38T_clean_replay_20261023",
+  "scope": [
+    "DINO tokens-only inference",
+    "synchronous in-process review sampling",
+    "bounded original-batch CPU/GPU overlap"
+  ],
+  "files": {
+    "autotraining\\inference.py": {
+      "before_sha256": "47484757c521f766563656f521c4d73a642fadc1563f23a78bac8becde23f652",
+      "sha256": "682fd0884ee44a1a0fa200607f8d5a2c6c51c0c050e7c0be73248b6c4807587d",
+      "clean_source_sha256": "47484757c521f766563656f521c4d73a642fadc1563f23a78bac8becde23f652"
+    },
+    "autotraining\\production_registry.py": {
+      "before_sha256": "c8d75eae27edf7d299bede09e54c893162494b377b54aeed2e311da29d9a555f",
+      "sha256": "2597b3fdab2eca7fdb37859cdfcad315f876040d284735f347f3106974a92f43",
+      "clean_source_sha256": "c8d75eae27edf7d299bede09e54c893162494b377b54aeed2e311da29d9a555f"
+    },
+    "autotraining\\production_runner.py": {
+      "before_sha256": "6a7e1d5a244f15c2ed79e7f3ce91e7d80cac67b96f5df3329a4554ffc18dc65d",
+      "sha256": "3619006ea77aea854e093f82ee63fdd5bfedd01fdf9f6c67d4ba5ad3753fbeb3",
+      "clean_source_sha256": "6a7e1d5a244f15c2ed79e7f3ce91e7d80cac67b96f5df3329a4554ffc18dc65d"
+    },
+    "autotraining\\review_sampler.py": {
+      "before_sha256": "682e6d0a89b87a0168b8e18e3cb772043f7e31a74fba0251dcd56be35b58187a",
+      "sha256": "b482e3bd1db859e55a260c8e47bc1f276057713dc16b55b7d35377cc6ca90814",
+      "clean_source_sha256": "682e6d0a89b87a0168b8e18e3cb772043f7e31a74fba0251dcd56be35b58187a"
+    },
+    "autotraining\\subspacead\\core\\extractor.py": {
+      "before_sha256": "2cc44518f1227fdbb607409e61bbc79d3ec1dc5ba83e77b474a058112dc84a02",
+      "sha256": "bb040b8677b9805188d2f777dbcb7b94efb5c1240f3f7b48003e26062061cec0",
+      "clean_source_sha256": "2cc44518f1227fdbb607409e61bbc79d3ec1dc5ba83e77b474a058112dc84a02"
+    },
+    "TIMING_README.md": {
+      "before_sha256": "95c894c274bddc2e358aed8e15f2f11c1245bac56c4fe4fe81502c67eefd6c19",
+      "sha256": "9a15aef16929c0f89cf005f22b161282534e1714ca0fb5b2dd2423fef35ee04a",
+      "clean_source_sha256": "95c894c274bddc2e358aed8e15f2f11c1245bac56c4fe4fe81502c67eefd6c19"
+    },
+    "deployment\\inference_host.py": {
+      "before_sha256": "56999a7bb38983ffa259a35d3bdc75bc06414d99a8b0ad5a0af4f9929f9aef6e",
+      "sha256": "750a0a3afdda18fce08ed5bf57d21d2a981e4bd914d20e0dd13d3329a9970d4b",
+      "clean_source_sha256": "56999a7bb38983ffa259a35d3bdc75bc06414d99a8b0ad5a0af4f9929f9aef6e"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "a9d727f12d288c7007a575739be7b386be056783f410076550ed6b07ae72ce54",
+      "sha256": "1531293fe4a0053df1a970a17b1725aa1fe3868e842259435617833438a189a4",
+      "clean_source_sha256": "a9d727f12d288c7007a575739be7b386be056783f410076550ed6b07ae72ce54"
+    },
+    "四日常駐模擬_zh-TW.md": {
+      "before_sha256": "f3714ff7b098029e1931267330527770d1e162d513d4935a3a38c6d9cb12288d",
+      "sha256": "c768fa0523e5c0d8d6a4491887590ea4566aa4b2e16397427f31670e0f719164",
+      "clean_source_sha256": "f3714ff7b098029e1931267330527770d1e162d513d4935a3a38c6d9cb12288d"
+    },
+    "初始建模與常駐服務_zh-TW.md": {
+      "before_sha256": "b648ed1b7c07e59f10ce4ba73a6c84a44546d998549680474d435e6e7221ad39",
+      "sha256": "55b2f20d851542c8facbd52a0df67ff5ea8a81a0a5c57b1cbdeb5ad28d0d83e1",
+      "clean_source_sha256": "b648ed1b7c07e59f10ce4ba73a6c84a44546d998549680474d435e6e7221ad39"
+    },
+    "autotraining\\inference_pipeline.py": {
+      "before_sha256": null,
+      "sha256": "8f57eaf5827da85bdb308cc1067e1e97351866a0b2a9fd3468854816bc31b3f0",
+      "clean_source_sha256": null
+    },
+    "autotraining\\tests\\test_extractor_tokens_only.py": {
+      "before_sha256": null,
+      "sha256": "f6ad869d4bab0374d8ea2b327693e6693960224723e3c470afe24135f6b420dc",
+      "clean_source_sha256": null
+    },
+    "autotraining\\tests\\test_inference_pipeline.py": {
+      "before_sha256": null,
+      "sha256": "79afc5b61d794af0329705f5bbd5bf3923b9805d62597018b07bc4f45cbcd576",
+      "clean_source_sha256": null
+    },
+    "tests_deployment\\audit_real_ks.py": {
+      "before_sha256": null,
+      "sha256": "414fa9e21540071b0c8ac275105e8428535be403d09b50fce34473729eaf0c40",
+      "clean_source_sha256": "414fa9e21540071b0c8ac275105e8428535be403d09b50fce34473729eaf0c40"
+    },
+    "tests_deployment\\audit_real_ks_xml_export.py": {
+      "before_sha256": null,
+      "sha256": "5da76b5b102b3f1d799ce6e9fc8845dc86fff6c4ccb082250f43e36366d22052",
+      "clean_source_sha256": "5da76b5b102b3f1d799ce6e9fc8845dc86fff6c4ccb082250f43e36366d22052"
+    },
+    "tests_deployment\\test_bootstrap_requests.py": {
+      "before_sha256": null,
+      "sha256": "7159f3775f68a76d0727d6f3e307bc355049228cf7c5f7d294b0c5185df14c72",
+      "clean_source_sha256": "986f66e7d54131a74d87fbf2c54b325a3a579b321ead433d640ad6a13c099044"
+    },
+    "tests_deployment\\test_configurable_policy.py": {
+      "before_sha256": null,
+      "sha256": "252ae5f82bbd17d24d99b51dd15f37396114dbc7aace83a08321a2e3b59e8dc8",
+      "clean_source_sha256": "252ae5f82bbd17d24d99b51dd15f37396114dbc7aace83a08321a2e3b59e8dc8"
+    },
+    "tests_deployment\\test_inference_session.py": {
+      "before_sha256": null,
+      "sha256": "b861b70d9eab31edcc7347571631dfcf206455acc80ec05490295bae84ced20b",
+      "clean_source_sha256": "b861b70d9eab31edcc7347571631dfcf206455acc80ec05490295bae84ced20b"
+    },
+    "tests_deployment\\test_live_multimodel.py": {
+      "before_sha256": null,
+      "sha256": "4373983be3d214ff873042e143f7fcc8c5f2406029ec580df065eebfedc4e1bf",
+      "clean_source_sha256": "b9e5fa20a3cf716fa3150e1907cfe20fb0cec7c29ebfaf7d6808c7cc404c81a9"
+    },
+    "tests_deployment\\test_prepare_source.py": {
+      "before_sha256": null,
+      "sha256": "1107d7bfb7b340ce8cb4f8248cc41925f65edeca7c01577a488c4291c4b70322",
+      "clean_source_sha256": "1107d7bfb7b340ce8cb4f8248cc41925f65edeca7c01577a488c4291c4b70322"
+    },
+    "tests_deployment\\test_update_requests.py": {
+      "before_sha256": null,
+      "sha256": "b7a0d9e0b63d844025834d31e0e4183653a30ed9989800e396cb052caa223d9b",
+      "clean_source_sha256": "b7a0d9e0b63d844025834d31e0e4183653a30ed9989800e396cb052caa223d9b"
+    },
+    "tests_deployment\\test_xml_export.py": {
+      "before_sha256": null,
+      "sha256": "d7cd31f301960d4ea3a5037815685a8f09331a0e33366e315a8a4cda932e6377",
+      "clean_source_sha256": "d7cd31f301960d4ea3a5037815685a8f09331a0e33366e315a8a4cda932e6377"
+    }
+  }
+}

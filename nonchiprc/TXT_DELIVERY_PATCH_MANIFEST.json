@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "kind": "txt_delivery",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "files": {
+    "deployment\\common.py": {
+      "before_sha256": "46b73c38a00117c2b564c82227e6a1c5c359bf42fc78bab470c149c62b56c899",
+      "sha256": "59830d31656567376ad864fb485914a17c169c26ee4053f4f1be5d5eba98867f"
+    },
+    "deployment\\receiver.py": {
+      "before_sha256": "5eae43fadad643f1c98124ab7f0f2cbe20b793cb5d5f5ea4bf506861436b4167",
+      "sha256": "f106eea1dbb7ba82550dc9d30d8792ae8c993441186dda19cd1f852ab7f294c2"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "bf4883801a768ed836f3e651973455fac0f46eec9f5e6f52d033342dd9a96bd4",
+      "sha256": "90c07d8477355252c1971757d7e451d0b45f0993d00d9b441cb5790125903054"
+    },
+    "deployment\\recovery.py": {
+      "before_sha256": "193c62b059c376fa1bf7386ba086ac88ee8a293d372a1fd8d1a91337014168f8",
+      "sha256": "a6d9d543d19711c4b2427bf8b04d8e52829bf0a565189af253b9f5d7085b93b3"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "839ce3d7c1b7b793ca6cadbf4d6fee8dc022c2c4992f098372522dcb32462685",
+      "sha256": "460b0cf22de346eeb12ee24e4ab14f866c2e1b9edad42d0a341684381c55e11e"
+    },
+    "deployment\\txt_export.py": {
+      "before_sha256": null,
+      "sha256": "1b4c6357c3dcc1e3bc35497db84c3665ba4beee71f718c4ab2041eb14fa834c9"
+    },
+    "deployment\\result_export.py": {
+      "before_sha256": null,
+      "sha256": "e77d7958f7e926da02a3ac963c37d2b9da2455a2dc2f876e760e7ed5daa7bdd3"
+    },
+    "tests_deployment\\test_txt_delivery.py": {
+      "before_sha256": null,
+      "sha256": "8d3fec490c7a12068729a846af548655a30d08da227027e95fc4dbf4f33e2444"
+    },
+    "TXT_DELIVERY_README_zh-TW.md": {
+      "before_sha256": null,
+      "sha256": "061a762152eb5548c86fa3a8ad70fc2a56be560e23c25dfad80ee6674f401e9d"
+    },
+    "40_Measure_Latency.bat": {
+      "before_sha256": null,
+      "sha256": "34edbf3be8d0e3abcdf90198f55444788370d4f6bcc367599c8a2051a9df3d5c"
+    },
+    "tools\\measure_latency.ps1": {
+      "before_sha256": null,
+      "sha256": "85388b4bcc2b7ab69731bf0fd64fa7d5a7f610b2426f98b225dfa7c64c43790f"
+    },
+    "40_Measure_Latency_使用說明.md": {
+      "before_sha256": null,
+      "sha256": "47ee23c88601da606877c5226e3274d72ef26c9283b07eaca096420b5a8b2d56"
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "created_at": "2026-10-25T01:09:15.833980+08:00",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": [
+    "durable per-component inference recovery",
+    "idempotent review and XML commits",
+    "frozen-RS update retry within original window",
+    "persistent entrypoint error log",
+    "isolated test fixtures independent of published live paths",
+    "persistent queue connections and recoverable temporary SQLite I/O failures"
+  ],
+  "files": {
+    "deployment\\worker.py": {
+      "before_sha256": "b9881adfdb353c1ee462cc86d8bf41682f1ec23bbb3c04e6e5fea5d1f398206f",
+      "sha256": "1ab568641a81aac3971bede2727ca2af5441253597ccbe056c1405a29a0f921e"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "e944a0a50d00503ee864a8190b455ec9a437107cb2d09a83eea4da62e1626bdf",
+      "sha256": "138653f1b6e8cf334e4b6016df58a283049ba9a1251202c887f8ec6b13840cc7"
+    },
+    "deployment\\update_requests.py": {
+      "before_sha256": "401d1a9c95cc4100a14a07396e96aa5ea8909c82e3bcc3ad1d9740ebee21c10b",
+      "sha256": "33d9a26732497b7f26f3c26db7d37e6619b126288421bfe9667ee7be5b7b58f9"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "1531293fe4a0053df1a970a17b1725aa1fe3868e842259435617833438a189a4",
+      "sha256": "ccb2537184011f0371530530ae131dda3fa0329a54aefaa93ad9a2fea94f11d5"
+    },
+    "autotraining\\production_runner.py": {
+      "before_sha256": "3619006ea77aea854e093f82ee63fdd5bfedd01fdf9f6c67d4ba5ad3753fbeb3",
+      "sha256": "c9c0a2c794cf41352589f9744c8ee6bc01fcfe061c8a9f71d73e81c2fb8e50a3"
+    },
+    "autotraining\\review_sampler.py": {
+      "before_sha256": "b482e3bd1db859e55a260c8e47bc1f276057713dc16b55b7d35377cc6ca90814",
+      "sha256": "40f3c882fb15196ed3a1fd80ddb93a48c6d60a53021f6905f14990feae677362"
+    },
+    "tests_deployment\\test_live.py": {
+      "before_sha256": "d73087a46ea9d16860d0024a2ffd70384a9b1412f90ebd0dc8f663a1cf791eba",
+      "sha256": "f3e04cf15fc53d4eb5387388619a9dd25dd7483f26ea63d9c2510d33d2e94c25"
+    },
+    "tests_deployment\\test_configurable_policy.py": {
+      "before_sha256": "252ae5f82bbd17d24d99b51dd15f37396114dbc7aace83a08321a2e3b59e8dc8",
+      "sha256": "8f329794432566929e4e96fabd4cc0ae5f8da1911be0166b5b3fffe054988f5f"
+    },
+    "tests_deployment\\test_prepare_source.py": {
+      "before_sha256": "1107d7bfb7b340ce8cb4f8248cc41925f65edeca7c01577a488c4291c4b70322",
+      "sha256": "ac44fa29fe89c802748899ce643fd6e1f58cba3f0f0b61665422e93a66ddb126"
+    },
+    "tests_deployment\\test_bootstrap_requests.py": {
+      "before_sha256": "7159f3775f68a76d0727d6f3e307bc355049228cf7c5f7d294b0c5185df14c72",
+      "sha256": "d825f1127d8c9264d1c8cf91a27f0e6d620877f800b52526b4b2267a2cf63844"
+    },
+    "deployment\\work_queue.py": {
+      "before_sha256": "1fcfc217dca1576468b2e401376176e6cb62294149de88b43960a49e143dacb0",
+      "sha256": "4359b3b787c7d5347766399c9a7b8ae55e933abbc97e3a5bf939f5a3255f024f"
+    },
+    "deployment\\receiver.py": {
+      "before_sha256": "13daece6998fd69f8171f5210ed02854dd40b1e6b5fc739a778c1d9c0b955baf",
+      "sha256": "1d25d648c3f6838833c874ff6d1c88ff40f99231b4ce790f8db1b8a787d18316"
+    },
+    "deployment\\receiver_service.py": {
+      "before_sha256": "96ac60f6bc79a77e545c5708def6f4f74c1c644d63c48dbd149da1b9f7458597",
+      "sha256": "9aca1b0c25a4c1c58be342d448a4d8a8ee2c47b70a4f606718b04a47f8b19797"
+    },
+    "deployment\\recovery.py": {
+      "before_sha256": null,
+      "sha256": "0ad5dc02f0be0ed03a44c1d9262155ae1002303052c070447edc6c8b0af4f360"
+    },
+    "deployment\\database_retry.py": {
+      "before_sha256": null,
+      "sha256": "451a784c1ba826e412c3d68d6b7e51f20a964f81984b76233fb2f6015d7781db"
+    },
+    "autotraining\\inference_recovery.py": {
+      "before_sha256": null,
+      "sha256": "4014913494885fa99f848d1810b36815fec53c8c4bfd76afe7b5aa8ed2dccd1a"
+    },
+    "tests_deployment\\test_recovery.py": {
+      "before_sha256": null,
+      "sha256": "d92ad42e6e20f9dc62a057297dfb7c3a43894ea3c84f953ec18c932a17314855"
+    },
+    "tests_deployment\\test_database_retry.py": {
+      "before_sha256": null,
+      "sha256": "aa40f96f6c7a54cc820256442bf442319ef596a0ebb02e970894c02203ac2742"
+    },
+    "中斷恢復_zh-TW.md": {
+      "before_sha256": null,
+      "sha256": "69c23f73b0f98793e9dc394208c2c2623f70355aca17a6db91a6387141854190"
+    }
+  }
+}

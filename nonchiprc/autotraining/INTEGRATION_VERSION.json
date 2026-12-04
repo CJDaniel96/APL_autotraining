@@ -1,0 +1,38 @@
+{
+  "package": "fastv9",
+  "integration_version": "fastv9-continuous-retraining-1.0",
+  "created_at": "2026-10-06T17:02:17+08:00",
+  "upstream_source": "D:\\SX_STI\\SubspaceAD-main\\雙通道_new\\BiCov_v2_3_journal_release",
+  "upstream_release": "BiCov v2.3 Region-coherent",
+  "upstream_model_format": "bicov_deployment_bundle",
+  "upstream_model_version": 1,
+  "model_unit": [
+    "product",
+    "component",
+    "detector_backend"
+  ],
+  "multi_model_registry": "aoi.production.model_registry v4 with backend-independent adaptation incidents plus active/candidate and per-version Threshold/Stable/deployment lifecycle",
+  "threshold_calibration": "OK-only: >=5 held-out unique OK, integer empirical overkill budget tiered by count (<=20: 10%; 21-50: 5%; >50: 2%); NG: unchanged min_total_error; no step cap",
+  "initial_threshold_policy": "v4 count-aware training; OOF gap_interpolation disabled; min_quantile_robust with existing train-self bounds",
+  "production_config": "shared JSON for train/review/review-queue/model/calibration roots, panel default backend and component overrides",
+  "review_sampling": "three-tier CALIBRATING then Stable-COLLECTING then MONITORING sampling for predicted NG, near-threshold and random predicted OK; unused quota flows to the next tier, with history-balanced rotation and model-version-aware SHA-256 deduplication",
+  "review_cycles": "review queue and confirmed review are isolated by product/component/review_cycle; threshold calibration prefers candidate then active, and Stable construction consumes only the approved model cycle; legacy flat review data is treated as initial",
+  "review_production_date": "daily inference persists an explicit production_date in summary.json; the sampler uses metadata or exact date-folder fallback and refuses ambiguous dates",
+  "inference_routing": "explicit CLI identity wins; otherwise XML/JSON metadata, exact registered folder names and strict registered filename matching are used; unresolved or mixed components fail closed; real-time date finally falls back to the local system date",
+  "subspacead_threshold": "global_ratio has its own pseudo-OK or LOO/OOF count-aware threshold stored in the .bicov manifest",
+  "daily_archive_manifest": "AutoFinetune history/Daily bridge disabled; normal inference results remain",
+  "product_runner": "one product/date entry point discovers registered component folders, isolates component failures, runs one Active model by default and reuses one DINO backbone instance; full candidate Shadow is opt-in",
+  "lifecycle": "READY holds threshold unless new confirmed NG arrives or retraining is required; initial and candidate calibration remains enabled; Stable/Monitoring bridge disabled",
+  "hard_ok_retraining": "model-NG/human-OK images are SHA-matched and deterministically split 80% candidate training and 20% holdout; easy confirmed OK and all confirmed NG remain calibration-only",
+  "automatic_retrain_workflow": "unlimited attempts with preserved first gate and >=10 new confirmed OK plus strictly >30% overkill for every later attempt; counts are retained, reviewed hashes prevent duplicate triggers, candidates use unchanged promotion rules, confirmed NG bypasses READY for min_total_error calibration",
+  "existing_model_import": "validated BiCov/SubspaceAD .bicov or trusted Anomalib PatchCore .pt copy, SHA-256 verification, versioned import manifest and safe active/candidate registry registration",
+  "dataset_layout": "auto-detect product/component/OK or component/OK; review supports matching OK/NG layouts",
+  "training_backends": {
+    "bicov_v2_3": "ready",
+    "subspacead": "ready via the formal bundle Global SubspaceAD channel",
+    "patchcore": "ready via Anomalib 2.5 Torch export; component-level training, inference, heatmap, registry, import and review-threshold scoring"
+  },
+  "note": "The earlier bicov.subspacead.model prototype is not compatible with this formal BiCov release.",
+  "mode": "autotraining_only",
+  "copied_from": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_系統_bicov_v2_3_fast_v7"
+}

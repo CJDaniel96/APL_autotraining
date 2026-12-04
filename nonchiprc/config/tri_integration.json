@@ -1,0 +1,73 @@
+{
+  "type_rules": "config/type_routes.json",
+  "poll_seconds": 0.1,
+  "retry_seconds": 5,
+  "archive": {
+    "enabled": true,
+    "root": "archive/tri_completed",
+    "delay_seconds": 30,
+    "files_per_tick": 4,
+    "budget_ms": 20,
+    "retry_seconds": 10,
+    "max_attempts": 6,
+    "chiprc_state_db": "{data_root}/chiprc/runtime/jobs.sqlite3"
+  },
+  "runtime": {
+    "work_budget_ms": 20,
+    "recovery_budget_ms": 2,
+    "recovery_entries_per_tick": 128,
+    "max_retry_attempts": 8,
+    "fallback_recovery_seconds": 30,
+    "plan_cache_entries": 256
+  },
+  "identity": {
+    "barcode_attribute": "Barcode",
+    "allow_single_board_sn": true
+  },
+  "image_mapping": {
+    "prefixes": []
+  },
+  "paths": {
+    "aoi_inbox": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\tri\\inbox\\aoi",
+    "rs_inbox": "tri/inbox/rs",
+    "jobs": "tri/jobs",
+    "state": "tri/state",
+    "staging": "tri/staging",
+    "json_output": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\tri\\output"
+  },
+  "systems": {
+    "nonchiprc": {
+      "aoi": "engine/inbox/aoi",
+      "rs": "engine/inbox/rs",
+      "results": "tri/results/nonchiprc"
+    },
+    "chiprc": {
+      "aoi": "tri/branches/chiprc/aoi",
+      "rs": "tri/branches/chiprc/rs",
+      "results": "tri/results/chiprc"
+    }
+  },
+  "light_mapping": {
+    "filename_suffix": {
+      "solderlight": "solderlight",
+      "uniformlight": "uniformlight",
+      "lowanglelight": "lowanglelight"
+    },
+    "by_filename": {},
+    "camera": {}
+  },
+  "merge": {
+    "window_output": "xml_names_empty_status",
+    "format": "type2",
+    "box_name": "",
+    "component_light_rule": "any_ng",
+    "response_timeout_seconds": null,
+    "incomplete_result_policy": "omit_unjudged"
+  },
+  "nonchiprc_result_policy": "available_models_v1",
+  "review_ingress_enabled": false,
+  "defect_filter": {
+    "enabled": true,
+    "rules_file": "config/3d_defect_exclusions.json"
+  }
+}

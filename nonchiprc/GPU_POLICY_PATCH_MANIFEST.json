@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": [
+    "default concurrent GPU execution",
+    "no execution mutex or inference-backlog admission in concurrent mode",
+    "cooperative mode retained explicitly",
+    "unchanged model math,precision,batches and publication checks"
+  ],
+  "backup": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\.codex_staging\\gpu_concurrent_20261025_1608\\backup",
+  "files": {
+    "autotraining\\gpu_gate.py": {
+      "before_sha256": "87d3e30d39a373c85e63e86d1c3638a4238764e41083decb91b2aade35c06ab9",
+      "sha256": "6566c2bf9932ef7b59df57d9196eb5a16509c81672d313f34ecddab170138d2f"
+    },
+    "config\\deployment_欄位說明_zh-TW.md": {
+      "before_sha256": null,
+      "sha256": "c3592d087ee934ba32f99ed879c362ef3c2075ad4a5cf16e4869fd89041fa7a6"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "75865ede818d8ad7328669308733da46fc22cedcfb271fbe6e61129208d515aa",
+      "sha256": "cc3240531c9f444b540f928e506bc97032b92e750aae33cc320ae6d7e6cac12b"
+    },
+    "deployment\\common.py": {
+      "before_sha256": "5b11dca7e288278b418e3e085dca43cd96b73b1ab3015fa196ccb79701a8776d",
+      "sha256": "2bc68a83abffb814a582723f52232981bf5f2e511b964dfdf85c604d4d851d36"
+    },
+    "deployment\\inference_session.py": {
+      "before_sha256": "8e47d56cc2297a9be8ec71b8152f6e0e154bd152f8d0a90a95ac29ea4d459d3c",
+      "sha256": "3947e3e5036e4391af76bbacf3e90673cdcdf4d57d221d8c08fd12ed5ff24043"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "c20bd8222d4c36c0212ac6c8a3867bc44e77737a5255e969228404759f0160d5",
+      "sha256": "669b29a248dca41d94fc5a93d2f5a8e2005b4d7ab9862ac511cb00787012697d"
+    },
+    "deployment\\runtime_console.py": {
+      "before_sha256": "1d28a26e389dc68feff3c8fa3f654a1e5e623b0aebc01a77384aa32dfe909d2c",
+      "sha256": "bc34687520dae4a2ec3d8bd8ba28b4e5f8dcc1e1b92072f2811a91fabdaeebc1"
+    },
+    "tests_deployment\\test_gpu_policy.py": {
+      "before_sha256": null,
+      "sha256": "cc416f68354d17e912348c5d950edd954f3592568ed16fce17c07d8e36dbb045"
+    },
+    "tests_deployment\\test_live_multimodel.py": {
+      "before_sha256": "4373983be3d214ff873042e143f7fcc8c5f2406029ec580df065eebfedc4e1bf",
+      "sha256": "c4bd236ee9cfd516c1a6c11227fd982a9477af4a42ca02af881042ca80664ecb"
+    }
+  }
+}

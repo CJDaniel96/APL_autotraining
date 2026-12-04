@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "date": "2026-11-04",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": [
+    "SubspaceAD token-only inference stops at last requested feature layer",
+    "Bounded per-XML model prefetch and one CPU scorer; ordered IO and completion",
+    "Validate JSON switches and keep original batch sizes, precision, thresholds and full BiCov path",
+    "Program-only package omits registered development tests"
+  ],
+  "files": {
+    "autotraining\\inference.py": {
+      "before_sha256": "25b513eab82028cfa3c295c2b0738fb965829599cb86855a333fb7e76fe084bd",
+      "sha256": "088dc4a6be58b2d551536f207e75648640de01f4625f4d21cfdf66c23ef545f9"
+    },
+    "autotraining\\inference_multimodel.py": {
+      "before_sha256": "87e53f457ec14093e8eba91ab149772eec73ea3ed3cef622bd39ad4bf9b861aa",
+      "sha256": "9f3eec2865f727813460f9d716dd0c2edf09b7b232fb50767d1d5a447d371d5a"
+    },
+    "autotraining\\inference_pipeline.py": {
+      "before_sha256": "8f57eaf5827da85bdb308cc1067e1e97351866a0b2a9fd3468854816bc31b3f0",
+      "sha256": "188d6c4f8f9eb466b34e97dbdf20ca731a05ea08638e2b2aac0bfe5aa751f608"
+    },
+    "autotraining\\production_runner.py": {
+      "before_sha256": "c9c0a2c794cf41352589f9744c8ee6bc01fcfe061c8a9f71d73e81c2fb8e50a3",
+      "sha256": "3f5cc2e358aeae8fda036a5c401888b986e162d1b2ff5f7e479e86acbc0e3780"
+    },
+    "autotraining\\subspacead\\core\\extractor.py": {
+      "before_sha256": "bb040b8677b9805188d2f777dbcb7b94efb5c1240f3f7b48003e26062061cec0",
+      "sha256": "17eab8b347b25cf4f7bed76adb153835b09cd29c3432d897061945c45770d20d"
+    },
+    "deployment\\common.py": {
+      "before_sha256": "332d95dd8064c63b241ac4b62ffa82284c6e1f673e18c286e9109c017e617dbd",
+      "sha256": "24221f7019994b5ae73c55fc64f461abea565c9c7812db1f5d606b83b2a2ce02"
+    },
+    "deployment\\inference_host.py": {
+      "before_sha256": "750a0a3afdda18fce08ed5bf57d21d2a981e4bd914d20e0dd13d3329a9970d4b",
+      "sha256": "f60bbd26e435aff431fc4e40ab4c3edcb5de1017a74eb94e3a47a284096c6426"
+    },
+    "deployment\\inference_options.py": {
+      "before_sha256": null,
+      "sha256": "53cb945d3530a98935d1affc095e586b9cba412715cf954a2014f84e20cfd120"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "95053edba1fc45e035aed4ce54792e4652594ebc357093854a3c93a6cb67c4ea",
+      "sha256": "52a54e2c205d694bf9b5b9ca3565bf2bf91d7dd6004686954c2d6941efdd5ecb"
+    }
+  },
+  "removed_verified_files": {
+    "tests_deployment\\test_txt_delivery.py": "c31a026c8781342176ca011722193725457b158855aef0230a686bc952ebe2de",
+    "tests_deployment\\test_line_adapter.py": "05a1d328adcdc748621ea8fcd286a56f11c84df0cd874ee9e94e5aab0d37858a"
+  }
+}

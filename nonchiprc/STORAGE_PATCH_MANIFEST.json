@@ -1,0 +1,54 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": "immutable review image sharing, on-demand trace index and reference-checked archive maintenance only",
+  "files": {
+    "autotraining\\review_sampler.py": {
+      "before_sha256": "22555e2d883a5737cf48703b0904c66e5742ad1122fac45694d7a4c56ca99825",
+      "sha256": "b6a7c404f88f659439b8f24bb90081314bec32bb6eaf85c891ec2a4e1e79f596"
+    },
+    "autotraining\\immutable_image_storage.py": {
+      "before_sha256": null,
+      "sha256": "10d70b2bc3bd8e859374e2ad1d64a53ab34c655aa1e8b76b829fe7faa5bf19fb"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "7c36692a4a6e091f8c0bba3bea5c09d51fac08876ec8932ec3ee03083b061170",
+      "sha256": "8b6868b9378aedf30f3697f6da6be702849d8f9e5e7f8bf2172cc6bd48604455"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "7f078c8746d6b1a6b7254b3b896d0ad1fd8475c2788999c7ace9e2a0024f9de4",
+      "sha256": "5e51ea07d9928d34e43ac39401e7d779e26e1bcb106305b74d6ff615503385c1"
+    },
+    "deployment\\storage_io.py": {
+      "before_sha256": null,
+      "sha256": "d3ae37a8c1d72b7ade6f0d6e023b25b87d620b173575a4e49cd860c858d4aa17"
+    },
+    "deployment\\image_trace.py": {
+      "before_sha256": null,
+      "sha256": "ebfcc1589bfb08935fff36b846e1042dd4554bb2c04fddbbba7e521fa2474aab"
+    },
+    "deployment\\storage_cleanup.py": {
+      "before_sha256": null,
+      "sha256": "60886e4b3e0a5e1e06a191ab3d8021888fc223507cfc336f62ecc29c8a71d68b"
+    },
+    "deployment\\storage_tools.py": {
+      "before_sha256": null,
+      "sha256": "8e45f3f421d48abb80f27b2511e6fac8028aef75c81cbd89ee5b8d4e95a04a3b"
+    },
+    "launchers\\_Run_Storage.bat": {
+      "before_sha256": null,
+      "sha256": "a154f4148a3217caf1a0359e89a293f094c869a957a311dcd6ad8502c85368d6"
+    },
+    "launchers\\35_Find_Image.bat": {
+      "before_sha256": null,
+      "sha256": "a31d1c20cd596cf57a00b41363c560191b64dae33f80c5491433c45c6bcc8d62"
+    },
+    "launchers\\50_Preview_Storage_Cleanup.bat": {
+      "before_sha256": null,
+      "sha256": "34bc5ea6142d6c0e5d9e81a9d6be7629280e5cd169f8928060845666cb01a017"
+    },
+    "tests_deployment\\test_storage_v4.py": {
+      "before_sha256": null,
+      "sha256": "75a1f24caf918ddbe1b1d85147d0959f5f4bc1bd9b1ea19113b29e5f1f358048"
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "kind": "independent_rs_adapters",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "files": {
+    "02_Collect_Initial_OK.bat": {
+      "before_sha256": null,
+      "sha256": "26f1ba8353a0571caff772b84f60a4f1c65542e43bce3100faed4395ecfe1794"
+    },
+    "32_Production_Current_Model_Report.bat": {
+      "before_sha256": null,
+      "sha256": "df6c9b81ba048d4be826ec2559b938ebb330f5eef279d034392f6454e8c35497"
+    },
+    "deployment\\common.py": {
+      "before_sha256": "24221f7019994b5ae73c55fc64f461abea565c9c7812db1f5d606b83b2a2ce02",
+      "sha256": "de8ad5baea9f78170385e4a6214144b2079b7746284a00458757a537469fe700"
+    },
+    "deployment\\current_model_evaluation.py": {
+      "before_sha256": null,
+      "sha256": "f24ddb38829671b08ca1934a7d59f777f339b7778ba30f3128650c75cd60a322"
+    },
+    "deployment\\feedback_index.py": {
+      "before_sha256": "46be5ed0dfb64547ee1b44e78940256692e1ab63f21b40ba40e4059545e3d1a1",
+      "sha256": "abc50439b8a3eb921f29d4f4b9754edf6046dc14ec82d10843fe20a9ab66baca"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "52a54e2c205d694bf9b5b9ca3565bf2bf91d7dd6004686954c2d6941efdd5ecb",
+      "sha256": "600c872aa134fcdaedbe9a060a64f198f9a9a1c3199433ee5eba649e9ce15582"
+    },
+    "deployment\\offline_txt_results.py": {
+      "before_sha256": "694bc218e31c8001a2da80f3f128c0d88f91a2e57f7a8b6d785661d195668bd8",
+      "sha256": "704089dd4f00e08b2b3d9dd72f031943326252cfdfe9c4f2a87ef3bddfca9eed"
+    },
+    "deployment\\offline_xml_rs_report.py": {
+      "before_sha256": "8cd353a76dac737f8e499693a1a0386f426707c7ed51c1b1550860f0319ef689",
+      "sha256": "8ac700aef818fb636bbbadfbf6d3ac6488ad097996d352e329c9d6efc4dff043"
+    },
+    "deployment\\receiver.py": {
+      "before_sha256": "3a81f54c8a8a44639938fab20bf429ed627cb8cee9ec39fd5454e18b83a543cc",
+      "sha256": "38f8ce1f8e3214f8c72cf55d981b46649e1531e287817ec1fa98da5f1edc3e97"
+    },
+    "deployment\\rs_adapter.py": {
+      "before_sha256": null,
+      "sha256": "c7aca8c1a80431a6692160136e58a9d30d40aec34768d18dec01133b0483b21a"
+    },
+    "deployment\\rs_evidence.py": {
+      "before_sha256": null,
+      "sha256": "77735da243d314af303187041d607a7f6392940020f448ea09249b090ff78512"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "90c07d8477355252c1971757d7e451d0b45f0993d00d9b441cb5790125903054",
+      "sha256": "e77d38f16a6a25d10546d37d5497f9e421d0cc0245c09c2733b34def73bfd71d"
+    },
+    "deployment\\adapters\\ks.py": {
+      "before_sha256": "5d1714d5a339751f5fd824df758a6957e3dcb5e7984d88826f6758ba7f5b3cc4",
+      "sha256": "5b99575861ce4cf5ee43185dff3b1ba0b06cb9aba4e5491b042fdd6e19f98ac9"
+    },
+    "deployment\\rs_adapters\\bak.py": {
+      "before_sha256": null,
+      "sha256": "9343ccf4a1675ef3ea39f76f8577de5e39d7a7a642fef196d3ec0b225795ecfd"
+    },
+    "deployment\\rs_adapters\\legacy.py": {
+      "before_sha256": null,
+      "sha256": "fc855f5a661ecf499c816d9d4b801ff76623d2f81f98b79eee96f879e7c5941e"
+    },
+    "deployment\\rs_adapters\\__init__.py": {
+      "before_sha256": null,
+      "sha256": "e392dd78cfff70489425b4ad24592a6047930ce174d32fb9514cfe324109cb27"
+    },
+    "tools\\collect_initial_ok.py": {
+      "before_sha256": null,
+      "sha256": "3041b51787c7e4ce50d77effbca1e8283356fac69516d3da5472eb9cac3b33c9"
+    },
+    "tools\\current_model_report.ps1": {
+      "before_sha256": null,
+      "sha256": "6c1ed64a36d17e3ec8fb93cb39050a14b1c8a3464b79671364c18d5696152729"
+    },
+    "tools\\data_root_bootstrap.py": {
+      "before_sha256": "2d8afa862e0d7293ba55e125aa3b6e1d0df86a1d97bdd81daad2e123c680a3be",
+      "sha256": "67bf3e4a8829e7eae95b75a9293320d4c35fac5a57b836ab2f551c40aa8db02c"
+    },
+    "tools\\ok_collector\\collect_ok.py": {
+      "before_sha256": null,
+      "sha256": "eb50b88ca2b7ecdfb806d5540e232a0559800bb2f1111e5db955519f71794cf4"
+    }
+  },
+  "note": "Legacy RS preserved; explicit Bak labels, standalone collector and verified startup guard. No model math changes."
+}

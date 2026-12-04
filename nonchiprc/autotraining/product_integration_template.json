@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "mode": "autotraining_only_fast_v8",
+  "note": "AutoFinetune integration is unavailable in this release.",
+  "retraining": {
+    "max_adaptation_rounds": 0
+  },
+  "continuous_update": {
+    "policy": "fastv9",
+    "resume_finalized": true
+  }
+}

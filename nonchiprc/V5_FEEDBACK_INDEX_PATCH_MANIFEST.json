@@ -1,0 +1,79 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "baseline_backup": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\.codex_staging\\finalv5_before_feedback_index_20261029_143442",
+  "scope": "Incremental immutable RS joins, pending-only update/request polling; training/scoring code and rules unchanged",
+  "files": {
+    "README.md": {
+      "before_sha256": "c9287e455239ca0dcf119f61f48ff75ef384e6f064155e70d49e7c822ed28f70",
+      "sha256": "66e1bce8385b4dbdc831cba45cbbd5164b33d7f8e2fff1b2d05ea26637dc659e"
+    },
+    "RS增量對帳與工作索引_zh-TW.md": {
+      "before_sha256": null,
+      "sha256": "f9ea48dce18c1329d09d7d8262d22d0d065356f1f46d430048e81af657bcfc31"
+    },
+    "開始使用_finalv5.md": {
+      "before_sha256": "2e3ad1fdc69c1f96a4804825635027a38101483589ef9841ac4ae52b2f827ec9",
+      "sha256": "47608f0ffc01ddeca5cac8957dbc4f8a7875c72b426d14fe5d70b6720338b2de"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "43caff8765a5406fd114ad535b14db389f8c015a949f4f3af193c03e4f760cd1",
+      "sha256": "7f6956b1114f8e3b662a0db4786844f7d72c4afd5ff6a4431412c51f2cb143f5"
+    },
+    "deployment\\common.py": {
+      "before_sha256": "e65dff7d31b14b434b065cb6357697e78eaa9909f63673998cfb8b1eac22eabe",
+      "sha256": "46b73c38a00117c2b564c82227e6a1c5c359bf42fc78bab470c149c62b56c899"
+    },
+    "deployment\\feedback_index.py": {
+      "before_sha256": null,
+      "sha256": "46be5ed0dfb64547ee1b44e78940256692e1ab63f21b40ba40e4059545e3d1a1"
+    },
+    "deployment\\fixed_evaluation.py": {
+      "before_sha256": "753c53d54ca66e6415d34b81a053e30ec5d4e3b580e5483e0468034bef2824ea",
+      "sha256": "874858111d3d53d96c0165b6f94950d83ddeace4d9374d119ae61fd805291af5"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "2ffacf59ea014ee50b724bb7d79425bf3e53f095999ce75c2d99111e41b72f66",
+      "sha256": "8bc2c86b3428470eaebaeec1d161a3e73f7069d3fe735f3be61ae148defb58d8"
+    },
+    "deployment\\model_retention.py": {
+      "before_sha256": "bc96a572289dff2eabdf7ad510df434c7c13bf3cc5577f8bc92c0e752e7fce6e",
+      "sha256": "b5fac3d4e9a679bfa5df5098adfec16510599e003203125c8390a124ce41d55c"
+    },
+    "deployment\\rs_feedback.py": {
+      "before_sha256": "1f41060ef370fb1ecdd297f3a4391124f439abe2e9a23d627b645f6c491a1c7e",
+      "sha256": "de45fd849220fd91c8f267c3077d9f638db3d9ba5380f076e3f4d5df2c7266e5"
+    },
+    "deployment\\sample_recovery.py": {
+      "before_sha256": "133af7a72d81812a98afcc0f091ec834235e3d7ed5273295cec9c81b74c0caa1",
+      "sha256": "f91c3a0c2d8cea758e9c0d2ef92d6c0b5081d3c32fc3bd0261e57eaf42833721"
+    },
+    "deployment\\update_job_index.py": {
+      "before_sha256": null,
+      "sha256": "68f66b291b316aa8d69edc295927b7e8f07ae0fe1c7667ec2a6df8927f85eb83"
+    },
+    "deployment\\update_requests.py": {
+      "before_sha256": "fda5952727a233c586f529fd2ed65bb70c8aee129a8bb8a938a25a780bdf5d2a",
+      "sha256": "4c53143b07b659a155e0da3acb75f42e7cff96916d64dd124598eb871c6e484d"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "c36608d5d697779da2be5f542654e11d530404bdf2763c4fc5caae4b1fb5bdde",
+      "sha256": "bf4883801a768ed836f3e651973455fac0f46eec9f5e6f52d033342dd9a96bd4"
+    },
+    "deployment\\work_queue.py": {
+      "before_sha256": "7817c9044090b1ff90952b903d699552355334628db54d174d4a571c1742870d",
+      "sha256": "a9a65edc3b2de99945d4073fc78edea3349dd3d69adc12f8b2a1e04272d90702"
+    },
+    "tests_deployment\\test_feedback_index.py": {
+      "before_sha256": null,
+      "sha256": "486c74cc8d6e9c9eeb5dfd3f7de05ae39bcfc9c478b493ecb46c4c6b152b7115"
+    },
+    "tests_deployment\\test_gpu_policy.py": {
+      "before_sha256": "cc416f68354d17e912348c5d950edd954f3592568ed16fce17c07d8e36dbb045",
+      "sha256": "04542c8b3ae182213aa52b5b4ca5d6aa3c50256ac697690a5b5abb66d2d5b4d6"
+    },
+    "tests_deployment\\test_rs_feedback.py": {
+      "before_sha256": "19be5bbf1024c07fc07eb1eb893e2075b3327cf5d44b051cae93f3618aef1642",
+      "sha256": "263a3595cc8a1d54b7f40b9b3028b7346806d4270ebea19b86e8bee7823bd03b"
+    }
+  }
+}

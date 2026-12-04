@@ -1,0 +1,95 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "baseline_backup": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\.codex_staging\\finalv5_before_channels_20261029_101113",
+  "scope": "JSON-selected TOP/SIDE models, any-NG XML fusion and bounded durable incremental receipts; numerical scoring unchanged",
+  "files": {
+    "README.md": {
+      "before_sha256": "5694caf5384d80f1402ff53bddb2ee334feaecbfa6a26cb8f0b54661ad514da9",
+      "sha256": "5abef753faf44ce0956be3e94787b5f6018a6841ea50f5f50417fd19bfbf11c9"
+    },
+    "光源與增量收件_zh-TW.md": {
+      "before_sha256": null,
+      "sha256": "0f18e040a7dadf734b5aa948c240ff4274f3187a8206888ac476e0adc754c336"
+    },
+    "開始使用_finalv5.md": {
+      "before_sha256": null,
+      "sha256": "9eb1440529de32fec4933d7014e7e5b1e259f57c9a6ac5cd9f60f05b72be8ba2"
+    },
+    "autotraining\\production_ingest.py": {
+      "before_sha256": "5f46b95735eaee1d1f63f34740ac6838fdc75ac50884d01e7bb713f0b9776d6a",
+      "sha256": "e0942cd6f4e3c4c504c64c16bd85ab42162b828442c07ecca8cc735b21535105"
+    },
+    "autotraining\\retrain_workflow_v2.py": {
+      "before_sha256": "e5697748565463fa914e67dcb89e0a182ec7ad9221454aa6d28aa7ebc1ea4aa4",
+      "sha256": "7422ebfab59bbd922df84543e7d956b5d447daaa585b5b9d6548ed871811818d"
+    },
+    "config\\deployment_欄位說明_zh-TW.md": {
+      "before_sha256": "0bf150fb309e199307465356832903454c39e0bf553bf405f8706eac87cb9272",
+      "sha256": "cfa9b9c76b80f1ff79d46d3c44e5ec4336b2508b82cf43119b6cb9c185524914"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "f98948b671139f1720900b514c68926e5c28c3982f117bef63575560a4128b13",
+      "sha256": "ffeee7bced3c875927f484c5b1ceecb38757f916b196fe0ff042591e055555ef"
+    },
+    "deployment\\bootstrap_requests.py": {
+      "before_sha256": "794f2e813bdeb65ee8819cffdf2a4bf7c07c832f431d41ec2328ce7601635278",
+      "sha256": "283484927a6e8fbf31e281536bb56df1bd2c183d4f0d5a11e36d59ff1cb098aa"
+    },
+    "deployment\\common.py": {
+      "before_sha256": "b3ed970e8272fc797d411aebb0a47432fee4971497ed86229dd6278792ee6f9e",
+      "sha256": "e65dff7d31b14b434b065cb6357697e78eaa9909f63673998cfb8b1eac22eabe"
+    },
+    "deployment\\incremental_inbox.py": {
+      "before_sha256": null,
+      "sha256": "cfd682f035b850814728555377886b8f75286a866bd4ac9693b9280e14bbf342"
+    },
+    "deployment\\light_policy.py": {
+      "before_sha256": null,
+      "sha256": "175df3ec1ce0ea0782aacbf36ff0e6254f1b9c3e743c9cbb778e018962f4c453"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "363869a9d4fbdadda8a1d5a2d29f608711db7ac3af16cdfa2b23390d157675f8",
+      "sha256": "fd9f284d5a5a18aa43f4592ed32f4c28386177113ea847207c68921efb3692c5"
+    },
+    "deployment\\prepare_source.py": {
+      "before_sha256": "bd5668e549439094895048aa08ce40a4a0efbccd2e21e81606c25ea4f38e1b81",
+      "sha256": "94760679ca0ef5468df9ee71483e9d7251f0c2286250bccb02a9bf6b7097b6e4"
+    },
+    "deployment\\receiver.py": {
+      "before_sha256": "b0f7282b2b0f4169053aaddbc72c28c9d047a85d7168cf4c97dc97c172f74ba3",
+      "sha256": "5eae43fadad643f1c98124ab7f0f2cbe20b793cb5d5f5ea4bf506861436b4167"
+    },
+    "deployment\\receiver_service.py": {
+      "before_sha256": "7fd017b9bf0bea32fd0766c395d1585129d67e4d3ac54b4dee4401c002974f2d",
+      "sha256": "ea6b6ec48baba61fe00041e40f06c50f25322597fd72b4336d920c93a1df0a5d"
+    },
+    "deployment\\recovery.py": {
+      "before_sha256": "f8dbf52036b0ed9cbabdf392e763c38b6b8f23d6622407297dd67688f53b18d6",
+      "sha256": "193c62b059c376fa1bf7386ba086ac88ee8a293d372a1fd8d1a91337014168f8"
+    },
+    "deployment\\runtime_console.py": {
+      "before_sha256": "dd3667beacb2ff21b47778c03cf54a170889438fa6384a5cbde2a0d9a6825efa",
+      "sha256": "e1cf95c78c2a196dbed45172339c16886e048e14783b79347a5748aa6091e64c"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "01c6067cbf747928fcd6ca690114ceb2c0f402923e612d7a7ed1e4363eaee3e1",
+      "sha256": "c36608d5d697779da2be5f542654e11d530404bdf2763c4fc5caae4b1fb5bdde"
+    },
+    "deployment\\work_queue.py": {
+      "before_sha256": "38134aeadcf239c8af804ac50e3392b7bd02c1c3b8d8d730afdb27679036e253",
+      "sha256": "7817c9044090b1ff90952b903d699552355334628db54d174d4a571c1742870d"
+    },
+    "deployment\\xml_export.py": {
+      "before_sha256": "d4734fbc82e69657faae97ae6b336b384e7110137d8cab423404b881467e0a2d",
+      "sha256": "af94c900f1ef7e2f270b1d1056b3ba63b6b1244083ef54ade1b4f29b3db1f24e"
+    },
+    "tests_deployment\\test_admission_retention.py": {
+      "before_sha256": "83bbe93a5896e843c00c437c0d36f91a75773e9db32e279dd6aa3a86d13dfe6b",
+      "sha256": "72366f2a9af0fd12be6568f842065e295bc7d26038666af682a0e1a22f96817d"
+    },
+    "tests_deployment\\test_views_incremental.py": {
+      "before_sha256": null,
+      "sha256": "30fbd25dfc7b7c8b96e0d54eb0dc2403e2b3b6cf9376a1a15d2ac725246d1402"
+    }
+  }
+}

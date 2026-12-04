@@ -1,0 +1,142 @@
+{
+  "product": "APL_DEFAULT",
+  "source_mode": "explicit_paths",
+  "line_adapter": "apl",
+  "data_root": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data",
+  "initial_ok_policy": "whole_folder_confirmed",
+  "initial_ok_root": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\initial_ok",
+  "initial_ok_source": null,
+  "python": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\.venv\\python.exe",
+  "backbone": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\assets\\dinov2-with-registers-base",
+  "aoi_source": "inbox/aoi",
+  "rs_source": "inbox/manual_feedback",
+  "poll_seconds": 10,
+  "stable_seconds": 0,
+  "batch_size": 8,
+  "device": "auto",
+  "xml_export": {
+    "enabled": false,
+    "output_root": "runtime/xml_output",
+    "ok_value": "OK",
+    "ng_value": "NG"
+  },
+  "txt_export": {
+    "enabled": false,
+    "output_root": "runtime/txt_output"
+  },
+  "ai_flag_export": {
+    "enabled": false,
+    "output_root": "runtime/AI_Flag_Folder"
+  },
+  "update_time": null,
+  "review_date_source": "received_at",
+  "update_review_days_ago": 0,
+  "update_window_minutes": 60,
+  "grouping": "per_board",
+  "view": [
+    "solderlight",
+    "uniformlight",
+    "lowanglelight"
+  ],
+  "rs_unlisted_components_are_ok": false,
+  "ks_source_root": null,
+  "multi_product": true,
+  "accept_unknown_products": true,
+  "worker_idle_seconds": 0.25,
+  "receiver_poll_seconds": 0.5,
+  "receiver_reconcile_seconds": 30,
+  "detector_cache_mb": 256,
+  "cleanup_every_routes": 128,
+  "max_preload_models": 4,
+  "background_max_queue_seconds": 1.0,
+  "background_update": {
+    "enabled": true,
+    "gpu_policy": "concurrent",
+    "baseline_runtime_read_only": null,
+    "snapshot_storage": "auto",
+    "rs_feedback": {
+      "enabled": true,
+      "poll_seconds": 10,
+      "settle_seconds": 30,
+      "failure_retry_seconds": 300,
+      "max_failed_jobs": 3
+    }
+  },
+  "products": {},
+  "system_memory_reserve_mb": 8192,
+  "background_memory_limit_mb": 0,
+  "cpu_gpu_overlap": true,
+  "fixed_test": {
+    "enabled": false,
+    "after_updates": false
+  },
+  "update_service_poll_seconds": 0.5,
+  "unmodeled_policy": "skip_at_receive",
+  "model_retention": {
+    "enabled": true,
+    "max_files_per_pass": 20,
+    "budget_seconds": 2.0
+  },
+  "receiver_incomplete_timeout_seconds": 300,
+  "receiver_xml_limit": 64,
+  "receiver_directory_limit": 64,
+  "receiver_scan_budget_seconds": 1.0,
+  "receiver_active_seconds": 300,
+  "calibration_runtime": {
+    "enabled": true,
+    "tokens_only": true,
+    "cpu_gpu_overlap": true,
+    "feature_cache_mb": 256,
+    "min_free_disk_mb": 2048
+  },
+  "inference_optimizations": {
+    "stop_at_last_feature_layer": true,
+    "prefetch_model_and_scores": true
+  },
+  "rs_adapter": "apl_manual",
+  "rs_adapter_options": {
+    "apl_manual": {}
+  },
+  "ok_collector": {
+    "images_per_group": 8,
+    "products": [],
+    "from_date": null,
+    "to_date": null,
+    "output_root": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\initial_ok"
+  },
+  "candidate_updates": {
+    "mode": "on_rs",
+    "time": "00:30",
+    "publication": "manual"
+  },
+  "source_scan": {
+    "enabled": true,
+    "start_date": null,
+    "lookback_days": 3,
+    "full_rescan": false,
+    "reconcile_seconds": 10
+  },
+  "xml_source": null,
+  "line_adapter_options": {
+    "apl": {
+      "result_policy": "available_models_v1",
+      "selection_mode": "task",
+      "task_owner": "nonchiprc",
+      "image_mode": "raw",
+      "source_packages": [],
+      "crop_margin_px": 0,
+      "crop_root": "{data_root}/live_crop_cache",
+      "result_xml_root": "{data_root}/tri/results/nonchiprc"
+    }
+  },
+  "manual_review": {
+    "processing": {
+      "max_jobs_per_kind": 32,
+      "work_budget_ms": 100
+    },
+    "layout": "date_product",
+    "root": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\manual_review",
+    "initial_images_per_group": 8,
+    "automatic_folders": true
+  }
+}

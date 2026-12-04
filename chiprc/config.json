@@ -1,0 +1,66 @@
+{
+  "paths": {
+    "xml_input": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\tri\\branches\\chiprc\\aoi",
+    "image_input": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\tri\\branches\\chiprc\\aoi",
+    "xml_output": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\tri\\results\\chiprc",
+    "archive_dir": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\chiprc\\archive",
+    "state_db": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\chiprc\\runtime\\jobs.sqlite3",
+    "log_dir": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\chiprc\\logs",
+    "bom_list": "bom/1001_T1_BOM_List.txt",
+    "input_layout": "tri_tasks"
+  },
+  "inference": {
+    "model": "models/yolo26s-obb_NK_APL_ChipRC_20261102.pt",
+    "ok_label": "ChipRC",
+    "ok_count": 1,
+    "ok_overlap_iou": 0.8,
+    "center_tolerance": 0.25,
+    "ok_angle_target": 0.0,
+    "ok_angle_tolerance": null,
+    "ok_max_center_distance": null,
+    "ok_min_edge_distance": null,
+    "conf": 0.25,
+    "iou": 0.7,
+    "imgsz": 640,
+    "device": "cuda:0",
+    "max_det": 300,
+    "ext": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".bmp",
+      ".tif",
+      ".tiff",
+      ".webp"
+    ]
+  },
+  "watch": {
+    "poll_seconds": 2,
+    "stable_seconds": 2,
+    "image_wait_timeout_seconds": 300,
+    "retry_seconds": 10,
+    "max_retries": 3,
+    "failure_statuses": [
+      "False Call",
+      "REPAIR"
+    ]
+  },
+  "archive": {
+    "after_success": "archive",
+    "retention_days": null
+  },
+  "review": {
+    "enabled": false,
+    "output_dir": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\data\\chiprc\\review",
+    "on_exists": "suffix"
+  },
+  "runtime": {
+    "dry_run": false,
+    "verbose": false,
+    "quiet": false
+  },
+  "http": {
+    "host": "127.0.0.1",
+    "port": 8011
+  }
+}

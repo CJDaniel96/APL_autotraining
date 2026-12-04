@@ -1,0 +1,39 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": "Coalesce receiver notifications, bound watcher backlog and record receive stages; inference math unchanged",
+  "backup": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\.codex_staging\\finalv4_before_receiver_latency_20261028_170713",
+  "files": {
+    "deployment\\receiver_events.py": {
+      "before_sha256": null,
+      "sha256": "f0a42160fad183d8b7b3b66de2f6d33fefbd168f59f6d056a77e9f2b7aeacd16"
+    },
+    "deployment\\directory_watch.py": {
+      "before_sha256": "6a68c8adecc26511f6a53a8f1055b015f3e17f4bafa4557688aea544035161b5",
+      "sha256": "da5e6600d0f71538ee6f4d14f23e6a2a0015ef98828f1c81603ce81a1d680a9e"
+    },
+    "deployment\\receiver_service.py": {
+      "before_sha256": "d146e13fa01d9d4c0a30bbe7bcc300215f85bbbfca1ce176e1617e6aedec2959",
+      "sha256": "7fd017b9bf0bea32fd0766c395d1585129d67e4d3ac54b4dee4401c002974f2d"
+    },
+    "deployment\\receiver.py": {
+      "before_sha256": "985f7db3da9e22aa8d63e4d199c6d9999957b398e8e9aff88196afdd34537345",
+      "sha256": "b0f7282b2b0f4169053aaddbc72c28c9d047a85d7168cf4c97dc97c172f74ba3"
+    },
+    "deployment\\runtime_console.py": {
+      "before_sha256": "684fbe97f6cf026c0dcec4cbaebed83e276973460d7332c12062dc7f19606131",
+      "sha256": "b0e73d167852d283929a687f1b30b1891384586699533c8804fdb3261758b4bd"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "65ee6ba9c55a1445ffbeea9650872a0e51dd0cbe4e3748fe388a9e5171109eec",
+      "sha256": "32eaaf63c48d498ddb9c678986dbf4f96c5c908548f841ec0562a4f58ba23711"
+    },
+    "tests_deployment\\test_receiver_latency.py": {
+      "before_sha256": null,
+      "sha256": "fbe9daaa8140c2bfc88cc839786885a698708702ffcc9989c756c165cc12d51b"
+    },
+    "RECEIVER_LATENCY.md": {
+      "before_sha256": null,
+      "sha256": "964d9a9e93644b0fe35fac4b765c25ecb217b59747727db6e3fc3fa9bfa1c611"
+    }
+  }
+}

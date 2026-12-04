@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "product": "APL_DEFAULT",
+  "paths": {
+    "train_root": "../runtime/products/APL_DEFAULT/train",
+    "production_input_root": "../runtime/batches",
+    "normalized_input_root": "../runtime/products/APL_DEFAULT/normalized_input",
+    "ingestion_quarantine_root": "../runtime/products/APL_DEFAULT/quarantine",
+    "product_runs_root": "../runtime/product_runs",
+    "review_root": "../runtime/products/APL_DEFAULT/review",
+    "review_queue_root": "../runtime/products/APL_DEFAULT/review_queue",
+    "model_root": "../runtime/products/APL_DEFAULT/models",
+    "calibration_root": "../runtime/products/APL_DEFAULT/calibration",
+    "inference_history_root": "../runtime/products/APL_DEFAULT/inference_history",
+    "backbone": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_Production_Clean_20261203\\assets\\dinov2-with-registers-base"
+  },
+  "training": {
+    "default_backend": "subspacead",
+    "_default_backend_options": "bicov_v2_3 | subspacead | patchcore",
+    "initial_threshold_split": 7,
+    "bulk_threshold_mode": "3fold",
+    "fast_cpu_workers": 8,
+    "registry_batch_size": 100,
+    "component_overrides": {}
+  },
+  "capture_channels": {
+    "APL_DEFAULT": [
+      "solderlight",
+      "uniformlight",
+      "lowanglelight"
+    ]
+  },
+  "training_import": {
+    "product_name_source": "folder",
+    "assume_input_is_ok": true,
+    "xml_unlisted_images_are_ok": false,
+    "require_xml_for_every_panel": false,
+    "require_cad": false
+  },
+  "ingestion": {
+    "enabled": true,
+    "mode": "already_normalized",
+    "accepted_layouts": [
+      "product/date/component",
+      "date/product/component",
+      "product/date/panel",
+      "date/product/panel"
+    ],
+    "metadata_priority": [
+      "xml",
+      "folder",
+      "filename"
+    ],
+    "component_key_format": "{component}_{board_index}",
+    "filename_patterns": [
+      "^(?:.*__)?(?P<base>[^@]+)@(?P<board_index>\\d+)_(?P<label>.+)_(?P<view>top|side)$",
+      "^(?:.*~)?(?P<component>[A-Za-z0-9.-]+_\\d+)_(?P<view>top|side)$"
+    ],
+    "cad_validation": "optional",
+    "cad_files": [],
+    "file_action": "copy",
+    "unresolved_action": "error"
+  },
+  "review_sampling": {
+    "prioritize_calibrating": true,
+    "max_per_run": 3000,
+    "max_per_component": 20,
+    "near_threshold_ratio": 0.4,
+    "predicted_ng_ratio": 0.3,
+    "predicted_ok_ratio": 0.3,
+    "near_threshold_relative_margin": 0.1
+  },
+  "integration": {
+    "history_archive_enabled": false,
+    "daily_archive_enabled": false,
+    "auto_stable_enabled": false,
+    "_mode": "ks_fastv9_deployment"
+  },
+  "storage": {
+    "save_inference_visuals": false,
+    "keep_training_artifacts": false,
+    "share_review_images": true
+  },
+  "lifecycle": {
+    "threshold_ready_min_applies": 2,
+    "threshold_ready_consecutive_rounds": 2,
+    "threshold_ready_relative_tolerance": 0.02,
+    "threshold_ready_min_balanced_accuracy": 0.75,
+    "auto_promote_after_final_stable": true,
+    "threshold_ready_min_ok_only": 10,
+    "threshold_ready_max_ok_only_overkill_rate": 0.1
+  },
+  "model_promotion": {
+    "candidate_inference_mode": "offline",
+    "require_better_than_active": true,
+    "metric": "balanced_accuracy",
+    "min_improvement": 0.02,
+    "min_compare_ok": 3,
+    "min_compare_ng": 1,
+    "max_underkill_rate_increase": 0.02,
+    "min_compare_ok_only": 3
+  },
+  "retraining": {
+    "enabled": true,
+    "hard_ok_train_ratio": 0.8,
+    "split_seed": 42,
+    "second_round_min_confirmed_ok": 10,
+    "second_round_overkill_threshold": 0.3,
+    "gate_scope": "cumulative",
+    "small_sample_trigger": {
+      "enabled": true,
+      "min_confirmed_ok": 5,
+      "overkill_threshold": 0.8
+    },
+    "max_adaptation_rounds": 0
+  },
+  "threshold": {
+    "apply_mode": "zero_underkill",
+    "zero_underkill_margin_abs": 1e-05,
+    "zero_underkill_margin_relative": 1e-05,
+    "quantile": 0.995,
+    "underkill_limit": 0.005,
+    "min_apply_ok": 3,
+    "min_apply_ng": 1,
+    "first_apply_unlimited": true,
+    "max_relative_change": null,
+    "min_apply_ok_only": 5,
+    "ok_only_mode": "ok_only_overkill_budget",
+    "ok_only_max_overkill_rate": 0.1,
+    "ok_only_budget_tiers": {
+      "up_to_20": 0.1,
+      "up_to_50": 0.05,
+      "above_50": 0.02
+    },
+    "exclude_training_images": true
+  },
+  "policy_profile": "production_fast_v6_ok_budget_tiered",
+  "experiment_root": "..",
+  "ng_monitor": {
+    "enabled": true,
+    "station": "APL",
+    "output_root": "../runtime/products/APL_DEFAULT/ng_monitor",
+    "policy": {},
+    "_note": "Validate monitor rates during KS shadow deployment."
+  },
+  "continuous_update": {
+    "policy": "fastv9",
+    "resume_finalized": true
+  },
+  "simulation_holdout": {
+    "enabled": false
+  },
+  "initialization": {}
+}

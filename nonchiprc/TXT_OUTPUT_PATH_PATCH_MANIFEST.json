@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "kind": "txt_output_path",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "files": {
+    "deployment\\live.py": {
+      "before_sha256": "460b0cf22de346eeb12ee24e4ab14f866c2e1b9edad42d0a341684381c55e11e",
+      "sha256": "3e5a8fa982303404aa07d299eb47b9c924518fada6499fb5c982ced717dc53a2"
+    },
+    "deployment\\txt_export.py": {
+      "before_sha256": "1b4c6357c3dcc1e3bc35497db84c3665ba4beee71f718c4ab2041eb14fa834c9",
+      "sha256": "edf95fe95a8dab560b89fca56d8f00ebf8c7707e95b65508b8dd9a2760f5e4c4"
+    },
+    "tests_deployment\\test_txt_delivery.py": {
+      "before_sha256": "8d3fec490c7a12068729a846af548655a30d08da227027e95fc4dbf4f33e2444",
+      "sha256": "9c03f4d112080af0077680d7e6c016490670508b22ff1532dda9132b3d0b0268"
+    },
+    "TXT_DELIVERY_README_zh-TW.md": {
+      "before_sha256": "061a762152eb5548c86fa3a8ad70fc2a56be560e23c25dfad80ee6674f401e9d",
+      "sha256": "0f9ef5e34cc536023dabfdc88dfba011afcca62bfe9904f5826c3c27564ab4dd"
+    }
+  }
+}

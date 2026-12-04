@@ -1,0 +1,63 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "baseline_backup": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\.codex_staging\\finalv5_before_calibration_fast_20261029_113859",
+  "scope": "SubspaceAD global_ratio-only calibration, exact original batch reuse, bounded CPU/GPU overlap; threshold and promotion policy unchanged",
+  "files": {
+    "README.md": {
+      "before_sha256": "5abef753faf44ce0956be3e94787b5f6018a6841ea50f5f50417fd19bfbf11c9",
+      "sha256": "c9287e455239ca0dcf119f61f48ff75ef384e6f064155e70d49e7c822ed28f70"
+    },
+    "校準加速_zh-TW.md": {
+      "before_sha256": null,
+      "sha256": "45b4a13b43f11a5dc856d69ff8f5b3d2de7aef0bd2767e6d5d3d0498afda9440"
+    },
+    "開始使用_finalv5.md": {
+      "before_sha256": "9eb1440529de32fec4933d7014e7e5b1e259f57c9a6ac5cd9f60f05b72be8ba2",
+      "sha256": "2e3ad1fdc69c1f96a4804825635027a38101483589ef9841ac4ae52b2f827ec9"
+    },
+    "autotraining\\calibration_fast.py": {
+      "before_sha256": null,
+      "sha256": "59c62f5162589cc0f30ba274192abe34073da754089ff8b4b2e984d21ab0f93f"
+    },
+    "autotraining\\calibration_features.py": {
+      "before_sha256": null,
+      "sha256": "86a4882d33edc9c83fa02e3da2b2da6dce7d50d20ce3027e2b657b4fff2ca76e"
+    },
+    "autotraining\\calibration_options.py": {
+      "before_sha256": null,
+      "sha256": "bbce989e35e74f9e1c5234fd8ae29f61ea6d6f742c0805cf786936dc1f21079f"
+    },
+    "autotraining\\threshold_calibrator_multimodel.py": {
+      "before_sha256": "d304965d3238e8deb44f2e27c93966b2369ed7675b46c07bc6a3bb64d299d236",
+      "sha256": "9973c1354ba856150b9f8d1e31723dd4e6fa41df8d333183fa4168f13e0b989f"
+    },
+    "autotraining\\tests\\test_calibration_fast.py": {
+      "before_sha256": null,
+      "sha256": "f4adad118c40feb38f86b88b6509c515dc5c1722a55206d5a7fb3d7cd01bc8db"
+    },
+    "config\\deployment_欄位說明_zh-TW.md": {
+      "before_sha256": "cfa9b9c76b80f1ff79d46d3c44e5ec4336b2508b82cf43119b6cb9c185524914",
+      "sha256": "6c73a9888a865690274b49ca366715ae69d358b73547f3c0eb618e29f846a502"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "ffeee7bced3c875927f484c5b1ceecb38757f916b196fe0ff042591e055555ef",
+      "sha256": "43caff8765a5406fd114ad535b14db389f8c015a949f4f3af193c03e4f760cd1"
+    },
+    "deployment\\calibration_cleanup.py": {
+      "before_sha256": null,
+      "sha256": "2de0123c8ca8d7e8c0b23cbb3b9d129fb2ab985e3c39afc4deb03e09627ae169"
+    },
+    "deployment\\light_policy.py": {
+      "before_sha256": "175df3ec1ce0ea0782aacbf36ff0e6254f1b9c3e743c9cbb778e018962f4c453",
+      "sha256": "be685213278a9392e0250c12431dcc82ae8a43df67610912c375d5d0545e1bac"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "fd9f284d5a5a18aa43f4592ed32f4c28386177113ea847207c68921efb3692c5",
+      "sha256": "2ffacf59ea014ee50b724bb7d79425bf3e53f095999ce75c2d99111e41b72f66"
+    },
+    "tests_deployment\\test_calibration_execution.py": {
+      "before_sha256": null,
+      "sha256": "b82bc8ef2b1d4212eaaccbb2f25ef4aec7b53fd5bd49e1a7973faad7587ea74b"
+    }
+  }
+}

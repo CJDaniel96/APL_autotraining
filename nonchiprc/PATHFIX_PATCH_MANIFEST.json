@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": [
+    "Shorten atomic temporary names without changing file contents",
+    "Shorten private update queue and retry directory paths while retaining live paths",
+    "Preserve existing runtime paths when recovering older jobs"
+  ],
+  "files": {
+    "autotraining\\review_sampler.py": {
+      "before_sha256": "b6a7c404f88f659439b8f24bb90081314bec32bb6eaf85c891ec2a4e1e79f596",
+      "sha256": "f3c36e46e1fac4e9ff1c807d6debb39911c2079d4e7833b01554803c0a0a095a"
+    },
+    "autotraining\\immutable_image_storage.py": {
+      "before_sha256": "10d70b2bc3bd8e859374e2ad1d64a53ab34c655aa1e8b76b829fe7faa5bf19fb",
+      "sha256": "86273f75163cb7942d02a2509290c2f9d039e6a74a79ee6913373596da6fb476"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "7f6956b1114f8e3b662a0db4786844f7d72c4afd5ff6a4431412c51f2cb143f5",
+      "sha256": "b70c90b83b40c1e8e02b476aafa3645e22bc65f9685da7c2defd8aec4d6396ec"
+    },
+    "deployment\\bootstrap_requests.py": {
+      "before_sha256": "283484927a6e8fbf31e281536bb56df1bd2c183d4f0d5a11e36d59ff1cb098aa",
+      "sha256": "e055c9a6f0c0a527e3eacb3cf1729771c8070274cb18f001e94aca047feb7c38"
+    },
+    "deployment\\sample_recovery.py": {
+      "before_sha256": "f91c3a0c2d8cea758e9c0d2ef92d6c0b5081d3c32fc3bd0261e57eaf42833721",
+      "sha256": "6f5a53d6975dccb579c399f993ba6d8f915b37f28e81eaa07c23b23d0380afd2"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "5c0b107030bbba45e37e9b2a7b086a4b07ee5d1207314c205c23060bf644ff57",
+      "sha256": "841cb186fcaa9a320f070c839676d5d5d54e3ca784487c1e4c771175b9a77ba3"
+    }
+  }
+}

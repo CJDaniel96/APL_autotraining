@@ -1,0 +1,51 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": "01 all-product selection and isolated missing-component initial training; existing models, thresholds and RS policy preserved.",
+  "backup": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\.codex_staging\\finalv4_before_incremental_initial_20261028_133705",
+  "files": {
+    "開始使用_finalv4.md": {
+      "before_sha256": null,
+      "sha256": "61765fabc50c0f5799203fdb4dfb2b9db9044df1ce1bc6a8647fbea98a33523e"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "2213af3bc9b3919f6ecd9de57972e4f957d4b8d5f179390db1130423472ad015",
+      "sha256": "f163e9ada432138df498e61b6c52d7df8cb9ababeeed4d738bcd62683b015456"
+    },
+    "deployment\\bootstrap_requests.py": {
+      "before_sha256": "0e7dd8fb74d8a83e68f7d3920adc1651386b66dfe985b76b8955b8ebabd20064",
+      "sha256": "55e322bc94e44c8b8bc48971f3547938e9a3b949dde10c0db9b5273aee11c7b4"
+    },
+    "deployment\\initial_setup.py": {
+      "before_sha256": "ab4b9306eed8fc635f001dc99f905d06a9755f5ef5ca1c120ea5fa44b73e4408",
+      "sha256": "9a2407b15f6ea464f38d3a024cdc00375589133ce8ef2416b9328dbc2b6ef79a"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "2dfb5093a0c95aad401a1ec05b0a62fb1b27ad69a262442556e9a63a579e204f",
+      "sha256": "1d9694a7df3cbc28df2d53c4952fbb8f1d2eb24bac8f186ac52a9ab1a7bae0e6"
+    },
+    "deployment\\prepare_source.py": {
+      "before_sha256": "2f3718bcccdf58a6bb7d6f88a8fe7741bc56f7ebaf2c565b8ba400ae952b7a19",
+      "sha256": "3e0f5fdf98a74020dcf74edae53d5260f62ade32d1426f0bdf1c1e04621ef010"
+    },
+    "deployment\\runtime_console.py": {
+      "before_sha256": "6d433c6df97a8d599425d33e13480ce3cb1440591d703f1f370aeec44f504e77",
+      "sha256": "b4a0d47932f295b7e69cac8739dffe5099725545152e05e8da69ebf9048fb51c"
+    },
+    "deployment\\update_requests.py": {
+      "before_sha256": "408abc6dd18d318984202b2fa8a8e2632c4eade3edc5b2df74c5e80ffcdd06b3",
+      "sha256": "164581e538b0fad84067aa4bc83de43963285b61a9c879a402d43761e9eb765e"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "413faf540c72bd3ec42693c492bcf56e5dcfcc3070851dc569127efe3972b6eb",
+      "sha256": "4208d2353a5ec6ec4f164e670d78f61c4ba91a9a0467b8b9f502e114ebf7a740"
+    },
+    "tests_deployment\\test_bootstrap_requests.py": {
+      "before_sha256": "943e75250aa5c2fb1f7a202d3f00bb9e9710fc9723214561e1fca214117588c5",
+      "sha256": "0a882187fe32cf85a6db5ef0e7b8abf8a81fcfbcc2641a3a8a124eee130aa065"
+    },
+    "tests_deployment\\test_incremental_initial.py": {
+      "before_sha256": null,
+      "sha256": "1bce8e49d38cbe5ae9357dba89185eec729cbde03236979bd37012c6eb530023"
+    }
+  }
+}

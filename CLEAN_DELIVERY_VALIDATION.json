@@ -1,0 +1,65 @@
+{
+  "source_folder": "C:\\Users\\alven\\Downloads\\APL_TRI_Production_Code_20261203",
+  "source_run_bundle": "C:\\Users\\alven_tseng\\project\\APL_TRI_Production_Code_20261203",
+  "matching_company_smoke_outputs": 9,
+  "case_types": {
+    "chiprc": 3,
+    "nonchiprc": 3,
+    "chiprc+nonchiprc": 3
+  },
+  "output_evidence": [
+    {
+      "file": "20260901000531_20260901 000531T1.json",
+      "sha256": "3186873a73850f070cd7d5c7f1475e97174d43e01186dcd18c8c8f065027c620"
+    },
+    {
+      "file": "20260901001427_20260901 001427T1.json",
+      "sha256": "60acf034dd3ead8aa75b1cb4ed23a64625985d2a65edf61255871d31c04ca8f6"
+    },
+    {
+      "file": "20260901001633_20260901 001633T1.json",
+      "sha256": "077abddf5f5d8db30abc37157a89e9f06b0620df1a31f43b6ec30ed6c4be52f4"
+    },
+    {
+      "file": "20260901011841_20260901 011841T1.json",
+      "sha256": "ff967f0d7fbcbef489dd4318003e55c9c99e944a98c899b53975f13303fbb296"
+    },
+    {
+      "file": "20260901013018_20260901 013018T1.json",
+      "sha256": "33395ab62fc289057ce183a97e0e5d9670a6263963b3de1affa4a65b4c9fff16"
+    },
+    {
+      "file": "20260901014152_20260901 014152T1.json",
+      "sha256": "7b759c5a97e5975ff5f7f6ffe109578f3f0fe5f65658131f05eb1087aa5c253f"
+    },
+    {
+      "file": "20260901014503_20260901 014503T1.json",
+      "sha256": "a9d7a94c7afe2d0c1535dbbef5bc894ae3558ece34c5f9cb91ac9935ca80c16d"
+    },
+    {
+      "file": "20260901014705_20260901 014705T1.json",
+      "sha256": "da981fbdcd6f878a7e5591c891c056b34318cf9706cdca29a365e9c3b027a10d"
+    },
+    {
+      "file": "20260901040809_20260901 040809T1.json",
+      "sha256": "ed6cce689d18bf75ce03d3f488f21d7cbd5b6cf5468e9ccc8ffba28e88f36ccb"
+    }
+  ],
+  "smoke_evidence_source": "Returned files match the 9 JSON_READY jobs reported by the user on RTX 5090; no target GPU run performed here",
+  "patched_chiprc_python310_sha256": "1f6cc94a45835e2491ddca652516abced79800f3e60bcb77611f20fd918b0414",
+  "runtime_code_files_verified": 504,
+  "differences_from_known_patched_code": [],
+  "source_folder_modified": false,
+  "source_runtime_code_unchanged": true,
+  "machine_path_settings_reset": true,
+  "requires_setup_on_destination": true,
+  "settings_preserved": {
+    "retraining": "cumulative",
+    "threshold": "zero_underkill",
+    "nonchiprc_result_policy": "available_models_v1"
+  },
+  "nonchiprc_models_included": 0,
+  "training_and_review_history_included": false,
+  "environment_included": false,
+  "model_assets_hash_verified": true
+}

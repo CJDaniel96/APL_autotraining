@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "kind": "line_adapter",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "files": {
+    "deployment\\adapters\\__init__.py": {
+      "before_sha256": null,
+      "sha256": "151735d1af9fb75869a9a9e12bfd5b53ebca7bfbd656a4fdec9a32572829fe40"
+    },
+    "deployment\\adapters\\ks.py": {
+      "before_sha256": null,
+      "sha256": "886387492293fcf45e8a62b60a5373176fde521b3fc03a6e17bc9b8a95577680"
+    },
+    "deployment\\common.py": {
+      "before_sha256": "59830d31656567376ad864fb485914a17c169c26ee4053f4f1be5d5eba98867f",
+      "sha256": "681f52734622a97b3a481b957823238bcb7550ad791159968438234fe085bc4d"
+    },
+    "deployment\\incremental_inbox.py": {
+      "before_sha256": "cfd682f035b850814728555377886b8f75286a866bd4ac9693b9280e14bbf342",
+      "sha256": "37b1ffabb8fcb6dd9a66137ffc1ef395736ae9bcf11094eb10fc65a4f780e998"
+    },
+    "deployment\\line_adapter.py": {
+      "before_sha256": null,
+      "sha256": "b87bca47602a2d04dd225c0e52063f70f1921f71779d5e18eb99548f53ffeb8a"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "4e3e1e39b041d222aef885a070ff3885e8ef15b57a5b188b80d9c585ab16380b",
+      "sha256": "21283062155236dbe44b2be563a846f614d89a916ddaacfbaeaa655afc1a5c18"
+    },
+    "deployment\\prepare_source.py": {
+      "before_sha256": "94760679ca0ef5468df9ee71483e9d7251f0c2286250bccb02a9bf6b7097b6e4",
+      "sha256": "3cf3a0d9e55724d5fe9a4375b569946e706928a30ef8a039511f824bf3342993"
+    },
+    "deployment\\receiver.py": {
+      "before_sha256": "f106eea1dbb7ba82550dc9d30d8792ae8c993441186dda19cd1f852ab7f294c2",
+      "sha256": "582bb6724952e34a5ad1807da0d330b34671323008a74968993ea8b1a15baa81"
+    },
+    "deployment\\recovery.py": {
+      "before_sha256": "a6d9d543d19711c4b2427bf8b04d8e52829bf0a565189af253b9f5d7085b93b3",
+      "sha256": "83c52653bee3ae88e283997d45f38a3a0bf9f0c6f023d94ac7e6a977f9f571d9"
+    },
+    "deployment\\result_export.py": {
+      "before_sha256": "e77d7958f7e926da02a3ac963c37d2b9da2455a2dc2f876e760e7ed5daa7bdd3",
+      "sha256": "c6ea3a9b778980c0d43fc0128f40ac6ea698f1bf373d158c8bcabb446326499f"
+    },
+    "deployment\\rs_stream.py": {
+      "before_sha256": "f1030ff9ed02b7e41b52b339115b5a4498bfdb8b20d368de56374dbe00d197f7",
+      "sha256": "616f3b4e0db743e86a0961d2b7d35a5d05013a13e4ebd9b5fb71f7c85c319d0f"
+    },
+    "tests_deployment\\test_line_adapter.py": {
+      "before_sha256": null,
+      "sha256": "2096012daeed5b9a0501c4ad44fb4c20406efd358220e0b576ca1c4a9e4ab7bf"
+    },
+    "tools\\production_cutover.py": {
+      "before_sha256": null,
+      "sha256": "0b0b655036574bccf0ee66e149097a22e3546e15ea4f75881f5d3e99afe22ef0"
+    }
+  }
+}

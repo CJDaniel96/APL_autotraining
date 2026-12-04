@@ -1,0 +1,280 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": "APL task/ROI/result XML boundaries and TRI dispatch/merge; formal directional zero-underkill calibration guards; feature extraction and model artifacts unchanged",
+  "files": {
+    "deployment\\live.py": {
+      "before_sha256": "2cee224b4307bb54d0d5e4e0b065393e1fcac384e0665d6286d2ce4dcb3b71d8",
+      "sha256": "9f4e90200768a9877f43bcd4ac4dd3d1df5d088eecb7c60449ff3fd34b38d197"
+    },
+    "deployment\\light_policy.py": {
+      "before_sha256": "04c7932d5a6bff11ca18f5dfe9981cd9265ac80405ba6525474379397958d3eb",
+      "sha256": "432190f47267caa8355f64c04135ea074c966c4a3dfc12566d933fde2b31322c"
+    },
+    "31_Production_XML_RS_Report.bat": {
+      "before_sha256": "88da934544005f69e3110e7763973980ac564c25a72dfd2f6976294a5300e04e",
+      "sha256": "6f7c5fc2c433592e91f77bf737902fc6dd9b9d026cdd8c125cb168e23d5a638e"
+    },
+    "tools\\data_root_bootstrap.py": {
+      "before_sha256": "98c97321021718d8eee116a99eb29f3aedc084c961a36f9bdaf4dfcb9b20ef56",
+      "sha256": "5f171ebe0f626e87e420939b75d756ca7308ca0de610450aa2cdd14bcc1f82c2"
+    },
+    "deployment\\line_adapter.py": {
+      "before_sha256": "31414a1d04be7cb3777a499c90722f5058e3fb8a2a82fc56d13150c9e7afb2c3",
+      "sha256": "9b711b529e17786ff7d1f95cb2d416313d641089307b6e6cd4e0b3bc1110c9c0"
+    },
+    "32_Production_Current_Model_Report.bat": {
+      "before_sha256": "df6c9b81ba048d4be826ec2559b938ebb330f5eef279d034392f6454e8c35497",
+      "sha256": "6f7c5fc2c433592e91f77bf737902fc6dd9b9d026cdd8c125cb168e23d5a638e"
+    },
+    "tools\\ok_collector\\collect_ok.py": {
+      "before_sha256": "8b989777e3beab7628a7f170887a9d13f2f02f289c1b43a783fcebcfea2982f2",
+      "sha256": "bb7153e0f4f953b15dc71fe9be688106bc328884592db02d9f0251a6d86df48e"
+    },
+    "tools/ok_collect_fast/legacy.py": {
+      "before_sha256": "8b989777e3beab7628a7f170887a9d13f2f02f289c1b43a783fcebcfea2982f2",
+      "sha256": "bb7153e0f4f953b15dc71fe9be688106bc328884592db02d9f0251a6d86df48e"
+    },
+    "01_APL_Prepare.bat": {
+      "before_sha256": null,
+      "sha256": "4805082addbd6901c121e0c4ff35e5fc56decf49ddc0cc9c9a16e77e8e054a25"
+    },
+    "02_APL_Train.bat": {
+      "before_sha256": null,
+      "sha256": "43db61dd288c22bde13f65da6d531a1e13ec8ced740faf1a2fee0dba39da12e5"
+    },
+    "03_APL_Simulate.bat": {
+      "before_sha256": null,
+      "sha256": "990af6567f997840dc46c0f51b03ad4b6db19faabf0131a1ad3bf2c73cde3747"
+    },
+    "04_APL_Evaluate.bat": {
+      "before_sha256": null,
+      "sha256": "79039833c317822fc1a69a05ec8b67e1e937b220ec005d635909caa66f03f08d"
+    },
+    "05_TRI_Integration.bat": {
+      "before_sha256": null,
+      "sha256": "c319412ce57cb1484fbeb54b8d3fdfcac6c1d72b4d5a812e87afcec8d1c89d47"
+    },
+    "11_APL_Send_AOI.bat": {
+      "before_sha256": null,
+      "sha256": "990af6567f997840dc46c0f51b03ad4b6db19faabf0131a1ad3bf2c73cde3747"
+    },
+    "12_APL_Send_RS.bat": {
+      "before_sha256": null,
+      "sha256": "990af6567f997840dc46c0f51b03ad4b6db19faabf0131a1ad3bf2c73cde3747"
+    },
+    "13_APL_Simulation_Status.bat": {
+      "before_sha256": null,
+      "sha256": "9e1980d1b8b09cadff0ebe2c9c3483fdcac50fedcc05ebd9714f8ee56b40925d"
+    },
+    "run_01_prepare.ps1": {
+      "before_sha256": null,
+      "sha256": "47536694aa864a6efb187fde17f4e707887fd003d458c9c4e666322bf9622a5f"
+    },
+    "run_02_train.ps1": {
+      "before_sha256": null,
+      "sha256": "2dddd847f3beb1387f2ebfbb53a1ead4880e46a40914ba5116e0b2165efb0ad5"
+    },
+    "run_03_simulate.ps1": {
+      "before_sha256": null,
+      "sha256": "47536694aa864a6efb187fde17f4e707887fd003d458c9c4e666322bf9622a5f"
+    },
+    "run_04_evaluate.ps1": {
+      "before_sha256": null,
+      "sha256": "e2ba454d41431e23f67157f5b8f5501e66954e219468644dc4895f60d042a7f9"
+    },
+    "deployment\\apl_io.py": {
+      "before_sha256": null,
+      "sha256": "b836a4147dab2817156f837ffd82902da758a270e1b7dc6c11560069c4419261"
+    },
+    "deployment\\apl_test.py": {
+      "before_sha256": null,
+      "sha256": "4d5bf777bbcea04877d63718d8753165ae8d14e44dab197cab5a0342fe8c7418"
+    },
+    "deployment\\tri_contract.py": {
+      "before_sha256": null,
+      "sha256": "6ed6aa19bbcb823266607865bd84f1dc35bacfdc5bd45db4131941f774d638b8"
+    },
+    "deployment\\tri_integration.py": {
+      "before_sha256": null,
+      "sha256": "098b1278a7b8f6ebb66d56e99c63562e7fd9501b06965015bed2b4eebb2b47b2"
+    },
+    "deployment\\adapters\\apl.py": {
+      "before_sha256": null,
+      "sha256": "9fb92129a50eba51b35983b7cd918906cfb5447b6aa7d2b71d70f04cd49fea47"
+    },
+    "deployment\\rs_adapters\\apl.py": {
+      "before_sha256": null,
+      "sha256": "3e0b86e693b861390428da19c597585d13dd7f99dfc63b6574379e1039ba65a9"
+    },
+    "tools\\apl_entry.py": {
+      "before_sha256": null,
+      "sha256": "066a4c04896e601a8f80b6f5969194ee28cc4d96a2a0bee069cc01d7cd7516ac"
+    },
+    "tools\\apl_manual_feed.ps1": {
+      "before_sha256": null,
+      "sha256": "c3b3af890f0b7e12efa6b37bcbc15f3fae8068bec1dcd9dfbe2636fa43a4b920"
+    },
+    "tools\\apl_manual_feed.py": {
+      "before_sha256": null,
+      "sha256": "d0427f138acfc44cc189abd51b51cc4b6c3a0ebe42f07244ecb74df273016bdb"
+    },
+    "tools\\import_chiprc_types.py": {
+      "before_sha256": null,
+      "sha256": "94eb307135fbd59e96c45780435b112b1537206af1efb33df028c911558f9773"
+    },
+    "tools\\prepare_apl_live_replay.py": {
+      "before_sha256": null,
+      "sha256": "5e586036f7be95764f52e127be48b3f220f6a612999c9a8c738fa9ec2323c0ba"
+    },
+    "tools\\prepare_apl_test_data.py": {
+      "before_sha256": null,
+      "sha256": "624f86d6671b834e86c43f89d55cd6fc56839c1c700689a63a644160d3cbf91f"
+    },
+    "tools\\tri_entry.ps1": {
+      "before_sha256": null,
+      "sha256": "ed8b567cc97f66d28820fd0f52b37913d7ebf1dd7fc7bbb86c6211d08c51a288"
+    },
+    "deployment\\tri_incremental.py": {
+      "before_sha256": null,
+      "sha256": "e1b6763a3fe9d2b8a5052994a225ad9745b52cac3c3e449bef59968fae66f72e"
+    },
+    "deployment\\training_exclusions.py": {
+      "before_sha256": null,
+      "sha256": "e1915b26339939bae648e75cab1c8ce88cf4c4b0400be2f13c30178b71bdb861"
+    },
+    "01_Collect_OK.bat": {
+      "before_sha256": "26f1ba8353a0571caff772b84f60a4f1c65542e43bce3100faed4395ecfe1794",
+      "sha256": "4805082addbd6901c121e0c4ff35e5fc56decf49ddc0cc9c9a16e77e8e054a25"
+    },
+    "01_Collect_OK_Fast.bat": {
+      "before_sha256": "ebc0213c2202d13a13d6ac1f5d51a10ca5b1b508dcf8684a7af324e0e7683ecd",
+      "sha256": "4805082addbd6901c121e0c4ff35e5fc56decf49ddc0cc9c9a16e77e8e054a25"
+    },
+    "06_Export_Review.bat": {
+      "before_sha256": null,
+      "sha256": "1d4ca3ee793b479f416aba93d30da77d34ab51eec7809fe4c186e9783c22cae6"
+    },
+    "07_Import_Review.bat": {
+      "before_sha256": null,
+      "sha256": "fe2563c8f9d0fcb81bdd59177fc9e86022e743ca6da755508a1233db189927ad"
+    },
+    "08_Export_Test.bat": {
+      "before_sha256": null,
+      "sha256": "dfabe1974eaf9a7bdfa86309fbadf92094920236db775cc10807d2d89e27a21f"
+    },
+    "deployment\\defect_filter.py": {
+      "before_sha256": null,
+      "sha256": "5281ca3d5e861692cf53c0012a34310d243f9d093f37a4cdfb1596295fdb54dd"
+    },
+    "deployment\\feedback_index.py": {
+      "before_sha256": "e74ee3155618ad3c1e79a20c0b73c4968a457ab2e9f4fa1bff25849aa41f99ee",
+      "sha256": "a9331886a4c72f76f3e186661d5f0293c2b7ed9245f694c49227b953f603c87f"
+    },
+    "deployment\\manual_review.py": {
+      "before_sha256": null,
+      "sha256": "2f6e5e62fde84194848cafc0e452db35d03af27f5775fc0bc1cec82de0ca3492"
+    },
+    "deployment\\receiver.py": {
+      "before_sha256": "2e0e41e8c57900bd0c4d58a371984970bc8b6bb358dba7578d20f611ec2284d8",
+      "sha256": "6ec178e9ef32950b825098a2930e413dcb04ba62dbc1f83c5ec3e1845f8f05da"
+    },
+    "deployment\\rs_receiver_service.py": {
+      "before_sha256": "5efc7b52411484abdc216b7f703b3d683febc9a5230c8e7988ebe7b322d5a18d",
+      "sha256": "8d76020207105bc1199f6b7b01e64177aa753d4c6460143e7021083f719ee012"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "e77d38f16a6a25d10546d37d5497f9e421d0cc0245c09c2733b34def73bfd71d",
+      "sha256": "eb070e2c9589d925d8b13cf7d5d1a85647fe8dc9c756dd2be4a0e4df3e3b5b78"
+    },
+    "deployment\\rs_adapters\\apl_manual.py": {
+      "before_sha256": null,
+      "sha256": "8cdc02157cbb75db099f3e4602541fb96d40ad4ead5af212257034f6049084d4"
+    },
+    "tools\\manual_review_entry.ps1": {
+      "before_sha256": null,
+      "sha256": "7b27b79b1e05fcaad7f7417a877bae1e0e6c9a3f7c3cff74a7d1f9d9452a5f7d"
+    },
+    "tools\\manual_review_entry.py": {
+      "before_sha256": null,
+      "sha256": "c1c1d9428f89bf668d829c46d81402fa6f0e19abee8b91ae78e24fee201b8fa9"
+    },
+    "run_history.ps1": {
+      "before_sha256": null,
+      "sha256": "47536694aa864a6efb187fde17f4e707887fd003d458c9c4e666322bf9622a5f"
+    },
+    "deployment\\aligned_replay.py": {
+      "before_sha256": null,
+      "sha256": "bf828562f0c661688eb660c6bdc669480bd3fa1e3c956031ffb1ff8a98480bca"
+    },
+    "deployment\\manual_folder_service.py": {
+      "before_sha256": null,
+      "sha256": "e5920a7b005162e6300e8ac1e9e7f3e7308400d9a42102475b170bc71ea55711"
+    },
+    "deployment\\historical_review_folders.py": {
+      "before_sha256": null,
+      "sha256": "cd419cc779edf0b86fd816824ebbf602607e78f84123299ca379b9d03d709e66"
+    },
+    "deployment\\update_service.py": {
+      "before_sha256": "8ac438e2872b96a03c4781468b4cf03879aae78f74255f6163b7034c81f95870",
+      "sha256": "198427479007481d43dae8c13cc30123455e5f003ac550a061b40727e19bb5f4"
+    },
+    "deployment/manual_date_layout.py": {
+      "before_sha256": null,
+      "sha256": "333a285ddde00d1e8b53490a7e2333cc81457e4acc2bd725ad3a7fca47b73568"
+    },
+    "deployment/apl_result_policy.py": {
+      "before_sha256": null,
+      "sha256": "1c8f630ebff59d9d500018b8df65cda68de72edd353db5f3e6b728da2ff6fcab"
+    },
+    "TXT_DELIVERY_README_zh-TW.md": {
+      "before_sha256": "0f9ef5e34cc536023dabfdc88dfba011afcca62bfe9904f5826c3c27564ab4dd",
+      "sha256": "10347ecfbd07a485a09556d44ea752427c84af21ea9566c7805445af2aaf6fab"
+    },
+    "40_Measure_Latency_使用說明.md": {
+      "before_sha256": "47ee23c88601da606877c5226e3274d72ef26c9283b07eaca096420b5a8b2d56",
+      "sha256": "08792d19c9fcc3fc04148c8e5fc5970ba48d51c5086fcd4cba3d788d6f45ce8a"
+    },
+    "README_AI_Flag.md": {
+      "before_sha256": "72f59e55b047e373eef0ad5f0a9bdebf58c4fb4365a4ce2df173b117218d4b2c",
+      "sha256": "ef9343f2ee542b6b5d76de11b65f2999fc421a2189b7059a392810f82c80751a"
+    },
+    "deployment/tri_archive.py": {
+      "before_sha256": null,
+      "sha256": "fb15dd6306f7af52dacda376271d8bbbe505259015c31bf1be64c3f19390f50d"
+    },
+    "autotraining\\threshold_calibrator_multimodel.py": {
+      "before_sha256": "6aa588b12040e3bc50f7bf81d08198410271447c69002c07cbc4cf99bcb7cdbc",
+      "sha256": "51fdf4d9ca59b7d49b2e34fc4c079ef32626ff61195042cb1d7039d8f3e3aa85"
+    },
+    "autotraining\\sample_waiting.py": {
+      "before_sha256": "3a31ec5340eeed4caefec38d8555bcec9838ad25e3001c79fcf1e70f4c469e8b",
+      "sha256": "d5b68f672a07011b01b334e04fdddda8d6787115ee518e31e44fc2651a97b499"
+    },
+    "deployment\\incremental_inbox.py": {
+      "before_sha256": "21eda9f83d396141ed36f62501b66a83a503eef2ab876479959f4b44228a523b",
+      "sha256": "8dc8ce585501d65d758460851512faaf12a16d88295ab88db70bd95686d06878"
+    }
+  },
+  "formal_directional_threshold_patch": {
+    "date": "2026-11-25",
+    "backup": "_validation/directional_threshold_20261125/before",
+    "lowering": "Confirmed current-version NG miss can lower to zero known underkill without the OK-count minimum; other eligibility guards remain.",
+    "raising": "With NG and zero_underkill mode, require the configured minimum OK count and a strict reduction in confirmed OK overkill, with zero known underkill.",
+    "waiting": "Known NG misses cannot receive a sample-shortage exemption or be restored after a correction.",
+    "manifest_reconciliation": "tri_integration.py was already identical to the user-tested FullSystem_Test copy; corrected its stale digest without changing its code."
+  },
+  "receiver_event_access_patch": {
+    "date": "2026-11-30",
+    "scope": "Isolated OneWeek program only; engine pending stopped-service sync",
+    "file": "deployment\\incremental_inbox.py",
+    "diagnosis": "receiver live.py exited on WinError 5 at IncrementalInbox.step path.is_dir; confirmed runtime/logs/worker_errors.log 22:36:16",
+    "behavior": "Keep XML notification durable and rescan only the affected parent on Windows access/sharing errors 5/32/33; do not terminate receiver",
+    "tests": "6 regression tests passed; no model/scoring/threshold changes"
+  },
+  "strict_replay_phase_control": {
+    "scope": "Optional daily orchestration barriers only; ordinary 25 scheduling and all scoring/training algorithms unchanged",
+    "environment": "APL_REPLAY_PHASE_FILE",
+    "prior_update_service_sha256": "87639c095e087cb94434b19a1ead1f0a43ab52172cc624d604f056a8eef72ee8"
+  },
+  "clean_production_initial_xml_snapshot": "Retain exact XML capture bytes for initial human review after dispatch archive; scoring and training unchanged"
+}

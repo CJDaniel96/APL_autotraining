@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "kind": "grouping",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "files": {
+    "deployment\\common.py": {
+      "before_sha256": "681f52734622a97b3a481b957823238bcb7550ad791159968438234fe085bc4d",
+      "sha256": "332d95dd8064c63b241ac4b62ffa82284c6e1f673e18c286e9109c017e617dbd"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "fd0e4cb17aef09a815110a022108a713ce2ef0bc8ec061591e9032868ee08fd1",
+      "sha256": "5c0b107030bbba45e37e9b2a7b086a4b07ee5d1207314c205c23060bf644ff57"
+    },
+    "deployment\\receiver.py": {
+      "before_sha256": "582bb6724952e34a5ad1807da0d330b34671323008a74968993ea8b1a15baa81",
+      "sha256": "3a81f54c8a8a44639938fab20bf429ed627cb8cee9ec39fd5454e18b83a543cc"
+    },
+    "deployment\\adapters\\ks.py": {
+      "before_sha256": "918c5b3eca3f87acade8a5d9da9999fdda00b0fa2abf714cab209cf1d70836b9",
+      "sha256": "5d1714d5a339751f5fd824df758a6957e3dcb5e7984d88826f6758ba7f5b3cc4"
+    },
+    "deployment\\adapters\\grouping.py": {
+      "before_sha256": null,
+      "sha256": "99a377a2183e0f6d591bd50b9734e5226f482f923b16288237a8d87dc2db3c7c"
+    },
+    "deployment\\adapters\\apl_xml_probe.py": {
+      "before_sha256": null,
+      "sha256": "591144cc3b282816344bff5c149d1eb1048793d20fa1d07c4f3bcec19589bd88"
+    },
+    "tests_deployment\\test_line_adapter.py": {
+      "before_sha256": "08a1011e1ccdabbe0e52dec0772a76625e09a7a11c567cbac72030b5d30d1668",
+      "sha256": "05a1d328adcdc748621ea8fcd286a56f11c84df0cd874ee9e94e5aab0d37858a"
+    },
+    "tests_deployment\\test_txt_delivery.py": {
+      "before_sha256": "6062317f5a1e8bf239484f6616502396971f048912358e449cc537357b22958f",
+      "sha256": "c31a026c8781342176ca011722193725457b158855aef0230a686bc952ebe2de"
+    },
+    "tools\\probe_apl_grouping.py": {
+      "before_sha256": null,
+      "sha256": "6bc545556b9a65af9d07e6095652eb4b3e23d0fb4cef03575caf038433af3613"
+    }
+  }
+}

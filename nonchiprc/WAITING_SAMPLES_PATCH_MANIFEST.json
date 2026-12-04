@@ -1,0 +1,63 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": "Per-component insufficient-sample deferral and completed-update validation recovery; scoring unchanged",
+  "backup": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\.codex_staging\\finalv4_before_waiting_samples_20261029_002125",
+  "files": {
+    "autotraining\\sample_waiting.py": {
+      "before_sha256": null,
+      "sha256": "3a31ec5340eeed4caefec38d8555bcec9838ad25e3001c79fcf1e70f4c469e8b"
+    },
+    "autotraining\\calibration_evidence.py": {
+      "before_sha256": null,
+      "sha256": "132115f6da0b1286374c470f285500ed4be35d3e2252564b3fd409b69504f3ff"
+    },
+    "autotraining\\threshold_calibrator_multimodel.py": {
+      "before_sha256": "4e206ff1b832943d8b5202264652107fcb11a38de9ab0ba4d3ddd4205788b0c2",
+      "sha256": "d304965d3238e8deb44f2e27c93966b2369ed7675b46c07bc6a3bb64d299d236"
+    },
+    "autotraining\\confirmed_ng_feedback.py": {
+      "before_sha256": "29324a72683222883d83d769f3700411fe00733586b77585e268f2fe00e9bdf3",
+      "sha256": "713ac3df0dd9b97c20b03dab9c2627cd3dc818ab739df822823bb3907b45e38e"
+    },
+    "autotraining\\daily_update.py": {
+      "before_sha256": "7b4328a33ebca1eb4eb239fa4d12068931c0422f70318a5441283e89af70199b",
+      "sha256": "9ed0a33463d14dc3bce411c6ecf365653fb07a7438d4c2dcc41d8b414ceee935"
+    },
+    "autotraining\\retrain_workflow_v2.py": {
+      "before_sha256": "c3d9fe49e01728f23fdd3653e4271442c36ad23ea7b04027082fdc223e64926e",
+      "sha256": "e5697748565463fa914e67dcb89e0a182ec7ad9221454aa6d28aa7ebc1ea4aa4"
+    },
+    "deployment\\rs_feedback.py": {
+      "before_sha256": "1f86dd2be37e4f485e943ad59cc3d19186b9f175601a36268af36118dee8f86d",
+      "sha256": "1f41060ef370fb1ecdd297f3a4391124f439abe2e9a23d627b645f6c491a1c7e"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "4208d2353a5ec6ec4f164e670d78f61c4ba91a9a0467b8b9f502e114ebf7a740",
+      "sha256": "01c6067cbf747928fcd6ca690114ceb2c0f402923e612d7a7ed1e4363eaee3e1"
+    },
+    "deployment\\runtime_console.py": {
+      "before_sha256": "b0e73d167852d283929a687f1b30b1891384586699533c8804fdb3261758b4bd",
+      "sha256": "dd3667beacb2ff21b47778c03cf54a170889438fa6384a5cbde2a0d9a6825efa"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "f163e9ada432138df498e61b6c52d7df8cb9ababeeed4d738bcd62683b015456",
+      "sha256": "f98948b671139f1720900b514c68926e5c28c3982f117bef63575560a4128b13"
+    },
+    "deployment\\sample_recovery.py": {
+      "before_sha256": null,
+      "sha256": "133af7a72d81812a98afcc0f091ec834235e3d7ed5273295cec9c81b74c0caa1"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "32eaaf63c48d498ddb9c678986dbf4f96c5c908548f841ec0562a4f58ba23711",
+      "sha256": "363869a9d4fbdadda8a1d5a2d29f608711db7ac3af16cdfa2b23390d157675f8"
+    },
+    "tests_deployment\\test_waiting_samples.py": {
+      "before_sha256": null,
+      "sha256": "0494f4dd3edeca81b99a619f567c035be66780d5fc598892786ac95079e37b3d"
+    },
+    "樣本不足與接續更新_zh-TW.md": {
+      "before_sha256": null,
+      "sha256": "d03dd07fdcdbda9bb8d3051c3d6a72d9f13d7f37a2c36745b89a8841a97f7a05"
+    }
+  }
+}

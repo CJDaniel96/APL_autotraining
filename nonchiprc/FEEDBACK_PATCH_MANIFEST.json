@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "parent_manifest_sha256": "6d08b53f86b34d0152c67a9b9a4c69a7f17c2a0f850ae95f109452568565a48c",
+  "scope": [
+    "cross-cycle confirmed NG rescoring for fastv9 active/candidate models",
+    "post-promotion exact-active-model known NG calibration and publication validation",
+    "retain original acquisition/sampling provenance and inference math"
+  ],
+  "files": {
+    "autotraining\\confirmed_ng_feedback.py": {
+      "before_sha256": null,
+      "sha256": "23e12ee1f8dd2559d11e35da13793a4f0f4a1e2eaf9ccde13b2de3395fc13c3f"
+    },
+    "autotraining\\daily_update.py": {
+      "before_sha256": "e426f22c9eb21a23961792ee8c5efe7351e73d84ea516b1c1f3fd944f13a87ac",
+      "sha256": "3359209298e27bb009d6c02a3232aa3f62568c29069e4cb000fb95a439c77106"
+    },
+    "autotraining\\retrain_workflow_v2.py": {
+      "before_sha256": "4fd1f859b2bfea5edfdef52ee40cc87778176037bc86656ff1feadd66175a6d3",
+      "sha256": "917a1301a1da29fb3f3ed96dd9069852d54f0445f1e74db8e87a30fc90c4eda9"
+    },
+    "autotraining\\threshold_calibrator_multimodel.py": {
+      "before_sha256": "df237f2755f3895762084a8badfe6499aa705a560ff2778c4482f7ae1f4cf7c1",
+      "sha256": "a530f1777ab322b2b615d719557a76dea03b909bb70ea4e9d4120eb1bd33f9f2"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "cc3240531c9f444b540f928e506bc97032b92e750aae33cc320ae6d7e6cac12b",
+      "sha256": "019bc057855edb6cf353658a7ef4a0905a4cff50ce5fc80502944acc545d8613"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "669b29a248dca41d94fc5a93d2f5a8e2005b4d7ab9862ac511cb00787012697d",
+      "sha256": "71747a0ed0b192c533e7e9ae26df03ac5aba27b5d396a4e1edfa19af4353ad1e"
+    },
+    "tests_deployment\\test_late_ng_feedback.py": {
+      "before_sha256": null,
+      "sha256": "3ebfa4cbe4ee0f4d15e6b235e85e29019f140d9397dfc988e4988d6e34bd23b3"
+    },
+    "README.md": {
+      "before_sha256": "6486d3fc3c45d66c71909ffd807c3ad44bb927c3e59a3f884cb7d563b68fd62e",
+      "sha256": "610aba73975dc43f8ad7bd08905d38aecee603f195addd12622c089386cc59f4"
+    },
+    "跨模型NG回饋修補_zh-TW.md": {
+      "before_sha256": null,
+      "sha256": "0ffc0b340805d9df962c29ab09736bd06aa45e1424323ecc2c6c7a6b1941ffc0"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": "Component admission at receipt and publication-driven incremental .bicov retention; math and learning policy unchanged.",
+  "backup": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\.codex_staging\\finalv4_before_routing_gc_20261028_113857",
+  "files": {
+    "deployment\\background_updates.py": {
+      "before_sha256": "a1514478b2b8ca4bc84d82c6d27b65674abcac10771d887af906d8c48324f7bd",
+      "sha256": "2213af3bc9b3919f6ecd9de57972e4f957d4b8d5f179390db1130423472ad015"
+    },
+    "deployment\\common.py": {
+      "before_sha256": "9b18b0d1557a936723d31a8e793d4c9e08263e5a8c3ef5fbeccea8161dfe106b",
+      "sha256": "1e860ea076d60e11c40fb195c205bba16c9de2fce626d043fe62aa03f4624bec"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "5e51ea07d9928d34e43ac39401e7d779e26e1bcb106305b74d6ff615503385c1",
+      "sha256": "2dfb5093a0c95aad401a1ec05b0a62fb1b27ad69a262442556e9a63a579e204f"
+    },
+    "deployment\\model_admission.py": {
+      "before_sha256": null,
+      "sha256": "768d8a91579cdb08ea843bda3f71f766e0cd7be38d66d0f35e3f27efc5f068c7"
+    },
+    "deployment\\model_retention.py": {
+      "before_sha256": null,
+      "sha256": "bc96a572289dff2eabdf7ad510df434c7c13bf3cc5577f8bc92c0e752e7fce6e"
+    },
+    "deployment\\receiver.py": {
+      "before_sha256": "e6a23a00da1c4f511f7f810e23bc08dc17bb981aa829c4b0988aeee2acec9928",
+      "sha256": "985f7db3da9e22aa8d63e4d199c6d9999957b398e8e9aff88196afdd34537345"
+    },
+    "deployment\\runtime_console.py": {
+      "before_sha256": "16cca4d0a9f606615de6ac6cdf86ae26e35c8467a65b5ac604e82cda15ea4872",
+      "sha256": "6d433c6df97a8d599425d33e13480ce3cb1440591d703f1f370aeec44f504e77"
+    },
+    "deployment\\storage_cleanup.py": {
+      "before_sha256": "60886e4b3e0a5e1e06a191ab3d8021888fc223507cfc336f62ecc29c8a71d68b",
+      "sha256": "bc559fc4514e250fe4746ae28f48c6e497e51c250bbc52c1ed2115c24156238f"
+    },
+    "deployment\\update_service.py": {
+      "before_sha256": "7d4328aaa2f7fdc9a5dc9386566dcdf4bb68ab4a68765a740fecfd57e2c58ca3",
+      "sha256": "e76ea1fc97d587ec618dfb375593c8294ae0aa24a38b4b4a542325eb163bdc2a"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "8b6868b9378aedf30f3697f6da6be702849d8f9e5e7f8bf2172cc6bd48604455",
+      "sha256": "413faf540c72bd3ec42693c492bcf56e5dcfcc3070851dc569127efe3972b6eb"
+    },
+    "deployment\\work_queue.py": {
+      "before_sha256": "fa6694177e0a625444d8dd202de2b6e587f6a2f7d38f83529a2ae1828a7331e5",
+      "sha256": "38134aeadcf239c8af804ac50e3392b7bd02c1c3b8d8d730afdb27679036e253"
+    },
+    "deployment\\xml_export.py": {
+      "before_sha256": "614870e29e4cf1f1f1091dc57a55a2cec028536ca254ab479c041ecb83e09b2e",
+      "sha256": "d4734fbc82e69657faae97ae6b336b384e7110137d8cab423404b881467e0a2d"
+    },
+    "tests_deployment\\test_admission_retention.py": {
+      "before_sha256": null,
+      "sha256": "83bbe93a5896e843c00c437c0d36f91a75773e9db32e279dd6aa3a86d13dfe6b"
+    },
+    "tests_deployment\\test_live.py": {
+      "before_sha256": "f3e04cf15fc53d4eb5387388619a9dd25dd7483f26ea63d9c2510d33d2e94c25",
+      "sha256": "4944ea6871283e4e4658a7fa33d2186fd7fe7c569881abae5b52adc7f573f8a8"
+    },
+    "tests_deployment\\test_live_multimodel.py": {
+      "before_sha256": "c4bd236ee9cfd516c1a6c11227fd982a9477af4a42ca02af881042ca80664ecb",
+      "sha256": "c4678cd71b074207fa40926f7ae4d2d09593fdcebf01b107ebab2b874d6421c7"
+    }
+  }
+}

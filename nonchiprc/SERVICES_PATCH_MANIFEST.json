@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "parent_manifest_sha256": "7059a86e66b2a1c9546b5ee123e70c1ac72859016d692ea8c2a1be418cd4843d",
+  "scope": [
+    "separate inference 20/update owner 25",
+    "batch-boundary atomic publication",
+    "218 OK holdout exclusion",
+    "optional fixed evaluation; automatic after-update evaluation disabled"
+  ],
+  "files": {
+    "autotraining\\confirmed_ng_feedback.py": {
+      "before_sha256": "23e12ee1f8dd2559d11e35da13793a4f0f4a1e2eaf9ccde13b2de3395fc13c3f",
+      "sha256": "29324a72683222883d83d769f3700411fe00733586b77585e268f2fe00e9bdf3"
+    },
+    "autotraining\\daily_update.py": {
+      "before_sha256": "3359209298e27bb009d6c02a3232aa3f62568c29069e4cb000fb95a439c77106",
+      "sha256": "7b4328a33ebca1eb4eb239fa4d12068931c0422f70318a5441283e89af70199b"
+    },
+    "autotraining\\fixed_holdout.py": {
+      "before_sha256": null,
+      "sha256": "0a59ce5694690c9751919d4d3afad345edc8fcbed7dd2c34d3204d1ebbf79796"
+    },
+    "autotraining\\prepare_component_retrain.py": {
+      "before_sha256": "3ec439344a9f5e796e1c7fcfda504f1940a19f06e0c7b7696b030d6f9ac31443",
+      "sha256": "f0f1a698095b449cc61acacc783a95898c31ef0487eea7c556a993f80259cbdb"
+    },
+    "autotraining\\retrain_workflow_v2.py": {
+      "before_sha256": "917a1301a1da29fb3f3ed96dd9069852d54f0445f1e74db8e87a30fc90c4eda9",
+      "sha256": "e047ed7aefbf2d378d9cb02909c10c7c0d88681be32d19c331270fbad5ba8177"
+    },
+    "autotraining\\review_sampler.py": {
+      "before_sha256": "40f3c882fb15196ed3a1fd80ddb93a48c6d60a53021f6905f14990feae677362",
+      "sha256": "22555e2d883a5737cf48703b0904c66e5742ad1122fac45694d7a4c56ca99825"
+    },
+    "autotraining\\threshold_calibrator_multimodel.py": {
+      "before_sha256": "a530f1777ab322b2b615d719557a76dea03b909bb70ea4e9d4120eb1bd33f9f2",
+      "sha256": "4e206ff1b832943d8b5202264652107fcb11a38de9ab0ba4d3ddd4205788b0c2"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "019bc057855edb6cf353658a7ef4a0905a4cff50ce5fc80502944acc545d8613",
+      "sha256": "5c6c1b1d5dfcf8a320206ce9fec057ab5e4fa7b55f74b2bd68b69c50eba6773c"
+    },
+    "deployment\\bootstrap_requests.py": {
+      "before_sha256": "04fba3f1389403de67fb9ab4ce118c0d3cc5b413082325ec6bed0d4f7cd92f7b",
+      "sha256": "0e7dd8fb74d8a83e68f7d3920adc1651386b66dfe985b76b8955b8ebabd20064"
+    },
+    "deployment\\create_launchers.py": {
+      "before_sha256": "d908e9050d851c8ec1963221cf3367e2604cf83015aff4918d082da7769a28fe",
+      "sha256": "a178ed10d3a6d65c25b9e46a9abf29a37f9d3406751b475f0b77716facc53b50"
+    },
+    "deployment\\fixed_evaluation.py": {
+      "before_sha256": null,
+      "sha256": "753c53d54ca66e6415d34b81a053e30ec5d4e3b580e5483e0468034bef2824ea"
+    },
+    "deployment\\generation_boundary.py": {
+      "before_sha256": null,
+      "sha256": "b78c351b131b73fdf1a8d3a3c3b89f03fac9c87951f1f2c9fb3a243f1d3208c4"
+    },
+    "deployment\\initial_setup.py": {
+      "before_sha256": "e64eebe05126784f7f77af796df5dad503ebafd42174d492fb5567cbe2d367b2",
+      "sha256": "ab4b9306eed8fc635f001dc99f905d06a9755f5ef5ca1c120ea5fa44b73e4408"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "71747a0ed0b192c533e7e9ae26df03ac5aba27b5d396a4e1edfa19af4353ad1e",
+      "sha256": "2c750a39687a1577a340c2200646931a36963243d7a488a3808c282ce5998fb6"
+    },
+    "deployment\\prepare_source.py": {
+      "before_sha256": "590f62dc229b73b156897094005f45aad25648fc831550e4f750f955019d13e4",
+      "sha256": "2f3718bcccdf58a6bb7d6f88a8fe7741bc56f7ebaf2c565b8ba400ae952b7a19"
+    },
+    "deployment\\runtime_console.py": {
+      "before_sha256": "bc34687520dae4a2ec3d8bd8ba28b4e5f8dcc1e1b92072f2811a91fabdaeebc1",
+      "sha256": "a33dd434fcffa7a8a60d33d7472bedb674dae66457f292445724d6e253c9f4fc"
+    },
+    "deployment\\update_service.py": {
+      "before_sha256": null,
+      "sha256": "b747b52e9b00383b02ad905b0c7b37d0d111e0f184ab62a2ed468cb7de8a35ec"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "e57fa9449447fb3afa1d1f886f94b2034d2e873514f66fbd5b08d3aa92a479d2",
+      "sha256": "e4794857b0ec1640c7a9da69dca55be733ea83eb2f9291797ce0bb9a6bb3bad6"
+    },
+    "launchers\\23_Request_Background_Update.bat": {
+      "before_sha256": "1d4747803358f20aea7c88585f3c6e31fc3352773fbef5887394987e4650cdd9",
+      "sha256": "0fe5bf9ed85b2ce6d76899124ae9d3b8572ea13a1a4dc52999faf40953dbdbc0"
+    },
+    "launchers\\25_Start_Updater.bat": {
+      "before_sha256": null,
+      "sha256": "9f4484705f29527d63f9f9c2ebb1cd274324ae7587d3c04f57b27d62105a681e"
+    },
+    "launchers\\40_Add_Product.bat": {
+      "before_sha256": "8626fff4cb8a1e13fabd8a1c1b0cff0b172ca3b2c0a9dfadafe17f800842cf39",
+      "sha256": "144abbe42aadaf2cc7133dfab844bf9afa53c7f1ba446fbbc2d6c59edafc8e60"
+    },
+    "tests_deployment\\test_bootstrap_requests.py": {
+      "before_sha256": "d825f1127d8c9264d1c8cf91a27f0e6d620877f800b52526b4b2267a2cf63844",
+      "sha256": "943e75250aa5c2fb1f7a202d3f00bb9e9710fc9723214561e1fca214117588c5"
+    },
+    "tests_deployment\\test_fixed_services.py": {
+      "before_sha256": null,
+      "sha256": "bd9717d82103c692391e4903d17976fa8e52614abf8a7b29148b77fa4e4a379d"
+    },
+    "tests_deployment\\test_initial_setup.py": {
+      "before_sha256": "3d8220e5e20c032187a146ae29d8410fbc7d57e4561f67b76f1102c4c99aa555",
+      "sha256": "3fd07ea0e791b9763b4e37ed4f4036329c366840f2608795d53bf9f9e0a56a5c"
+    },
+    "tests_deployment\\test_recovery.py": {
+      "before_sha256": "d92ad42e6e20f9dc62a057297dfb7c3a43894ea3c84f953ec18c932a17314855",
+      "sha256": "02e4ec5facb59a5098e01bc9a471c08e7c8851d3b9b527dfb63514f3dbfad6ab"
+    },
+    "config\\deployment_欄位說明_zh-TW.md": {
+      "before_sha256": "c3592d087ee934ba32f99ed879c362ef3c2075ad4a5cf16e4869fd89041fa7a6",
+      "sha256": "0bf150fb309e199307465356832903454c39e0bf553bf405f8706eac87cb9272"
+    },
+    "README.md": {
+      "before_sha256": "610aba73975dc43f8ad7bd08905d38aecee603f195addd12622c089386cc59f4",
+      "sha256": "5694caf5384d80f1402ff53bddb2ee334feaecbfa6a26cb8f0b54661ad514da9"
+    },
+    "中斷恢復_zh-TW.md": {
+      "before_sha256": "69c23f73b0f98793e9dc394208c2c2623f70355aca17a6db91a6387141854190",
+      "sha256": "a37f9d1de50da52c756a38e7d48c641d106165cb908e7b3e832b78c38440c31f"
+    },
+    "初始建模與常駐服務_zh-TW.md": {
+      "before_sha256": "55b2f20d851542c8facbd52a0df67ff5ea8a81a0a5c57b1cbdeb5ad28d0d83e1",
+      "sha256": "987aca4e8f82abf3a4ab625e9388f27cd47eff7a4a07c806c05ec39d3551d8ea"
+    },
+    "四日常駐模擬_zh-TW.md": {
+      "before_sha256": "c768fa0523e5c0d8d6a4491887590ea4566aa4b2e16397427f31670e0f719164",
+      "sha256": "26b5847b81a960ae68fd46769b4e80c08df734a77b6609579b4c4d7b0742969d"
+    },
+    "常駐訊息_zh-TW.md": {
+      "before_sha256": "90c525cd48e1f70f00869e55421bcc97c008ab34f7406701450698bdec949fc5",
+      "sha256": "9fa1162609bd81a0abf0c6fbc3abd50bea059c7746dd289dbd1d8b47bd9fc883"
+    },
+    "開始模擬_final.md": {
+      "before_sha256": null,
+      "sha256": "3e026cda1bed65b6496d7d193c1e71dabbe3a5374179db557be3fca54bf053de"
+    },
+    "開始模擬_finalv2.md": {
+      "before_sha256": null,
+      "sha256": "046fd7ea30f14eec65207f6172d75b1ff5eca1427500b985da0da3d64fd7900f"
+    }
+  }
+}

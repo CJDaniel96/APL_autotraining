@@ -1,0 +1,36 @@
+{
+  "name": "KS configurable UK0 and dated/small-sample retraining gates 20261022",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "backup": "backups\\policy_20261022_145114",
+  "files": {
+    "autotraining\\daily_update.py": {
+      "before_sha256": "7e8f574299cfeabbfb2fb66f6688f92a327d8d0a43e404ea6c2373afe7e52a61",
+      "sha256": "e426f22c9eb21a23961792ee8c5efe7351e73d84ea516b1c1f3fd944f13a87ac"
+    },
+    "autotraining\\final_policy.py": {
+      "before_sha256": "120a1fede961a83ad2c5be951e8bbe1ca0de7879adc98b183c5760e7e04c49f6",
+      "sha256": "14f4371d16703a52522b2905f32063d4369a3379eba24c4e3402222369a2150d"
+    },
+    "autotraining\\production_config.py": {
+      "before_sha256": "3796be1f82943286c1c2b8c1839f765533af7d656d5191df952100f6f1e42c70",
+      "sha256": "d4c4aa300145a867bd4f41d0d303b12fa8bfb4b4f4850486fdc453cd56d520d9"
+    },
+    "autotraining\\retrain_workflow_v2.py": {
+      "before_sha256": "cf43d2de2d738dee9687c79e5388cfcae3c36e8f77832886e2446ca58bf86a4b",
+      "sha256": "488d2d2694ea795cde2ceccde8f1b2f0a751f8e4fa4dd4640664f5d08138f7ef"
+    },
+    "autotraining\\threshold_calibrator_multimodel.py": {
+      "before_sha256": "88be9b2d8ff510ff2abb7ea039e4eb8f211a77a5931f18323be735b9dcc3d4cd",
+      "sha256": "420162861a6d3cb5db75f1ade8bea21167f6b94eb25d37efa31f2178251898aa"
+    },
+    "autotraining\\tests\\test_fastv9_policy.py": {
+      "before_sha256": "53b4281c68b5b301edb589e35675d8545e045a964ea54ffea19e63c8d80b5acd",
+      "sha256": "620e4918b3a4ac8cd1cfac7447f8b4f2296cfb222bc2ebfd93d677ee6c9fdc26"
+    },
+    "README.md": {
+      "before_sha256": "dd081c6bbb6b2310019c4211cb4d6fe089579f72ad51c21142dd79604313c351",
+      "sha256": "e668d72fbbf166de77529afac614bb4f0a7ee7c9cadbac10d8eaa891d960ade4",
+      "note": "Document deployment DINO session reuse; engine unchanged"
+    }
+  }
+}

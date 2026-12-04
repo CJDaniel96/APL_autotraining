@@ -1,0 +1,47 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": "Root-level initial OK product discovery with per-product isolation and legacy-source compatibility; learning policy unchanged.",
+  "backup": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\.codex_staging\\finalv4_before_initial_root_20261028_141530",
+  "files": {
+    "開始使用_finalv4.md": {
+      "before_sha256": "61765fabc50c0f5799203fdb4dfb2b9db9044df1ce1bc6a8647fbea98a33523e",
+      "sha256": "94faf71a6d78070798913c023d108c004dd2974a7f7f79a2caa92f6a8fcb54a5"
+    },
+    "deployment\\bootstrap_requests.py": {
+      "before_sha256": "55e322bc94e44c8b8bc48971f3547938e9a3b949dde10c0db9b5273aee11c7b4",
+      "sha256": "794f2e813bdeb65ee8819cffdf2a4bf7c07c832f431d41ec2328ce7601635278"
+    },
+    "deployment\\common.py": {
+      "before_sha256": "1e860ea076d60e11c40fb195c205bba16c9de2fce626d043fe62aa03f4624bec",
+      "sha256": "a66ea828ea37b3ca6dbaa8f66ffe1c9695da3e4aaa7cf935a1924d0592b25954"
+    },
+    "deployment\\initial_setup.py": {
+      "before_sha256": "9a2407b15f6ea464f38d3a024cdc00375589133ce8ef2416b9328dbc2b6ef79a",
+      "sha256": "0f7e42c855dc3065d3464d433a957ca029d7a0bead15931263e26e1dbb69006c"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "1d9694a7df3cbc28df2d53c4952fbb8f1d2eb24bac8f186ac52a9ab1a7bae0e6",
+      "sha256": "2af465d1ec9efbf83478880c5a2d236d724fd35817298062b07cefe13e251dc6"
+    },
+    "deployment\\prepare_source.py": {
+      "before_sha256": "3e0f5fdf98a74020dcf74edae53d5260f62ade32d1426f0bdf1c1e04621ef010",
+      "sha256": "bd5668e549439094895048aa08ce40a4a0efbccd2e21e81606c25ea4f38e1b81"
+    },
+    "tests_deployment\\test_initial_root.py": {
+      "before_sha256": null,
+      "sha256": "cbad43e72041e86e058956ae2033d9e6c8935d5f2b5d44ec8acbae1e042f4626"
+    },
+    "tests_deployment\\test_live.py": {
+      "before_sha256": "4944ea6871283e4e4658a7fa33d2186fd7fe7c569881abae5b52adc7f573f8a8",
+      "sha256": "f23e3474f731fb65f68f15845668ea3742e5e1dd90a346f50337fa601d127103"
+    },
+    "tests_deployment\\test_live_multimodel.py": {
+      "before_sha256": "c4678cd71b074207fa40926f7ae4d2d09593fdcebf01b107ebab2b874d6421c7",
+      "sha256": "67c34bb42e394c4e0cc03b16108955df05b54133db9e5090a9d9cf9f85c938fc"
+    },
+    "tests_deployment\\test_prepare_source.py": {
+      "before_sha256": "ac44fa29fe89c802748899ce643fd6e1f58cba3f0f0b61665422e93a66ddb126",
+      "sha256": "832fcb2980b5047feff322d34abfbe2b04c13338b9939f2d886af1e6d9ac10aa"
+    }
+  }
+}

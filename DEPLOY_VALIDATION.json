@@ -1,0 +1,38 @@
+{
+  "status": "VALIDATED_ON_SOURCE_COMPUTER",
+  "clean_nonchiprc_model_count": 0,
+  "shared_environment": true,
+  "python": "3.10.20 | packaged by Anaconda, Inc. | (main, Mar 11 2026, 17:42:35) [MSC v.1942 64 bit (AMD64)]",
+  "nonchiprc_feature_shape": [
+    1,
+    32,
+    32,
+    768
+  ],
+  "chiprc_prediction_checks": [
+    {
+      "component": "R93_1",
+      "light": "solderlight",
+      "previous": "OK",
+      "shared_environment": "OK"
+    },
+    {
+      "component": "R2743_1",
+      "light": "solderlight",
+      "previous": "NG",
+      "shared_environment": "NG"
+    }
+  ],
+  "model_and_backbone_sha256_verified": true,
+  "native_training_and_scoring_python_unchanged": true,
+  "relocation_test_passed": true,
+  "external_AOI_and_JSON_paths_passed": true,
+  "verified_native_files": 237,
+  "environment_dependency_check_passed": true,
+  "initial_human_review_XML_survives_dispatch_archive": true,
+  "fresh_environment_installed_from_scratch": false,
+  "installation_test_scope": "Original subspacead packages plus isolated added CHIPRC dependencies; production environment must be rebuilt on target",
+  "real_machine_GPU_and_AOI_roundtrip_not_yet_verified": true,
+  "company_returned_smoke_evidence": "CLEAN_DELIVERY_VALIDATION.json",
+  "chiprc_python310_receive_publish_archive_patch_included": true
+}

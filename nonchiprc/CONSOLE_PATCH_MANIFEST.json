@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": [
+    "event-based resident console summaries",
+    "10 second progress aggregation",
+    "display-only background progress markers",
+    "unchanged scoring/training/threshold/RS policy"
+  ],
+  "backup": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\.codex_staging\\console_patch_20261025_014803",
+  "files": {
+    "deployment\\common.py": {
+      "before_sha256": "62887255b2c7caf31dc8fed16ce050e0a06f7fb5597ee0254b2ca713b1dc4c35",
+      "sha256": "5b11dca7e288278b418e3e085dca43cd96b73b1ab3015fa196ccb79701a8776d"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "ccb2537184011f0371530530ae131dda3fa0329a54aefaa93ad9a2fea94f11d5",
+      "sha256": "c20bd8222d4c36c0212ac6c8a3867bc44e77737a5255e969228404759f0160d5"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "1ab568641a81aac3971bede2727ca2af5441253597ccbe056c1405a29a0f921e",
+      "sha256": "e57fa9449447fb3afa1d1f886f94b2034d2e873514f66fbd5b08d3aa92a479d2"
+    },
+    "deployment\\receiver.py": {
+      "before_sha256": "1d25d648c3f6838833c874ff6d1c88ff40f99231b4ce790f8db1b8a787d18316",
+      "sha256": "e6a23a00da1c4f511f7f810e23bc08dc17bb981aa829c4b0988aeee2acec9928"
+    },
+    "deployment\\receiver_service.py": {
+      "before_sha256": "9aca1b0c25a4c1c58be342d448a4d8a8ee2c47b70a4f606718b04a47f8b19797",
+      "sha256": "d146e13fa01d9d4c0a30bbe7bcc300215f85bbbfca1ce176e1617e6aedec2959"
+    },
+    "deployment\\rs_stream.py": {
+      "before_sha256": "21bc277708222e437731584d26279b9d4becf00e449c6cf990f123e2658a6b1f",
+      "sha256": "f1030ff9ed02b7e41b52b339115b5a4498bfdb8b20d368de56374dbe00d197f7"
+    },
+    "deployment\\work_queue.py": {
+      "before_sha256": "4359b3b787c7d5347766399c9a7b8ae55e933abbc97e3a5bf939f5a3255f024f",
+      "sha256": "fa6694177e0a625444d8dd202de2b6e587f6a2f7d38f83529a2ae1828a7331e5"
+    },
+    "deployment\\database_retry.py": {
+      "before_sha256": "451a784c1ba826e412c3d68d6b7e51f20a964f81984b76233fb2f6015d7781db",
+      "sha256": "dce43e92ded466cfb366e9e83257a2c19c8229e1724cf20b512014f106597c2f"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "138653f1b6e8cf334e4b6016df58a283049ba9a1251202c887f8ec6b13840cc7",
+      "sha256": "75865ede818d8ad7328669308733da46fc22cedcfb271fbe6e61129208d515aa"
+    },
+    "deployment\\recovery.py": {
+      "before_sha256": "0ad5dc02f0be0ed03a44c1d9262155ae1002303052c070447edc6c8b0af4f360",
+      "sha256": "f8dbf52036b0ed9cbabdf392e763c38b6b8f23d6622407297dd67688f53b18d6"
+    },
+    "autotraining\\auto_train_multimodel_fast.py": {
+      "before_sha256": "ca60ddaa5b010476c81cb4f25182923abf41014710dc36d1377c07404ab6ad98",
+      "sha256": "294b7bf70a02986ae7d059a9becdfe8ca406499d2bbc85134b1b12fa015fb20a"
+    },
+    "autotraining\\retrain_workflow_v2.py": {
+      "before_sha256": "488d2d2694ea795cde2ceccde8f1b2f0a751f8e4fa4dd4640664f5d08138f7ef",
+      "sha256": "4fd1f859b2bfea5edfdef52ee40cc87778176037bc86656ff1feadd66175a6d3"
+    },
+    "autotraining\\threshold_calibrator_multimodel.py": {
+      "before_sha256": "420162861a6d3cb5db75f1ade8bea21167f6b94eb25d37efa31f2178251898aa",
+      "sha256": "df237f2755f3895762084a8badfe6499aa705a560ff2778c4482f7ae1f4cf7c1"
+    },
+    "deployment\\update_requests.py": {
+      "before_sha256": "33d9a26732497b7f26f3c26db7d37e6619b126288421bfe9667ee7be5b7b58f9",
+      "sha256": "408abc6dd18d318984202b2fa8a8e2632c4eade3edc5b2df74c5e80ffcdd06b3"
+    },
+    "deployment\\runtime_console.py": {
+      "before_sha256": null,
+      "sha256": "1d28a26e389dc68feff3c8fa3f654a1e5e623b0aebc01a77384aa32dfe909d2c"
+    },
+    "autotraining\\runtime_progress.py": {
+      "before_sha256": null,
+      "sha256": "20cae6ffb13fb2fcd6cf87eca7bcb21f0150ff92cd955d9635669819b4e8ec3b"
+    },
+    "tests_deployment\\test_runtime_console.py": {
+      "before_sha256": null,
+      "sha256": "616e7222e87838dacce94675f2ebef12be6efedca24f8708a7c1c477e722cb76"
+    },
+    "常駐訊息_zh-TW.md": {
+      "before_sha256": null,
+      "sha256": "90c525cd48e1f70f00869e55421bcc97c008ab34f7406701450698bdec949fc5"
+    }
+  }
+}

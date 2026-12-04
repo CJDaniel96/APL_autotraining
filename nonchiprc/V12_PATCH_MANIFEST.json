@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "kind": "daily_candidates_manual_activation_and_incremental_rs",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "files": {
+    "01_Collect_OK.bat": {
+      "before_sha256": null,
+      "sha256": "26f1ba8353a0571caff772b84f60a4f1c65542e43bce3100faed4395ecfe1794"
+    },
+    "02_Train_Initial.bat": {
+      "before_sha256": null,
+      "sha256": "db46edb6d649a51d7ef313758c2d8fb420526d60c5b18b3f6d88aea0ef61c75f"
+    },
+    "23_Approve_Candidates.bat": {
+      "before_sha256": null,
+      "sha256": "5f04dea99834ad54fd97ebbd15abbca7eb930841ed2d6899ce3433ccd662f829"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "b70c90b83b40c1e8e02b476aafa3645e22bc65f9685da7c2defd8aec4d6396ec",
+      "sha256": "5853b39b066b833fbcf27f26bafe39749aabe9594c884922450c936602af2786"
+    },
+    "deployment\\bootstrap_requests.py": {
+      "before_sha256": "e055c9a6f0c0a527e3eacb3cf1729771c8070274cb18f001e94aca047feb7c38",
+      "sha256": "e3f819471481df4c724626febd3042d5b1827c2f7e36ca22012bcdc97fcb107e"
+    },
+    "deployment\\candidate_control.py": {
+      "before_sha256": null,
+      "sha256": "0e911f7bc6a1a18fe3202736cf5ce0e0ad4b87f9a2ba21c73b889401f27740b3"
+    },
+    "deployment\\common.py": {
+      "before_sha256": "de8ad5baea9f78170385e4a6214144b2079b7746284a00458757a537469fe700",
+      "sha256": "7210d01460109756c05d791c85405e45da59f82abeb82e9f56d17cd0feb0c778"
+    },
+    "deployment\\initial_setup.py": {
+      "before_sha256": "0f7e42c855dc3065d3464d433a957ca029d7a0bead15931263e26e1dbb69006c",
+      "sha256": "3f8c9d90eb96215aa6e7b4a885ded3f7e9cad601ddcc556d52ee789cdda75682"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "600c872aa134fcdaedbe9a060a64f198f9a9a1c3199433ee5eba649e9ce15582",
+      "sha256": "2cee224b4307bb54d0d5e4e0b065393e1fcac384e0665d6286d2ce4dcb3b71d8"
+    },
+    "deployment\\model_retention.py": {
+      "before_sha256": "b5fac3d4e9a679bfa5df5098adfec16510599e003203125c8390a124ce41d55c",
+      "sha256": "05ab56a9cd7b611ef3a5b6f06d0bdfd0134e43b92538211243e3e6ee94161c5c"
+    },
+    "deployment\\operator_console.py": {
+      "before_sha256": null,
+      "sha256": "ea888a6b4cb5903c68aeb59c33128442056653c6c96cac8057975fe6495aa79c"
+    },
+    "deployment\\rs_feedback.py": {
+      "before_sha256": "de45fd849220fd91c8f267c3077d9f638db3d9ba5380f076e3f4d5df2c7266e5",
+      "sha256": "b25933296f270c7b65bfe439bf25d72f0e77a207e0c39c9dc9b467244182937b"
+    },
+    "deployment\\runtime_console.py": {
+      "before_sha256": "e1cf95c78c2a196dbed45172339c16886e048e14783b79347a5748aa6091e64c",
+      "sha256": "b7b86bac4638b5a618ad4aaa54398b4849fa08f72fe27e19f8e0687d7d28d2ff"
+    },
+    "deployment\\sample_recovery.py": {
+      "before_sha256": "6f5a53d6975dccb579c399f993ba6d8f915b37f28e81eaa07c23b23d0380afd2",
+      "sha256": "7beab26e8eac5624d70e4d4f305b80c0df5d6aa7bb85dfaa34caecd2806bd768"
+    },
+    "deployment\\storage_cleanup.py": {
+      "before_sha256": "bc559fc4514e250fe4746ae28f48c6e497e51c250bbc52c1ed2115c24156238f",
+      "sha256": "68c47c21b5d9a7b9dd1868d7e680d24022b5280384e7bea4817b6932c9a6bcdc"
+    },
+    "deployment\\update_job_index.py": {
+      "before_sha256": "68f66b291b316aa8d69edc295927b7e8f07ae0fe1c7667ec2a6df8927f85eb83",
+      "sha256": "be55eab99658eb6872b3016144d2a1732c6db39989b0a0f970b6f8a2d174229a"
+    },
+    "deployment\\update_requests.py": {
+      "before_sha256": "4c53143b07b659a155e0da3acb75f42e7cff96916d64dd124598eb871c6e484d",
+      "sha256": "778b2b9cb6838f049722bea40e11ed57f8c1d5b56436ff5844c03f661b336fb6"
+    },
+    "deployment\\update_service.py": {
+      "before_sha256": "e76ea1fc97d587ec618dfb375593c8294ae0aa24a38b4b4a542325eb163bdc2a",
+      "sha256": "8ac438e2872b96a03c4781468b4cf03879aae78f74255f6163b7034c81f95870"
+    },
+    "deployment\\rs_adapters\\bak.py": {
+      "before_sha256": "9343ccf4a1675ef3ea39f76f8577de5e39d7a7a642fef196d3ec0b225795ecfd",
+      "sha256": "eed9c4e66ad1a2bad0470fd09a761d3ca9ecbb7ef2c788c50b024fdf5b111dde"
+    },
+    "tools\\collect_initial_ok.py": {
+      "before_sha256": "3041b51787c7e4ce50d77effbca1e8283356fac69516d3da5472eb9cac3b33c9",
+      "sha256": "524d9b283e054a05f14967c8bf96b60490bea4927846bd12c7eb9da9f6978e3e"
+    },
+    "tools\\data_root_bootstrap.py": {
+      "before_sha256": "67bf3e4a8829e7eae95b75a9293320d4c35fac5a57b836ab2f551c40aa8db02c",
+      "sha256": "98c97321021718d8eee116a99eb29f3aedc084c961a36f9bdaf4dfcb9b20ef56"
+    },
+    "tools\\production_entry.ps1": {
+      "before_sha256": "bf29fa8ff6f4ff1805e94a6677a0f205c6fc3e46317a1f17973bcfcc7484d836",
+      "sha256": "212069bc03899405911987b12f19f3ae18ef35479f8a245e3ac4aacce43d2413"
+    },
+    "tools\\ok_collector\\collect_ok.py": {
+      "before_sha256": "eb50b88ca2b7ecdfb806d5540e232a0559800bb2f1111e5db955519f71794cf4",
+      "sha256": "8b989777e3beab7628a7f170887a9d13f2f02f289c1b43a783fcebcfea2982f2"
+    },
+    "tools\\ok_collector\\source_discovery.py": {
+      "before_sha256": null,
+      "sha256": "ac7fddaaecbff224ab8b62650cb4d74dcaadd3620d7b3f35ccf648a785f77120"
+    },
+    "deployment\\managed_process.py": {
+      "before_sha256": "7711b0aed2794380b9b36c4b3e2973898d7da7523c526a6ec54228753280d4b5",
+      "sha256": "1299390988357b4bee23878e7c9d7ce96da9616244bd17c6526f7398b4abc0c1"
+    },
+    "deployment\\receiver.py": {
+      "before_sha256": "38f8ce1f8e3214f8c72cf55d981b46649e1531e287817ec1fa98da5f1edc3e97",
+      "sha256": "2e0e41e8c57900bd0c4d58a371984970bc8b6bb358dba7578d20f611ec2284d8"
+    },
+    "deployment\\receiver_service.py": {
+      "before_sha256": "ea6b6ec48baba61fe00041e40f06c50f25322597fd72b4336d920c93a1df0a5d",
+      "sha256": "6bde2917d3f968c46c5f579930a00997b26ab31993443b8405641124d2563ab3"
+    },
+    "deployment\\rs_receiver_service.py": {
+      "before_sha256": null,
+      "sha256": "5efc7b52411484abdc216b7f703b3d683febc9a5230c8e7988ebe7b322d5a18d"
+    },
+    "01_Collect_OK_Fast.bat": {
+      "before_sha256": null,
+      "sha256": "ebc0213c2202d13a13d6ac1f5d51a10ca5b1b508dcf8684a7af324e0e7683ecd"
+    },
+    "deployment\\feedback_index.py": {
+      "before_sha256": "abc50439b8a3eb921f29d4f4b9754edf6046dc14ec82d10843fe20a9ab66baca",
+      "sha256": "e74ee3155618ad3c1e79a20c0b73c4968a457ab2e9f4fa1bff25849aa41f99ee"
+    },
+    "deployment\\rs_evidence.py": {
+      "before_sha256": "77735da243d314af303187041d607a7f6392940020f448ea09249b090ff78512",
+      "sha256": "c93840632fe450ecba5f6b0eacac4d154ae30b6eae071ed7e4022ad0ef7d86e5"
+    },
+    "deployment/rs_pairing.py": {
+      "before_sha256": null,
+      "sha256": "9a900e5e4e951d4855dd0d28479d1006ce473bd3355903bd8d75520052243ccc"
+    },
+    "tools/ok_collect_fast/collector.py": {
+      "before_sha256": null,
+      "sha256": "7b6d2624b7e782f82052bf7bd9c688b980de42f436a4f05f3d35a7848b7608d6"
+    },
+    "tools/ok_collect_fast/entry.py": {
+      "before_sha256": null,
+      "sha256": "809aa40d247c3d58ffc05d8d5da57b8f199833e8f9ee14db22bbfff70edfa55e"
+    },
+    "tools/ok_collect_fast/legacy.py": {
+      "before_sha256": null,
+      "sha256": "8b989777e3beab7628a7f170887a9d13f2f02f289c1b43a783fcebcfea2982f2"
+    },
+    "tools/ok_collect_fast/source_discovery.py": {
+      "before_sha256": null,
+      "sha256": "ac7fddaaecbff224ab8b62650cb4d74dcaadd3620d7b3f35ccf648a785f77120"
+    },
+    "deployment\\current_model_evaluation.py": {
+      "before_sha256": "f24ddb38829671b08ca1934a7d59f777f339b7778ba30f3128650c75cd60a322",
+      "sha256": "406ee1b8ebc8cdbfb63d83e992b136975f9e2b9e2f18f7a5ebc33d6b758a00a3"
+    },
+    "deployment\\adapters\\ks.py": {
+      "before_sha256": "5b99575861ce4cf5ee43185dff3b1ba0b06cb9aba4e5491b042fdd6e19f98ac9",
+      "sha256": "1afef3175b7db77c40ccd27239db2423b454bec4fc34e3b0e8291f502ddbdcb6"
+    },
+    "deployment/adapter_contract.py": {
+      "before_sha256": null,
+      "sha256": "167cd5476135a1644efaba1944fc96e101ef886d32c1976ba3376ac1d5c1029a"
+    },
+    "deployment\\incremental_inbox.py": {
+      "before_sha256": "37b1ffabb8fcb6dd9a66137ffc1ef395736ae9bcf11094eb10fc65a4f780e998",
+      "sha256": "21eda9f83d396141ed36f62501b66a83a503eef2ab876479959f4b44228a523b"
+    },
+    "deployment\\line_adapter.py": {
+      "before_sha256": "b87bca47602a2d04dd225c0e52063f70f1921f71779d5e18eb99548f53ffeb8a",
+      "sha256": "31414a1d04be7cb3777a499c90722f5058e3fb8a2a82fc56d13150c9e7afb2c3"
+    },
+    "deployment\\offline_txt_results.py": {
+      "before_sha256": "704089dd4f00e08b2b3d9dd72f031943326252cfdfe9c4f2a87ef3bddfca9eed",
+      "sha256": "a018e50fa9c41cb15af5780823ac0c20bcadd99c12b481c21f35daf34b3eba13"
+    },
+    "deployment\\rs_adapter.py": {
+      "before_sha256": "c7aca8c1a80431a6692160136e58a9d30d40aec34768d18dec01133b0483b21a",
+      "sha256": "05edac8f30e68d6722b00506c5cca4e7a4163d90b38d878036224e0ff7de6c58"
+    },
+    "deployment/rs_adapters/ks.py": {
+      "before_sha256": null,
+      "sha256": "a7e47b6de4c850c368b478ec25659b5497bc53ed3d7c5906fffeb40cd1e02ce7"
+    },
+    "deployment\\rs_adapters\\legacy.py": {
+      "before_sha256": "fc855f5a661ecf499c816d9d4b801ff76623d2f81f98b79eee96f879e7c5941e",
+      "sha256": "74b24577e596955cada74b1683e7f5f3ffe1758a60b61618f147406986cef772"
+    },
+    "deployment\\rs_stream.py": {
+      "before_sha256": "616f3b4e0db743e86a0961d2b7d35a5d05013a13e4ebd9b5fb71f7c85c319d0f",
+      "sha256": "088124c2bb46c6bb0ddc62c3ce2bd32f26bc55660f8b3755813c877a3740d73f"
+    },
+    "deployment\\txt_export.py": {
+      "before_sha256": "fe1ed2153de17c6082a26f5c005c3a393b5c8b99a4291c9f0afac8ab69f564c6",
+      "sha256": "2c6af9cef5253481598301e2aef5df3302f98ac1c737623092add7843632f13a"
+    },
+    "tools\\production_cutover.py": {
+      "before_sha256": "0b0b655036574bccf0ee66e149097a22e3546e15ea4f75881f5d3e99afe22ef0",
+      "sha256": "9fb4f6262ff871822edc3c9854971a841af6f7b7d1a6cf3bea2442e41b3f0fb9"
+    }
+  },
+  "removed_verified_files": {
+    "01_Production_Train_Initial.bat": "db46edb6d649a51d7ef313758c2d8fb420526d60c5b18b3f6d88aea0ef61c75f",
+    "02_Collect_Initial_OK.bat": "26f1ba8353a0571caff772b84f60a4f1c65542e43bce3100faed4395ecfe1794"
+  },
+  "note": "Existing autotraining algorithms and acceptance policies unchanged. Initial/grouping behaviour and new RS exceptions documented in README_finalv12.md.",
+  "rs_receiver_patch": {
+    "version": 1,
+    "scope": "Independent supervised RS receiving; same models, math, update rules and data-root state"
+  },
+  "candidate_rootfix": {
+    "version": 1,
+    "scope": "Preserve experiment_root on candidate relocation and safely repair legacy misplaced roots; model/threshold and update gates unchanged"
+  },
+  "rs_fusion_patch": {
+    "policy": "unique-fragment-mapping-v1",
+    "inference_math_changed": false,
+    "ordinary_pairing_changed": false,
+    "prior_receiver_and_candidate_fixes_preserved": true
+  },
+  "initial_ok_filename_patch": {
+    "policy": "duplicate-only-relative-source-token-v1",
+    "model_math_changed": false,
+    "rs_pairing_changed": false,
+    "source_files_renamed": false,
+    "unchanged_names_preserved": true,
+    "selected_image_count_capped": false
+  },
+  "partial_direct_rs_patch": {
+    "policy": "complete-coverage-before-direct-return-v2",
+    "complete_ordinary_matches_unchanged": true,
+    "uniqueness_required": true,
+    "unknown_labels_inferred_as_ok": false,
+    "inference_math_changed": false,
+    "cached_partial_matches_revisited_once": true
+  },
+  "line_boundary_refactor": {
+    "version": 1,
+    "source": "finalv13_rs_B",
+    "aoi_adapter": "deployment/adapters/ks.py",
+    "review_adapter": "deployment/rs_adapters/ks.py",
+    "normalized_manifest_policy": "existing-v13-shape",
+    "legacy_rs_ids_preserved": true,
+    "model_math_changed": false,
+    "update_rules_changed": false,
+    "publication_rules_changed": false
+  },
+  "explicit_row_pairing": {
+    "source": "finalv14",
+    "policy": "unique-explicit-row-mapping-v1",
+    "missing_rows_are_unknown": true,
+    "independent_serial_block_required": true,
+    "single_fragment_supported": true,
+    "existing_model_math_unchanged": true
+  }
+}

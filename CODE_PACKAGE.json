@@ -1,0 +1,16 @@
+{
+  "package": "APL_TRI_Production_Clean_20261203",
+  "source": "C:\\Users\\alven\\Downloads\\APL_TRI_Production_Code_20261203",
+  "runtime_code_unchanged_from_company": true,
+  "clean_nonchiprc_models": 0,
+  "environment_included": false,
+  "required_models_included": [],
+  "required_models_provided_manually": [
+    "CHIPRC YOLO OBB weight"
+  ],
+  "required_models_downloaded_separately": [
+    "DINOv2 backbone"
+  ],
+  "source_test_jsons_verified": 9,
+  "requires_setup_on_destination": true
+}

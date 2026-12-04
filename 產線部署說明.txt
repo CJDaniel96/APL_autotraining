@@ -1,0 +1,52 @@
+APL TRI 乾淨產線部署包（2026-12-03）
+
+來源：C:\Users\alven\Downloads\APL_TRI_Production_Code_20261203。
+本次核對到與公司回報相符的 9 份 JSON，包含 CHIPRC、nonCHIPRC 及混合案件。
+原始交付版含 CHIPRC Python 3.10 雜湊修正，當時有 504 個 Python／BAT／PowerShell 檔通過公司來源比對。
+原始比對結果見 CLEAN_DELIVERY_VALIDATION.json。升級 Python 3.12 時已更新環境檢查腳本與目前檔案的雜湊清單。
+
+這份保留：
+- CHIPRC + nonCHIPRC 完整程式與接頭。
+- DINOv2 設定、vendor 套件及 62 個 Type 分流清單。
+- 修改後的上下修規則、跨日累積、Underkill 0、多光源與結果合併。
+
+這份不攜帶：
+- 公司測試產生的 data（含兩組 nonCHIPRC 測試模型、訓練圖、人工覆判、工作佇列、輸出、日誌、快取）。
+- Python 環境、tar.gz、cu128 wheel。
+- DINOv2 與 CHIPRC 權重。部署前請依下方步驟放置。
+- 舊機器的 SITE_CONFIGURED.json。
+原 Downloads 資料夾保留不修改。
+
+產線設定：
+1. 將本資料夾放到產線最終位置。
+2. 在 Windows 11 x64 安裝 uv，以及支援 RTX PRO 5000 72GB Blackwell 的 NVIDIA 驅動程式。
+   在本資料夾開啟 PowerShell，執行 uv sync --locked。
+   uv 會使用 Python 3.12 x64 並依照 uv.lock 建立共用 .venv，內含 PyTorch 的 CUDA 12.8 執行環境。
+   執行 00_Download_Backbone.bat 下載並校驗 DINOv2 權重，或將已有的 model.safetensors 放到 assets/dinov2-with-registers-base/。
+   可執行 00_Download_Backbone.bat --check 進行離線校驗。
+   將既有的 yolo26s-obb_NK_APL_ChipRC_20261102.pt 複製到 chiprc/models/。
+3. 手動只修改根目錄 deployment_site.json：
+   python：使用 uv 時保留預設 .venv/Scripts/python.exe。
+           使用其他共用環境時，填入該 python.exe 的絕對路徑，使用 / 作為分隔。
+   data_root：模型與執行資料位置，可保留 data。
+   aoi_inbox：產線 XML＋影像接收資料夾。
+   json_output：機台接收回傳結果的位置。
+   backbone、manual_review_root、initial_ok_root 通常保留預設。
+4. 服務未啟動前，執行 00_Setup_Paths.bat。
+   它會按照實際安裝位置，重新同步 nonCHIPRC、CHIPRC 與 runtimes.json。
+   下層設定已重設為此乾淨包的範本；搬機後必須先跑 Setup，才開其他服務。
+5. 在 PowerShell 執行 uv run --locked python -B -X utf8 tools/check_environment.py --load-models，
+   確認 python_version 為 3.12.x、cuda_runtime 為 12.8，並通過 CUDA 運算與模型載入檢查。
+   接著執行 00_Check_All.bat，再少量投料確認推論及機台收取回傳結果。
+
+開始使用：
+- 常駐服務：05 分流與合併、10 nonCHIPRC 收件、20 nonCHIPRC 推論、25 人工匯入及更新重訓、30 CHIPRC 推論。
+- 初始建模：01 抽取初始候選影像；人工確認 OK 後由 25 匯入；每產品／元件／光源滿 8 張後，用 02 建立模型。
+- 若已提供整理好的確認 OK 訓練圖，可直接放 initial_ok_root；25 開著，再執行 02。
+- 候選採用使用 23，輸出狀態看 33，歸檔看 34。
+- 本包沒有帶 nonCHIPRC 測試模型，產線需重新收集 OK 建模。
+
+共用環境版本：Python 3.12、torch 2.7.1+cu128、torchvision 0.22.1+cu128、numpy 2.2.6。
+安裝及日常操作請參考 README.md。uv 使用 pyproject.toml 與 uv.lock 安裝。
+本次是檔案、設定及公司測試證據核對；沒有在這台筆電重新跑產線訓練或投料。
+公司 RTX 5090 少量測試完成，不代表產線 RTX PRO 5000／實際 AOI 機台已完成驗收。

@@ -1,0 +1,27 @@
+{
+  "source": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\APL_TRI_OctNov_Cumulative",
+  "mode": "clean_production",
+  "nonchiprc_models_included": 0,
+  "training_or_review_history_included": false,
+  "retraining_gate": "cumulative",
+  "threshold_policy": "zero_underkill",
+  "chiprc_weight": {
+    "path": "chiprc\\models\\yolo26s-obb_NK_APL_ChipRC_20261102.pt",
+    "sha256": "970019de41925033c1aceb2d428f534268f47267e88ea13dd031237ad9ce595b"
+  },
+  "backbone_sha256": "7a6f7b3b9fa4b8732e707476a03cd6cdce210048582f21aafb7991c17d98e362",
+  "counts": {
+    "nonchiprc/autotraining": 87,
+    "nonchiprc/deployment": 79,
+    "nonchiprc/launchers": 17,
+    "nonchiprc/tools": 31,
+    "chiprc/aoi_service": 13,
+    "chiprc/vendor": 377,
+    "chiprc/bom": 1
+  },
+  "known_issue": "Near-threshold nonCHIPRC scores can vary with batch size; U145 reproduction retained in release notes.",
+  "production_initial_xml_snapshot": true,
+  "single_environment": true,
+  "clean_source_company_bundle": "C:\\Users\\alven\\Downloads\\APL_TRI_Production_Code_20261203",
+  "company_smoke_outputs_verified": 9
+}

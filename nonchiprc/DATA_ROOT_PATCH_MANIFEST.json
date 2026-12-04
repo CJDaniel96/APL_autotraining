@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "kind": "data_root",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "files": {
+    "deployment\\live.py": {
+      "before_sha256": "3e5a8fa982303404aa07d299eb47b9c924518fada6499fb5c982ced717dc53a2",
+      "sha256": "4e3e1e39b041d222aef885a070ff3885e8ef15b57a5b188b80d9c585ab16380b"
+    },
+    "tools\\production_entry.ps1": {
+      "before_sha256": "bcc6d908b4debf7fa7972fc87b8676762f6e4b05945b4572a9a7bc595c6ef04c",
+      "sha256": "bf29fa8ff6f4ff1805e94a6677a0f205c6fc3e46317a1f17973bcfcc7484d836"
+    },
+    "tools\\data_root_bootstrap.py": {
+      "before_sha256": null,
+      "sha256": "0195c6b73964490c1705019d406fa72a5f3d054077176f7cc98e909acf0c4fab"
+    },
+    "tools\\measure_latency.ps1": {
+      "before_sha256": "85388b4bcc2b7ab69731bf0fd64fa7d5a7f610b2426f98b225dfa7c64c43790f",
+      "sha256": "f8a122f8cf89efd7eeff5e935d6d815c6805c576c06f7d02a5e00ed8afae4c8b"
+    }
+  }
+}

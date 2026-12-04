@@ -1,0 +1,35 @@
+{
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": "Windows shared metadata reads, bounded atomic replacement retry and non-destructive request IO recovery; model math unchanged.",
+  "backup": "D:\\3D_AOI\\3d_aoi_gitlab\\autofinetune\\新增資料夾\\.codex_staging\\finalv4_before_request_io_fix_20261028_152037",
+  "files": {
+    "開始使用_finalv4.md": {
+      "before_sha256": "94faf71a6d78070798913c023d108c004dd2974a7f7f79a2caa92f6a8fcb54a5",
+      "sha256": "45f366f1b7b0291be417cc604b768965ff526782cad381e3f5156c199bf38131"
+    },
+    "deployment\\common.py": {
+      "before_sha256": "a66ea828ea37b3ca6dbaa8f66ffe1c9695da3e4aaa7cf935a1924d0592b25954",
+      "sha256": "b3ed970e8272fc797d411aebb0a47432fee4971497ed86229dd6278792ee6f9e"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "2af465d1ec9efbf83478880c5a2d236d724fd35817298062b07cefe13e251dc6",
+      "sha256": "65ee6ba9c55a1445ffbeea9650872a0e51dd0cbe4e3748fe388a9e5171109eec"
+    },
+    "deployment\\runtime_console.py": {
+      "before_sha256": "b4a0d47932f295b7e69cac8739dffe5099725545152e05e8da69ebf9048fb51c",
+      "sha256": "684fbe97f6cf026c0dcec4cbaebed83e276973460d7332c12062dc7f19606131"
+    },
+    "deployment\\storage_io.py": {
+      "before_sha256": "d3ae37a8c1d72b7ade6f0d6e023b25b87d620b173575a4e49cd860c858d4aa17",
+      "sha256": "44d32b3ca2acce24038cc503387822a65c09291d806e325253fb01d01991ebd2"
+    },
+    "deployment\\update_requests.py": {
+      "before_sha256": "164581e538b0fad84067aa4bc83de43963285b61a9c879a402d43761e9eb765e",
+      "sha256": "fda5952727a233c586f529fd2ed65bb70c8aee129a8bb8a938a25a780bdf5d2a"
+    },
+    "tests_deployment\\test_request_file_access.py": {
+      "before_sha256": null,
+      "sha256": "5bc75364e0d9f9d4b60e6c0c3a85a815ef4dcf45cf44e06681e44c9ebbc8aa39"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "parent_manifest_sha256": "fa8729852d4bb6e4e15a7ff88d2093353b63627bb7998356f785e270b6a91b62",
+  "scope": [
+    "record-level RS consumption after publication",
+    "chronological daily catch-up in one private workspace",
+    "forward supplements for late historical feedback",
+    "original score/model provenance preserved",
+    "independent 25 automatic update admission and recovery"
+  ],
+  "files": {
+    "deployment\\rs_feedback.py": {
+      "before_sha256": null,
+      "sha256": "1f86dd2be37e4f485e943ad59cc3d19186b9f175601a36268af36118dee8f86d"
+    },
+    "deployment\\background_updates.py": {
+      "before_sha256": "ce83dfd47e103aad4977d6884368b8e3ed1ba0cd2e182e110f2827285ee78e6b",
+      "sha256": "a1514478b2b8ca4bc84d82c6d27b65674abcac10771d887af906d8c48324f7bd"
+    },
+    "deployment\\worker.py": {
+      "before_sha256": "e4794857b0ec1640c7a9da69dca55be733ea83eb2f9291797ce0bb9a6bb3bad6",
+      "sha256": "7c36692a4a6e091f8c0bba3bea5c09d51fac08876ec8932ec3ee03083b061170"
+    },
+    "deployment\\common.py": {
+      "before_sha256": "2bc68a83abffb814a582723f52232981bf5f2e511b964dfdf85c604d4d851d36",
+      "sha256": "9b18b0d1557a936723d31a8e793d4c9e08263e5a8c3ef5fbeccea8161dfe106b"
+    },
+    "deployment\\update_service.py": {
+      "before_sha256": "b747b52e9b00383b02ad905b0c7b37d0d111e0f184ab62a2ed468cb7de8a35ec",
+      "sha256": "7d4328aaa2f7fdc9a5dc9386566dcdf4bb68ab4a68765a740fecfd57e2c58ca3"
+    },
+    "deployment\\runtime_console.py": {
+      "before_sha256": "a33dd434fcffa7a8a60d33d7472bedb674dae66457f292445724d6e253c9f4fc",
+      "sha256": "16cca4d0a9f606615de6ac6cdf86ae26e35c8467a65b5ac604e82cda15ea4872"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "76321cf90ef1b38a7b027b7a29dfb7a6d77df715cadd6de1983a613a905f54dc",
+      "sha256": "7f078c8746d6b1a6b7254b3b896d0ad1fd8475c2788999c7ace9e2a0024f9de4"
+    },
+    "autotraining\\retrain_workflow_v2.py": {
+      "before_sha256": "e047ed7aefbf2d378d9cb02909c10c7c0d88681be32d19c331270fbad5ba8177",
+      "sha256": "c3d9fe49e01728f23fdd3653e4271442c36ad23ea7b04027082fdc223e64926e"
+    },
+    "tests_deployment\\test_rs_feedback.py": {
+      "before_sha256": null,
+      "sha256": "19be5bbf1024c07fc07eb1eb893e2075b3327cf5d44b051cae93f3618aef1642"
+    }
+  },
+  "settings": {
+    "path": "config/deployment.json",
+    "sha256": "98b2329cd2b4aa9fd386041084e00ae22a32cb5edbe3b7894322c6746d4de046"
+  }
+}

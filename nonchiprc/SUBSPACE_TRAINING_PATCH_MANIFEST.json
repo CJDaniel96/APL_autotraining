@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "date": "2026-11-04",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "scope": [
+    "Resolved backend selects PCA-only initial and candidate training",
+    "Preserve global-ratio fold/pseudo rules and full BiCov training",
+    "Load old full bundles and new declared PCA-only bundles",
+    "Exclude isolated benchmarks and test scratch from persistent program mirrors",
+    "Read-only XML/TXT RS reports with physical-component deduplication and explicit coverage"
+  ],
+  "files": {
+    "autotraining\\auto_train_multimodel.py": {
+      "before_sha256": "e6868f0f7e4614ffdc38d0de503fce44af38ea01820464978ae41b4dbe396d96",
+      "sha256": "00626997c9e0051e88e3819941b2ebb5d76b8b7b3c2b9e67679678db48f83b55"
+    },
+    "autotraining\\auto_train_multimodel_fast.py": {
+      "before_sha256": "294b7bf70a02986ae7d059a9becdfe8ca406499d2bbc85134b1b12fa015fb20a",
+      "sha256": "ace45455b1754be5f9ab677d201d928008470103a10c03f21cf59ce99ad36ad8"
+    },
+    "autotraining\\calibration_fast.py": {
+      "before_sha256": "59c62f5162589cc0f30ba274192abe34073da754089ff8b4b2e984d21ab0f93f",
+      "sha256": "cc7ba352874982d9d2564aa39325e86a23f5543d80608e9449dd7e46c7b09ba6"
+    },
+    "autotraining\\inference.py": {
+      "before_sha256": "682fd0884ee44a1a0fa200607f8d5a2c6c51c0c050e7c0be73248b6c4807587d",
+      "sha256": "25b513eab82028cfa3c295c2b0738fb965829599cb86855a333fb7e76fe084bd"
+    },
+    "autotraining\\production_registry.py": {
+      "before_sha256": "2597b3fdab2eca7fdb37859cdfcad315f876040d284735f347f3106974a92f43",
+      "sha256": "ccc52352f39cb85db81899653378e6a16c7a59f67728c79543085613a82c8059"
+    },
+    "autotraining\\threshold_calibrator_multimodel.py": {
+      "before_sha256": "9973c1354ba856150b9f8d1e31723dd4e6fa41df8d333183fa4168f13e0b989f",
+      "sha256": "6aa588b12040e3bc50f7bf81d08198410271447c69002c07cbc4cf99bcb7cdbc"
+    },
+    "autotraining\\train.py": {
+      "before_sha256": "67348d0733e9cfd04fe9365b6be43b7d3f3bcace54f6ec4b39fbe82978c46660",
+      "sha256": "3c48ee52f7cac42a2ddde857de3961163e241c93981be154055305335f14d2f5"
+    },
+    "autotraining\\bicov_v23\\bundle.py": {
+      "before_sha256": "f820203d3c604cde797afba2b14bcd5beea1c2dc1f4917091e02c2a20c828885",
+      "sha256": "806749ffabdb9b2c4687b214e384849f03e0e15e2d965eaa5870a5f3f1768401"
+    },
+    "autotraining\\bicov_v23\\runtime.py": {
+      "before_sha256": "5403cfa36d856e7ad44c79e0c057ca9917d8dda26d0ca2ad5c4a7aabcf3d1b57",
+      "sha256": "ac2024b6959e34f2ffc8927a8bb613c7c92f73f9d45276c904296a4a1a67a7e8"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "841cb186fcaa9a320f070c839676d5d5d54e3ca784487c1e4c771175b9a77ba3",
+      "sha256": "95053edba1fc45e035aed4ce54792e4652594ebc357093854a3c93a6cb67c4ea"
+    },
+    "deployment\\offline_txt_results.py": {
+      "before_sha256": null,
+      "sha256": "694bc218e31c8001a2da80f3f128c0d88f91a2e57f7a8b6d785661d195668bd8"
+    },
+    "deployment\\offline_xml_rs_report.py": {
+      "before_sha256": null,
+      "sha256": "8cd353a76dac737f8e499693a1a0386f426707c7ed51c1b1550860f0319ef689"
+    },
+    "tools\\data_root_bootstrap.py": {
+      "before_sha256": "0195c6b73964490c1705019d406fa72a5f3d054077176f7cc98e909acf0c4fab",
+      "sha256": "2d8afa862e0d7293ba55e125aa3b6e1d0df86a1d97bdd81daad2e123c680a3be"
+    },
+    "tools\\record_subspace_patch.py": {
+      "before_sha256": null,
+      "sha256": "8ac76a1f08bcaec404a5c12bb4793a2077b3bfacb0390763e3919de6bc6e4b1e"
+    }
+  }
+}

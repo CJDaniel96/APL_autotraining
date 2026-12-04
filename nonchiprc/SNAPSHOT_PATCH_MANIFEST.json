@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "parent_manifest_sha256": "676b0d0898c2492812b9bc39cf458d6b2ae28e268b094fae622ce19548b88019",
+  "scope": [
+    "private snapshot metadata",
+    "immutable image/model hard links with ordinary-copy fallback",
+    "atomic destination replacement",
+    "skip incomplete temporary files",
+    "snapshot IO metrics"
+  ],
+  "files": {
+    "deployment\\background_updates.py": {
+      "before_sha256": "5c6c1b1d5dfcf8a320206ce9fec057ab5e4fa7b55f74b2bd68b69c50eba6773c",
+      "sha256": "ce83dfd47e103aad4977d6884368b8e3ed1ba0cd2e182e110f2827285ee78e6b"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "2c750a39687a1577a340c2200646931a36963243d7a488a3808c282ce5998fb6",
+      "sha256": "76321cf90ef1b38a7b027b7a29dfb7a6d77df715cadd6de1983a613a905f54dc"
+    },
+    "deployment\\snapshot_storage.py": {
+      "before_sha256": null,
+      "sha256": "63cf21f66fb5f879e14811d9640c85ed127322576d4997cd23d546bfd79e4055"
+    },
+    "tests_deployment\\test_snapshot_storage.py": {
+      "before_sha256": null,
+      "sha256": "d7b01a7891e58ec335974a2b51e18e8fcc13ce93ea27b2d0367f7c294ae68ced"
+    }
+  }
+}

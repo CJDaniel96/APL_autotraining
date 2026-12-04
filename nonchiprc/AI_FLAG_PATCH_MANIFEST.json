@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "kind": "ai_flag_delivery",
+  "source_manifest_sha256": "6106bbcddaecace8648cc4a12f821ab6f0ee2d110c2b846536237f49a87b03ee",
+  "files": {
+    "deployment\\adapters\\ks.py": {
+      "before_sha256": "886387492293fcf45e8a62b60a5373176fde521b3fc03a6e17bc9b8a95577680",
+      "sha256": "918c5b3eca3f87acade8a5d9da9999fdda00b0fa2abf714cab209cf1d70836b9"
+    },
+    "deployment\\txt_export.py": {
+      "before_sha256": "edf95fe95a8dab560b89fca56d8f00ebf8c7707e95b65508b8dd9a2760f5e4c4",
+      "sha256": "fe1ed2153de17c6082a26f5c005c3a393b5c8b99a4291c9f0afac8ab69f564c6"
+    },
+    "deployment\\live.py": {
+      "before_sha256": "21283062155236dbe44b2be563a846f614d89a916ddaacfbaeaa655afc1a5c18",
+      "sha256": "fd0e4cb17aef09a815110a022108a713ce2ef0bc8ec061591e9032868ee08fd1"
+    },
+    "tests_deployment\\test_txt_delivery.py": {
+      "before_sha256": "9c03f4d112080af0077680d7e6c016490670508b22ff1532dda9132b3d0b0268",
+      "sha256": "6062317f5a1e8bf239484f6616502396971f048912358e449cc537357b22958f"
+    },
+    "tests_deployment\\test_line_adapter.py": {
+      "before_sha256": "2096012daeed5b9a0501c4ad44fb4c20406efd358220e0b576ca1c4a9e4ab7bf",
+      "sha256": "08a1011e1ccdabbe0e52dec0772a76625e09a7a11c567cbac72030b5d30d1668"
+    },
+    "README_AI_Flag.md": {
+      "before_sha256": null,
+      "sha256": "72f59e55b047e373eef0ad5f0a9bdebf58c4fb4365a4ce2df173b117218d4b2c"
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "product": "AUTO",
+  "product_config_generation": {
+    "enabled": true,
+    "workspace_root": "product_workspaces",
+    "config_root": "configs",
+    "overwrite_existing": false,
+    "generate_integration_config": false
+  },
+  "paths": {
+    "train_root": "product_workspaces\\_bootstrap\\train",
+    "production_input_root": "product_workspaces\\_bootstrap\\runtime\\production_input",
+    "normalized_input_root": "product_workspaces\\_bootstrap\\runtime\\normalized_input",
+    "ingestion_quarantine_root": "product_workspaces\\_bootstrap\\runtime\\ingestion_quarantine",
+    "product_runs_root": "product_workspaces\\_bootstrap\\runtime\\product_runs",
+    "review_root": "product_workspaces\\_bootstrap\\runtime\\review",
+    "review_queue_root": "product_workspaces\\_bootstrap\\runtime\\review_queue",
+    "model_root": "product_workspaces\\_bootstrap\\models",
+    "calibration_root": "product_workspaces\\_bootstrap\\runtime\\calibration",
+    "inference_history_root": "product_workspaces\\_bootstrap\\runtime\\inference_history",
+    "backbone": "D:\\SX_STI\\hf_models\\dinov2-with-registers-base"
+  },
+  "training": {
+    "default_backend": "subspacead",
+    "_default_backend_options": "bicov_v2_3 | subspacead | patchcore",
+    "initial_threshold_split": 8,
+    "bulk_threshold_mode": "3fold",
+    "fast_cpu_workers": 8,
+    "registry_batch_size": 100,
+    "component_overrides": {}
+  },
+  "capture_channels": {
+    "*": [
+      "side"
+    ]
+  },
+  "training_import": {
+    "product_name_source": "cad",
+    "assume_input_is_ok": true,
+    "xml_unlisted_images_are_ok": true,
+    "require_xml_for_every_panel": false,
+    "require_cad": false
+  },
+  "ingestion": {
+    "enabled": true,
+    "mode": "auto",
+    "_mode_options": "auto | already_normalized | xml_panel | filename_panel",
+    "accepted_layouts": [
+      "product/date/component",
+      "date/product/component",
+      "product/date/panel",
+      "date/product/panel"
+    ],
+    "metadata_priority": [
+      "xml",
+      "folder",
+      "filename"
+    ],
+    "component_key_format": "{component}_{board_index}",
+    "filename_patterns": [
+      "^(?:.*__)?(?P<base>[^@]+)@(?P<board_index>\\d+)_(?P<label>.+)_(?P<view>top|side)$",
+      "^(?:.*~)?(?P<component>[A-Za-z0-9.-]+_\\d+)_(?P<view>top|side)$"
+    ],
+    "xml": {
+      "board_tag": "Board",
+      "component_tag": "Component",
+      "image_tag": "Image",
+      "board_index_attribute": "imulti",
+      "component_attribute": "CompName",
+      "defect_attribute": "MachineDefect",
+      "panel_attribute": "Carrier",
+      "component_includes_board_index": true,
+      "image_attributes": {
+        "PicPath1": "top",
+        "PicPath2": "side"
+      }
+    },
+    "cad_validation": "optional",
+    "cad_files": [],
+    "file_action": "copy",
+    "unresolved_action": "quarantine"
+  },
+  "review_sampling": {
+    "prioritize_calibrating": true,
+    "max_per_run": 3000,
+    "max_per_component": 20,
+    "near_threshold_ratio": 0.4,
+    "predicted_ng_ratio": 0.3,
+    "predicted_ok_ratio": 0.3,
+    "near_threshold_relative_margin": 0.1
+  },
+  "integration": {
+    "history_archive_enabled": false,
+    "daily_archive_enabled": false,
+    "auto_stable_enabled": false,
+    "_mode": "autotraining_only_fast_v8"
+  },
+  "storage": {
+    "save_inference_visuals": false,
+    "keep_training_artifacts": false
+  },
+  "lifecycle": {
+    "threshold_ready_min_applies": 2,
+    "threshold_ready_consecutive_rounds": 2,
+    "threshold_ready_relative_tolerance": 0.02,
+    "threshold_ready_min_balanced_accuracy": 0.75,
+    "auto_promote_after_final_stable": true,
+    "threshold_ready_min_ok_only": 10,
+    "threshold_ready_max_ok_only_overkill_rate": 0.1
+  },
+  "model_promotion": {
+    "candidate_inference_mode": "offline",
+    "_candidate_inference_mode_options": "offline | full_shadow",
+    "require_better_than_active": true,
+    "metric": "balanced_accuracy",
+    "min_improvement": 0.02,
+    "min_compare_ok": 3,
+    "min_compare_ng": 1,
+    "max_underkill_rate_increase": 0.02,
+    "min_compare_ok_only": 3
+  },
+  "retraining": {
+    "enabled": true,
+    "hard_ok_train_ratio": 0.8,
+    "split_seed": 42,
+    "second_round_min_confirmed_ok": 10,
+    "second_round_overkill_threshold": 0.3,
+    "max_adaptation_rounds": 0
+  },
+  "threshold": {
+    "apply_mode": "min_total_error",
+    "_apply_mode_options": "none | q995_ok_only | zero_underkill | underkill_limited | min_total_error",
+    "quantile": 0.995,
+    "underkill_limit": 0.005,
+    "min_apply_ok": 3,
+    "min_apply_ng": 1,
+    "first_apply_unlimited": true,
+    "max_relative_change": null,
+    "min_apply_ok_only": 5,
+    "ok_only_mode": "ok_only_overkill_budget",
+    "ok_only_max_overkill_rate": 0.1,
+    "ok_only_budget_tiers": {
+      "up_to_20": 0.1,
+      "up_to_50": 0.05,
+      "above_50": 0.02
+    },
+    "exclude_training_images": true
+  },
+  "policy_profile": "production_fast_v6_ok_budget_tiered",
+  "experiment_root": ".",
+  "ng_monitor": {
+    "enabled": true,
+    "station": "development_replay",
+    "output_root": "runtime/ng_monitor",
+    "policy": {},
+    "_note": "Development pilot only; set real station and validate policy before production."
+  },
+  "continuous_update": {
+    "policy": "fastv9",
+    "resume_finalized": true
+  }
+}
