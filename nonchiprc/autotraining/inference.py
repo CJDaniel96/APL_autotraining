@@ -20,7 +20,6 @@ from bicov_v23.visualization import render_final_visuals
 from subspacead.core.extractor import DEVICE, FeatureExtractor
 from runtime_timing import StageTimer, rates
 
-
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 
 
@@ -37,7 +36,9 @@ def parse_args() -> argparse.Namespace:
         choices=("decision_score", "global_ratio"),
         default="decision_score",
     )
-    parser.add_argument("--map-version", choices=("v2.3", "v2.2"), default="v2.3")
+    parser.add_argument(
+        "--map-version", choices=("v2.3", "v2.2"), default="v2.3"
+    )
     parser.add_argument("--save-components", action="store_true")
     parser.add_argument(
         "--save-inference-visuals",
@@ -50,13 +51,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--component", default="")
     parser.add_argument("--backend", default="")
     parser.add_argument("--model-version", default="")
-    parser.add_argument('--stop-at-last-feature-layer', action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--stop-at-last-feature-layer",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
     return parser.parse_args()
 
 
 def list_images(path: Path, recursive: bool) -> list[Path]:
     if path.is_file():
-        return [path.resolve()] if path.suffix.lower() in IMAGE_EXTENSIONS else []
+        return (
+            [path.resolve()] if path.suffix.lower() in IMAGE_EXTENSIONS else []
+        )
     iterator = path.rglob("*") if recursive else path.glob("*")
     return sorted(
         item.resolve()
@@ -77,17 +84,34 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def run_inference(args: argparse.Namespace, extractor: FeatureExtractor | None = None, detector=None) -> dict[str, object]:
+def run_inference(
+    args: argparse.Namespace,
+    extractor: FeatureExtractor | None = None,
+    detector=None,
+) -> dict[str, object]:
     started = perf_counter()
     timer = StageTimer()
     extractor_reused = extractor is not None
     with timer.measure("detector_load_seconds"):
-        model = detector if detector is not None else BiCovDeploymentModel(args.model)
+        model = (
+            detector
+            if detector is not None
+            else BiCovDeploymentModel(args.model)
+        )
         if Path(model.model_path).resolve() != Path(args.model).resolve():
-            raise ValueError('Cached detector identity does not match the requested artifact')
-        if model.manifest.get("training_backend") == "subspacead" and args.score_field != "global_ratio":
-            raise ValueError("SubspaceAD-only bundle requires score_field=global_ratio")
-    image_paths = list_images(args.input.resolve(), recursive=not args.no_recursive)
+            raise ValueError(
+                "Cached detector identity does not match the requested artifact"
+            )
+        if (
+            model.manifest.get("training_backend") == "subspacead"
+            and args.score_field != "global_ratio"
+        ):
+            raise ValueError(
+                "SubspaceAD-only bundle requires score_field=global_ratio"
+            )
+    image_paths = list_images(
+        args.input.resolve(), recursive=not args.no_recursive
+    )
     if not image_paths:
         raise RuntimeError(f"no images found: {args.input}")
     output_root = args.output.resolve()
@@ -106,7 +130,9 @@ def run_inference(args: argparse.Namespace, extractor: FeatureExtractor | None =
             extractor = FeatureExtractor(str(backbone.resolve()))
     config = model.preprocessing
     layers = [
-        int(value.strip()) for value in str(config["layers"]).split(",") if value.strip()
+        int(value.strip())
+        for value in str(config["layers"]).split(",")
+        if value.strip()
     ]
     grouped_layers = config.get("grouped_layers") or []
     rows: list[dict[str, object]] = []
@@ -122,17 +148,22 @@ def run_inference(args: argparse.Namespace, extractor: FeatureExtractor | None =
         images: list[Image.Image] = []
         try:
             from inference_pipeline import take_batch
+
             feature_started = perf_counter()
             prefetched = take_batch(args, batch_paths, config)
             if prefetched is not None:
-                images = prefetched['images']
-                tokens = prefetched['tokens']
+                images = prefetched["images"]
+                tokens = prefetched["tokens"]
             else:
                 read_started = perf_counter()
                 for path in batch_paths:
                     with Image.open(path) as opened:
                         images.append(opened.convert("RGB"))
-                timer.seconds["image_read_seconds"] = timer.seconds.get("image_read_seconds", 0.0) + perf_counter() - read_started
+                timer.seconds["image_read_seconds"] = (
+                    timer.seconds.get("image_read_seconds", 0.0)
+                    + perf_counter()
+                    - read_started
+                )
                 feature_started = perf_counter()
                 tokens, _, _ = extractor.extract_tokens(
                     images,
@@ -142,23 +173,47 @@ def run_inference(args: argparse.Namespace, extractor: FeatureExtractor | None =
                     grouped_layers,
                     bool(config.get("docrop", False)),
                     use_clahe=bool(config.get("use_clahe", False)),
-                    dino_saliency_layer=int(config.get("dino_saliency_layer", 6)),
+                    dino_saliency_layer=int(
+                        config.get("dino_saliency_layer", 6)
+                    ),
                     return_saliency=False,
-                    stop_at_last_feature_layer=(args.score_field == 'global_ratio' and
-                                               bool(getattr(args, 'stop_at_last_feature_layer', True))),
+                    stop_at_last_feature_layer=(
+                        args.score_field == "global_ratio"
+                        and bool(
+                            getattr(args, "stop_at_last_feature_layer", True)
+                        )
+                    ),
                 )
             tokens = np.asarray(tokens, dtype=np.float32)
             # extract_tokens returns CPU NumPy arrays: GPU completion is included.
-            timer.seconds["feature_seconds"] = timer.seconds.get("feature_seconds", 0.0) + perf_counter() - feature_started
+            timer.seconds["feature_seconds"] = (
+                timer.seconds.get("feature_seconds", 0.0)
+                + perf_counter()
+                - feature_started
+            )
             with timer.measure("scoring_seconds"):
-                score_future = None if prefetched is None else prefetched.get('global_scores_future')
+                score_future = (
+                    None
+                    if prefetched is None
+                    else prefetched.get("global_scores_future")
+                )
                 if score_future is not None:
-                    if str(model.model_path) != prefetched['detector_path']:
-                        raise ValueError('Prefetched scores belong to a different detector')
+                    if str(model.model_path) != prefetched["detector_path"]:
+                        raise ValueError(
+                            "Prefetched scores belong to a different detector"
+                        )
                     global_maps, global_scores = score_future.result()
                 else:
-                    global_maps, global_scores = model.global_maps_and_scores(tokens)
-            for offset, (path, image, query, global_map, global_score) in enumerate(
+                    global_maps, global_scores = model.global_maps_and_scores(
+                        tokens
+                    )
+            for offset, (
+                path,
+                image,
+                query,
+                global_map,
+                global_score,
+            ) in enumerate(
                 zip(batch_paths, images, tokens, global_maps, global_scores)
             ):
                 index = start + offset
@@ -191,7 +246,9 @@ def run_inference(args: argparse.Namespace, extractor: FeatureExtractor | None =
                         "decision_score": float(global_ratio),
                         "decision_threshold": threshold,
                         "is_anomaly": decision,
-                        "decision": None if decision is None else ("NG" if decision else "OK"),
+                        "decision": None
+                        if decision is None
+                        else ("NG" if decision else "OK"),
                         "map_version": args.map_version,
                         "bicov_decision_score": None,
                     }
@@ -205,11 +262,16 @@ def run_inference(args: argparse.Namespace, extractor: FeatureExtractor | None =
                         decision_threshold=args.threshold,
                     )
                 result["decision_score_field"] = args.score_field
-                timer.seconds["scoring_seconds"] += perf_counter() - score_started
+                timer.seconds["scoring_seconds"] += (
+                    perf_counter() - score_started
+                )
                 stem = f"{index:05d}_{safe_stem(path)}"
                 visuals = (
                     render_final_visuals(
-                        image, maps.get("fused", maps["global"]), stem, output_root
+                        image,
+                        maps.get("fused", maps["global"]),
+                        stem,
+                        output_root,
                     )
                     if save_visuals
                     else None
@@ -217,7 +279,10 @@ def run_inference(args: argparse.Namespace, extractor: FeatureExtractor | None =
                 if args.save_components:
                     for name, value in maps.items():
                         render_final_visuals(
-                            image, value, stem, output_root / "components" / name
+                            image,
+                            value,
+                            stem,
+                            output_root / "components" / name,
                         )
                 row = {
                     "product": args.product,
@@ -229,11 +294,19 @@ def run_inference(args: argparse.Namespace, extractor: FeatureExtractor | None =
                     "path": str(path),
                     "file": path.name,
                     **result,
-                    "raw_map_path": "" if visuals is None else str(visuals.raw_map),
-                    "region_map_path": "" if visuals is None else str(visuals.region_map),
+                    "raw_map_path": ""
+                    if visuals is None
+                    else str(visuals.raw_map),
+                    "region_map_path": ""
+                    if visuals is None
+                    else str(visuals.region_map),
                     "region_sigma": "" if visuals is None else visuals.sigma,
-                    "heatmap_path": "" if visuals is None else str(visuals.heatmap),
-                    "overlay_path": "" if visuals is None else str(visuals.overlay),
+                    "heatmap_path": ""
+                    if visuals is None
+                    else str(visuals.heatmap),
+                    "overlay_path": ""
+                    if visuals is None
+                    else str(visuals.overlay),
                 }
                 rows.append(row)
                 decision = result["decision"] or "NO_THRESHOLD"
@@ -252,7 +325,9 @@ def run_inference(args: argparse.Namespace, extractor: FeatureExtractor | None =
         writer.writeheader()
         writer.writerows(rows)
     effective_threshold = (
-        args.threshold if args.threshold is not None else model.decision_threshold
+        args.threshold
+        if args.threshold is not None
+        else model.decision_threshold
     )
     summary = {
         "release": __version__,
@@ -282,8 +357,10 @@ def run_inference(args: argparse.Namespace, extractor: FeatureExtractor | None =
         "training_images_read": False,
         "predictions_csv": str(csv_path),
     }
-    core_seconds = sum(timer.seconds.get(key, 0.0) for key in
-                       ("image_read_seconds", "feature_seconds", "scoring_seconds"))
+    core_seconds = sum(
+        timer.seconds.get(key, 0.0)
+        for key in ("image_read_seconds", "feature_seconds", "scoring_seconds")
+    )
     elapsed = perf_counter() - started
     summary["timing"] = {
         "schema_version": 1,

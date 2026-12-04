@@ -1,4 +1,5 @@
 """Freeze component admission at first receipt, using published model metadata only."""
+
 import math
 from pathlib import Path
 from storage_io import read
@@ -49,35 +50,59 @@ def available(context, product):
         active_id = unit.get('active_version')
         if not active_id:
             continue
-        version = next((v for v in unit.get('versions', []) if v['version_id'] == active_id), None)
+        version = next(
+            (
+                v
+                for v in unit.get('versions', [])
+                if v['version_id'] == active_id
+            ),
+            None,
+        )
         if version is None:
             raise ValueError('Published active model version is missing')
         artifact = (model_root / version['model_path']).resolve()
         artifact.relative_to(model_root)
         if not artifact.is_file():
-            raise FileNotFoundError('Published model artifact is missing: ' + str(artifact))
+            raise FileNotFoundError(
+                'Published model artifact is missing: ' + str(artifact)
+            )
         # Initial OOF models intentionally stay CALIBRATING while already serving
         # with a finite deployment threshold. READY is a lifecycle gate, not an
         # inference admission gate. Preserve the production runner's semantics.
         threshold = version.get('deployment_threshold')
         if threshold is None or not math.isfinite(float(threshold)):
-            raise ValueError('Published model has an invalid deployment threshold')
+            raise ValueError(
+                'Published model has an invalid deployment threshold'
+            )
         components.add(identity['component'])
     if stamp(config) != config_stamp or stamp(registry) != registry_stamp:
         # Publication is atomic, but two separate metadata reads may straddle it.
         cache.pop(product, None)
-        raise ValueError('Model publication changed during admission; retry receipt')
-    cache[product] = dict(config_stamp=config_stamp, registry=registry,
-                          registry_stamp=registry_stamp, components=components)
+        raise ValueError(
+            'Model publication changed during admission; retry receipt'
+        )
+    cache[product] = dict(
+        config_stamp=config_stamp,
+        registry=registry,
+        registry_stamp=registry_stamp,
+        components=components,
+    )
     return components
 
 
 def route(context, meta, previous, xml_stamp):
     saved = previous.get('model_admission')
-    acquisition = [meta['product'],meta['station'],meta['timestamp']]
+    acquisition = [meta['product'], meta['station'], meta['timestamp']]
     if saved and saved.get('acquisition') == acquisition:
         return saved
     known = available(context, meta['product'])
-    return dict(xml_stamp=xml_stamp, acquisition=acquisition, accepted=sorted({r['component'] for r in meta['images']} & known),
-                skipped=[dict(row, status='SKIPPED_NO_MODEL') for row in meta['images']
-                         if row['component'] not in known])
+    return dict(
+        xml_stamp=xml_stamp,
+        acquisition=acquisition,
+        accepted=sorted({r['component'] for r in meta['images']} & known),
+        skipped=[
+            dict(row, status='SKIPPED_NO_MODEL')
+            for row in meta['images']
+            if row['component'] not in known
+        ],
+    )

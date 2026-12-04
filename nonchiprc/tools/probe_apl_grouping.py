@@ -1,4 +1,5 @@
 """Print only the small APL XML/MAP grouping check; no runtime is modified."""
+
 from pathlib import Path
 import argparse
 import sys
@@ -16,7 +17,9 @@ def main():
     for policy in (SHARED, PER_BOARD):
         panel = inspect(args.xml, policy)
         keys = sorted({row['component'] for row in panel['images']})
-        print(f'{policy}: product={panel["product"]}, images={len(panel["images"])}, models={len(keys)}')
+        print(
+            f'{policy}: product={panel["product"]}, images={len(panel["images"])}, models={len(keys)}'
+        )
         for key in keys:
             print('  ' + key)
 

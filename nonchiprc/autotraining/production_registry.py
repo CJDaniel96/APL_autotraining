@@ -26,7 +26,6 @@ from typing import Any, Iterator
 import numpy as np
 from registry_file_io import read_registry_text, record_registry_access_event
 
-
 REGISTRY_FORMAT = "aoi.production.model_registry"
 REGISTRY_VERSION = 4
 LEGACY_REGISTRY_VERSIONS = {2, 3}
@@ -46,7 +45,7 @@ _READ_SNAPSHOTS = threading.local()
 def registry_read_snapshot(path):
     """One parsed, consistent read snapshot per inference batch and thread."""
     key = str(Path(path).resolve())
-    snapshots = getattr(_READ_SNAPSHOTS, 'values', None)
+    snapshots = getattr(_READ_SNAPSHOTS, "values", None)
     if snapshots is None:
         snapshots = _READ_SNAPSHOTS.values = {}
     if key in snapshots:
@@ -63,7 +62,7 @@ def registry_read_snapshot(path):
 @contextmanager
 def independent_registry_reads():
     """Review sees fresh registry reads, as when it ran in a separate process."""
-    previous = getattr(_READ_SNAPSHOTS, 'values', None)
+    previous = getattr(_READ_SNAPSHOTS, "values", None)
     _READ_SNAPSHOTS.values = {}
     try:
         yield
@@ -76,11 +75,15 @@ def independent_registry_reads():
 
 def snapshot_inference_batch(function):
     from functools import wraps
+
     @wraps(function)
     def call(args, production, *rest, **kwargs):
         with registry_read_snapshot(production.registry_path):
             return function(args, production, *rest, **kwargs)
+
     return call
+
+
 ADAPTATION_STATUSES = {
     "IDLE",
     "CANDIDATE_EVALUATION",
@@ -101,11 +104,15 @@ def identity_dict(product: str, component: str) -> dict[str, str]:
     }
     missing = [field for field, value in values.items() if not value]
     if missing:
-        raise ValueError("model identity contains empty fields: " + ", ".join(missing))
+        raise ValueError(
+            "model identity contains empty fields: " + ", ".join(missing)
+        )
     return values
 
 
-def identity_key(identity: dict[str, str], backend: str = DEFAULT_BACKEND) -> str:
+def identity_key(
+    identity: dict[str, str], backend: str = DEFAULT_BACKEND
+) -> str:
     normalized = [
         *(str(identity[field]).strip() for field in IDENTITY_FIELDS),
         str(backend).strip().lower(),
@@ -158,7 +165,9 @@ def _role_references(
             None,
         )
         if version is not None:
-            references.append((str(unit.get("backend") or "").lower(), unit, version))
+            references.append(
+                (str(unit.get("backend") or "").lower(), unit, version)
+            )
     return references
 
 
@@ -214,8 +223,8 @@ def review_cycle_lookup(
         for index, version in enumerate(unit.get("versions") or []):
             version_id = str(version.get("version_id") or "").strip()
             if version_id:
-                lookup[(product, component, backend, version_id)] = review_cycle_name(
-                    version, index
+                lookup[(product, component, backend, version_id)] = (
+                    review_cycle_name(version, index)
                 )
     return lookup
 
@@ -278,7 +287,9 @@ def _initialize_version_lifecycle(
     version.setdefault("deployment_status", deployment_status)
     version.setdefault("stable_bundle", None)
     version.setdefault("retraining", {})
-    version.setdefault("lifecycle_updated_at", version.get("created_at") or utc_now())
+    version.setdefault(
+        "lifecycle_updated_at", version.get("created_at") or utc_now()
+    )
 
 
 def migrate_registry(registry: dict[str, Any]) -> dict[str, Any]:
@@ -292,7 +303,9 @@ def migrate_registry(registry: dict[str, Any]) -> dict[str, Any]:
         registry["migrated_from_version"] = version_number
         registry["migrated_at"] = utc_now()
     else:
-        raise ValueError(f"unsupported registry version: {registry.get('version')!r}")
+        raise ValueError(
+            f"unsupported registry version: {registry.get('version')!r}"
+        )
     registry.setdefault("adaptations", {})
     if not isinstance(registry["adaptations"], dict):
         raise ValueError("registry adaptations must be an object")
@@ -313,7 +326,10 @@ def migrate_registry(registry: dict[str, Any]) -> dict[str, Any]:
                 role = str(item.get("registry_role") or "retired")
             _initialize_version_lifecycle(item, deployment_status=status)
             item.setdefault("registry_role", role)
-            item.setdefault("review_cycle", "initial" if index == 0 else review_cycle_name(item, index))
+            item.setdefault(
+                "review_cycle",
+                "initial" if index == 0 else review_cycle_name(item, index),
+            )
     return registry
 
 
@@ -338,7 +354,9 @@ def get_adaptation_state(
     """Read backend-independent retraining state for one component."""
 
     registry = load_registry(registry_path)
-    state = registry.get("adaptations", {}).get(adaptation_identity_key(identity))
+    state = registry.get("adaptations", {}).get(
+        adaptation_identity_key(identity)
+    )
     if state is None:
         return _default_adaptation_state(identity)
     result = dict(state)
@@ -383,13 +401,17 @@ def update_adaptation_state(
         or not isinstance(attempt_count, int)
         or attempt_count < 0
     ):
-        raise ValueError("adaptation attempt_count must be a non-negative integer")
+        raise ValueError(
+            "adaptation attempt_count must be a non-negative integer"
+        )
     baseline = updates.get("observation_baseline_hashes")
     if baseline is not None and (
         not isinstance(baseline, list)
         or any(not isinstance(item, str) for item in baseline)
     ):
-        raise TypeError("observation_baseline_hashes must be an array of strings")
+        raise TypeError(
+            "observation_baseline_hashes must be an array of strings"
+        )
 
     key = adaptation_identity_key(identity)
     with registry_lock(registry_path):
@@ -398,7 +420,9 @@ def update_adaptation_state(
         state = (
             _default_adaptation_state(identity)
             if reset
-            else dict(adaptations.get(key) or _default_adaptation_state(identity))
+            else dict(
+                adaptations.get(key) or _default_adaptation_state(identity)
+            )
         )
         before = {
             name: state.get(name)
@@ -436,15 +460,20 @@ def _assign_registration_role(
 ) -> str:
     role = str(registration_role or "auto").strip().lower()
     if role not in {"auto", *VERSION_ROLES}:
-        raise ValueError(f"unsupported registration role: {registration_role!r}")
+        raise ValueError(
+            f"unsupported registration role: {registration_role!r}"
+        )
     active_references = _role_references(registry, identity, "active")
     if role == "auto":
         role = "candidate" if active_references else "active"
     if role == "candidate" and not active_references:
-        raise ValueError("cannot register a candidate before an active model exists")
+        raise ValueError(
+            "cannot register a candidate before an active model exists"
+        )
 
     all_existing_versions = sum(
-        len(item.get("versions") or []) for _route, item in _matching_units(registry, identity)
+        len(item.get("versions") or [])
+        for _route, item in _matching_units(registry, identity)
     )
     version["registry_role"] = role
     version["review_cycle"] = (
@@ -495,7 +524,9 @@ def _assign_registration_role(
 
 
 def load_registry(path: Path) -> dict[str, Any]:
-    cached = getattr(_READ_SNAPSHOTS, 'values', {}).get(str(Path(path).resolve()))
+    cached = getattr(_READ_SNAPSHOTS, "values", {}).get(
+        str(Path(path).resolve())
+    )
     if cached is not None:
         return cached
     # Writers already hold this same reentrant lock. Decode/migrate outside the
@@ -506,7 +537,9 @@ def load_registry(path: Path) -> dict[str, Any]:
         snapshot = read_registry_text(path)
     registry = json.loads(snapshot)
     if registry.get("format") != REGISTRY_FORMAT:
-        raise ValueError(f"unsupported registry format: {registry.get('format')!r}")
+        raise ValueError(
+            f"unsupported registry format: {registry.get('format')!r}"
+        )
     if not isinstance(registry.get("models"), dict):
         raise ValueError("registry models must be an object")
     return migrate_registry(registry)
@@ -519,19 +552,45 @@ def _replace_registry_file_with_retry(source: Path, destination: Path) -> None:
         try:
             os.replace(source, destination)
             if attempt:
-                logging.warning("Registry replacement recovered after %s attempts: %s", attempt + 1, destination)
-                record_registry_access_event(source, destination, event="replace_recovered", attempt=attempt + 1)
+                logging.warning(
+                    "Registry replacement recovered after %s attempts: %s",
+                    attempt + 1,
+                    destination,
+                )
+                record_registry_access_event(
+                    source,
+                    destination,
+                    event="replace_recovered",
+                    attempt=attempt + 1,
+                )
             return
         except PermissionError as error:
-            retry = os.name == "nt" and getattr(error, "winerror", None) in {5, 32, 33} and attempt < attempts - 1
-            logging.warning("Registry replacement denied: pid=%s attempt=%s/%s winerror=%s retry=%s destination=%s",
-                            os.getpid(), attempt + 1, attempts, getattr(error, "winerror", None), retry, destination)
+            retry = (
+                os.name == "nt"
+                and getattr(error, "winerror", None) in {5, 32, 33}
+                and attempt < attempts - 1
+            )
+            logging.warning(
+                "Registry replacement denied: pid=%s attempt=%s/%s winerror=%s retry=%s destination=%s",
+                os.getpid(),
+                attempt + 1,
+                attempts,
+                getattr(error, "winerror", None),
+                retry,
+                destination,
+            )
             if attempt == 0 or not retry:
-                record_registry_access_event(source, destination, event="replace_denied", attempt=attempt + 1,
-                                             error=error, preserve_pending=not retry)
+                record_registry_access_event(
+                    source,
+                    destination,
+                    event="replace_denied",
+                    attempt=attempt + 1,
+                    error=error,
+                    preserve_pending=not retry,
+                )
             if not retry:
                 raise
-            time.sleep(min(0.05 * (2 ** attempt), 0.5))
+            time.sleep(min(0.05 * (2**attempt), 0.5))
 
 
 def save_registry(path: Path, registry: dict[str, Any]) -> None:
@@ -539,10 +598,14 @@ def save_registry(path: Path, registry: dict[str, Any]) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         registry["version"] = REGISTRY_VERSION
         registry["updated_at"] = utc_now()
-        temp = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+        temp = path.with_name(
+            f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp"
+        )
         try:
             temp.write_text(
-                json.dumps(registry, ensure_ascii=False, indent=2, sort_keys=True),
+                json.dumps(
+                    registry, ensure_ascii=False, indent=2, sort_keys=True
+                ),
                 encoding="utf-8",
             )
             _replace_registry_file_with_retry(temp, path)
@@ -552,11 +615,15 @@ def save_registry(path: Path, registry: dict[str, Any]) -> None:
                     temp.unlink()
             except OSError:
                 # Preserve the original replacement error and its diagnostics.
-                logging.exception("Could not clean failed registry temporary file: %s", temp)
+                logging.exception(
+                    "Could not clean failed registry temporary file: %s", temp
+                )
 
 
 @contextmanager
-def registry_lock(registry_path: Path, timeout_seconds: float = 60.0) -> Iterator[None]:
+def registry_lock(
+    registry_path: Path, timeout_seconds: float = 60.0
+) -> Iterator[None]:
     registry_path = registry_path.resolve()
     key = os.path.normcase(str(registry_path))
     held = getattr(_REGISTRY_LOCK_STATE, "held", None)
@@ -574,7 +641,9 @@ def registry_lock(registry_path: Path, timeout_seconds: float = 60.0) -> Iterato
     deadline = time.monotonic() + timeout_seconds
     while True:
         try:
-            descriptor = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            descriptor = os.open(
+                lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY
+            )
             try:
                 stream = os.fdopen(descriptor, "w", encoding="utf-8")
             except BaseException:
@@ -583,7 +652,15 @@ def registry_lock(registry_path: Path, timeout_seconds: float = 60.0) -> Iterato
                 raise
             try:
                 with stream:
-                    stream.write(json.dumps({"pid": os.getpid(), "thread": threading.get_ident(), "created_at": utc_now()}))
+                    stream.write(
+                        json.dumps(
+                            {
+                                "pid": os.getpid(),
+                                "thread": threading.get_ident(),
+                                "created_at": utc_now(),
+                            }
+                        )
+                    )
             except BaseException:
                 lock_path.unlink(missing_ok=True)
                 raise
@@ -592,13 +669,25 @@ def registry_lock(registry_path: Path, timeout_seconds: float = 60.0) -> Iterato
             # On Windows a recently unlinked lock may briefly be delete-pending;
             # CRT os.open reports EACCES instead of FileExistsError in that race.
             if isinstance(acquisition_error, PermissionError) and not (
-                os.name == "nt" and (acquisition_error.errno == errno.EACCES or
-                                      getattr(acquisition_error, "winerror", None) in {5, 32, 33})
+                os.name == "nt"
+                and (
+                    acquisition_error.errno == errno.EACCES
+                    or getattr(acquisition_error, "winerror", None)
+                    in {5, 32, 33}
+                )
             ):
                 raise
             if time.monotonic() >= deadline:
-                error = TimeoutError(f"timed out waiting for registry lock: {lock_path}; last_error={acquisition_error!r}")
-                record_registry_access_event(lock_path, registry_path, event="registry_lock_timeout", attempt=1, error=error)
+                error = TimeoutError(
+                    f"timed out waiting for registry lock: {lock_path}; last_error={acquisition_error!r}"
+                )
+                record_registry_access_event(
+                    lock_path,
+                    registry_path,
+                    event="registry_lock_timeout",
+                    attempt=1,
+                    error=error,
+                )
                 raise error from acquisition_error
             # Never delete another worker's lock based only on its age. A long
             # running live worker must keep exclusivity; abandoned locks need
@@ -631,15 +720,24 @@ def _prepare_bicov_registration(
     model_relative = model_path.relative_to(registry_root).as_posix()
     training_relative = None
     if training_manifest_path is not None:
-        training_relative = training_manifest_path.resolve().relative_to(
-            registry_root
-        ).as_posix()
+        training_relative = (
+            training_manifest_path.resolve()
+            .relative_to(registry_root)
+            .as_posix()
+        )
     manifest = read_bicov_manifest(model_path)
     backend = backend.strip().lower()
     if backend not in {"bicov_v2_3", "subspacead"}:
-        raise ValueError(f"model registration backend is not implemented: {backend!r}")
-    if manifest.get("training_backend") == "subspacead" and backend != "subspacead":
-        raise ValueError("SubspaceAD-only artifact cannot be registered as a BiCov model")
+        raise ValueError(
+            f"model registration backend is not implemented: {backend!r}"
+        )
+    if (
+        manifest.get("training_backend") == "subspacead"
+        and backend != "subspacead"
+    ):
+        raise ValueError(
+            "SubspaceAD-only artifact cannot be registered as a BiCov model"
+        )
     route = identity_key(identity, backend)
     if backend == "subspacead":
         model_threshold = manifest.get("subspacead_threshold", 1.0)
@@ -659,14 +757,18 @@ def _prepare_bicov_registration(
     else:
         model_threshold = manifest.get("decision_threshold")
         model_threshold_source = manifest.get("decision_threshold_source")
-        initial_threshold_metadata = manifest.get("decision_threshold_metadata", {})
+        initial_threshold_metadata = manifest.get(
+            "decision_threshold_metadata", {}
+        )
         score_field = "decision_score"
         method = manifest.get("method")
     if deployment_threshold_override is not None and (
         not np.isfinite(deployment_threshold_override)
         or deployment_threshold_override <= 0.0
     ):
-        raise ValueError("deployment threshold override must be finite and positive")
+        raise ValueError(
+            "deployment threshold override must be finite and positive"
+        )
     deployment_threshold = (
         model_threshold
         if deployment_threshold_override is None
@@ -737,7 +839,9 @@ def _apply_prepared_registration(
         None,
     )
     if existing is not None:
-        if allow_existing and existing.get("model_path") == version.get("model_path"):
+        if allow_existing and existing.get("model_path") == version.get(
+            "model_path"
+        ):
             return existing
         raise ValueError(f"duplicate version_id {version['version_id']!r}")
     _assign_registration_role(
@@ -830,14 +934,18 @@ def register_patchcore_model(
 ) -> dict[str, Any]:
     """Register one validated Anomalib PatchCore Torch export."""
     if not np.isfinite(deployment_threshold) or deployment_threshold <= 0.0:
-        raise ValueError("PatchCore deployment threshold must be finite and positive")
+        raise ValueError(
+            "PatchCore deployment threshold must be finite and positive"
+        )
     registry_root = registry_path.parent.resolve()
     model_path = model_path.resolve()
     manifest_path = manifest_path.resolve()
     model_relative = model_path.relative_to(registry_root).as_posix()
     manifest_relative = manifest_path.relative_to(registry_root).as_posix()
     if model_path.suffix.lower() != ".pt" or not model_path.is_file():
-        raise ValueError(f"PatchCore model must be an existing .pt export: {model_path}")
+        raise ValueError(
+            f"PatchCore model must be an existing .pt export: {model_path}"
+        )
     artifact_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if not isinstance(artifact_manifest, dict):
         raise TypeError("PatchCore manifest must be a JSON object")
@@ -900,7 +1008,9 @@ def register_patchcore_model(
         )
         if unit.get("identity") != identity or unit.get("backend") != backend:
             raise ValueError(f"identity hash collision for route {route}")
-        if any(item.get("version_id") == version_id for item in unit["versions"]):
+        if any(
+            item.get("version_id") == version_id for item in unit["versions"]
+        ):
             raise ValueError(f"duplicate version_id {version_id!r}")
         _assign_registration_role(
             registry, unit, identity, version, registration_role
@@ -932,21 +1042,33 @@ def resolve_version(
         raise ValueError(f"unsupported registry version role: {role!r}")
     selected = str(version_id or unit.get(f"{normalized_role}_version") or "")
     if not selected:
-        raise KeyError(f"{normalized_role} version is not registered for {identity} / {backend}")
+        raise KeyError(
+            f"{normalized_role} version is not registered for {identity} / {backend}"
+        )
     version = next(
-        (item for item in unit.get("versions", []) if item.get("version_id") == selected),
+        (
+            item
+            for item in unit.get("versions", [])
+            if item.get("version_id") == selected
+        ),
         None,
     )
     if version is None:
-        raise ValueError(f"{normalized_role} version {selected!r} is missing for {identity}")
+        raise ValueError(
+            f"{normalized_role} version {selected!r} is missing for {identity}"
+        )
     version["registry_role"] = (
-        "candidate" if selected == str(unit.get("candidate_version") or "") else "active"
+        "candidate"
+        if selected == str(unit.get("candidate_version") or "")
+        else "active"
     )
     model_path = (registry_path.parent / version["model_path"]).resolve()
     model_path.relative_to(registry_path.parent.resolve())
     if backend == "patchcore":
         if model_path.suffix.lower() != ".pt" or not model_path.is_file():
-            raise ValueError(f"invalid registered PatchCore artifact: {model_path}")
+            raise ValueError(
+                f"invalid registered PatchCore artifact: {model_path}"
+            )
     else:
         read_bicov_manifest(model_path)
     return model_path, version
@@ -983,24 +1105,33 @@ def resolve_component_version(
     registry = load_registry(registry_path)
     references = _role_references(registry, identity, normalized_role)
     if not references:
-        raise KeyError(f"{normalized_role} model is not registered for {identity}")
+        raise KeyError(
+            f"{normalized_role} model is not registered for {identity}"
+        )
     preferred = str(preferred_backend or "").strip().lower()
     if len(references) > 1 and preferred:
-        preferred_matches = [item for item in references if item[0] == preferred]
+        preferred_matches = [
+            item for item in references if item[0] == preferred
+        ]
         if len(preferred_matches) == 1:
             references = preferred_matches
     if len(references) > 1:
         monitoring = [
             item
             for item in references
-            if str(item[2].get("deployment_status") or "").upper() == "MONITORING"
+            if str(item[2].get("deployment_status") or "").upper()
+            == "MONITORING"
         ]
         if len(monitoring) == 1:
             references = monitoring
     if len(references) != 1:
-        routes = [f"{backend}/{version.get('version_id')}" for backend, _unit, version in references]
+        routes = [
+            f"{backend}/{version.get('version_id')}"
+            for backend, _unit, version in references
+        ]
         raise RuntimeError(
-            f"multiple {normalized_role} routes found for {identity}: " + ", ".join(routes)
+            f"multiple {normalized_role} routes found for {identity}: "
+            + ", ".join(routes)
         )
     backend, _unit, version = references[0]
     model_path, resolved = resolve_version(
@@ -1029,8 +1160,12 @@ def record_promotion_evaluation(
     with registry_lock(registry_path):
         registry = load_registry(registry_path)
         unit = registry["models"].get(route)
-        if unit is None or not _same_identity(unit.get("identity") or {}, identity):
-            raise KeyError(f"model unit is not registered: {identity} / {backend}")
+        if unit is None or not _same_identity(
+            unit.get("identity") or {}, identity
+        ):
+            raise KeyError(
+                f"model unit is not registered: {identity} / {backend}"
+            )
         version = next(
             (
                 item
@@ -1070,8 +1205,12 @@ def record_retraining_metadata(
     with registry_lock(registry_path):
         registry = load_registry(registry_path)
         unit = registry["models"].get(route)
-        if unit is None or not _same_identity(unit.get("identity") or {}, identity):
-            raise KeyError(f"model unit is not registered: {identity} / {backend}")
+        if unit is None or not _same_identity(
+            unit.get("identity") or {}, identity
+        ):
+            raise KeyError(
+                f"model unit is not registered: {identity} / {backend}"
+            )
         version = next(
             (
                 item
@@ -1120,22 +1259,47 @@ def update_version_lifecycle(
 ) -> dict[str, Any]:
     backend = backend.strip().lower()
     route = identity_key(identity, backend)
-    normalized_threshold = None if threshold_status is None else threshold_status.upper()
+    normalized_threshold = (
+        None if threshold_status is None else threshold_status.upper()
+    )
     normalized_stable = None if stable_status is None else stable_status.upper()
-    normalized_deployment = None if deployment_status is None else deployment_status.upper()
-    if normalized_threshold is not None and normalized_threshold not in THRESHOLD_STATUSES:
+    normalized_deployment = (
+        None if deployment_status is None else deployment_status.upper()
+    )
+    if (
+        normalized_threshold is not None
+        and normalized_threshold not in THRESHOLD_STATUSES
+    ):
         raise ValueError(f"unsupported threshold status: {threshold_status!r}")
-    if normalized_stable is not None and normalized_stable not in STABLE_STATUSES:
+    if (
+        normalized_stable is not None
+        and normalized_stable not in STABLE_STATUSES
+    ):
         raise ValueError(f"unsupported stable status: {stable_status!r}")
-    if normalized_deployment is not None and normalized_deployment not in DEPLOYMENT_STATUSES:
-        raise ValueError(f"unsupported deployment status: {deployment_status!r}")
+    if (
+        normalized_deployment is not None
+        and normalized_deployment not in DEPLOYMENT_STATUSES
+    ):
+        raise ValueError(
+            f"unsupported deployment status: {deployment_status!r}"
+        )
     with registry_lock(registry_path):
         registry = load_registry(registry_path)
         unit = registry["models"].get(route)
-        if unit is None or unit.get("identity") != identity or unit.get("backend") != backend:
-            raise KeyError(f"model unit is not registered: {identity} / {backend}")
+        if (
+            unit is None
+            or unit.get("identity") != identity
+            or unit.get("backend") != backend
+        ):
+            raise KeyError(
+                f"model unit is not registered: {identity} / {backend}"
+            )
         version = next(
-            (item for item in unit.get("versions", []) if item.get("version_id") == version_id),
+            (
+                item
+                for item in unit.get("versions", [])
+                if item.get("version_id") == version_id
+            ),
             None,
         )
         if version is None:
@@ -1196,8 +1360,12 @@ def activate_candidate_version(
     with registry_lock(registry_path):
         registry = load_registry(registry_path)
         unit = registry["models"].get(route)
-        if unit is None or not _same_identity(unit.get("identity") or {}, identity):
-            raise KeyError(f"model unit is not registered: {identity} / {backend}")
+        if unit is None or not _same_identity(
+            unit.get("identity") or {}, identity
+        ):
+            raise KeyError(
+                f"model unit is not registered: {identity} / {backend}"
+            )
         if str(unit.get("candidate_version") or "") != str(version_id):
             raise RuntimeError("requested version is not the current candidate")
         version = next(
@@ -1291,8 +1459,12 @@ def reject_candidate_version(
     with registry_lock(registry_path):
         registry = load_registry(registry_path)
         unit = registry["models"].get(route)
-        if unit is None or not _same_identity(unit.get("identity") or {}, identity):
-            raise KeyError(f"model unit is not registered: {identity} / {backend}")
+        if unit is None or not _same_identity(
+            unit.get("identity") or {}, identity
+        ):
+            raise KeyError(
+                f"model unit is not registered: {identity} / {backend}"
+            )
         if str(unit.get("candidate_version") or "") != str(version_id):
             raise RuntimeError("requested version is not the current candidate")
         version = next(
@@ -1338,10 +1510,20 @@ def promote_version(
     with registry_lock(registry_path):
         registry = load_registry(registry_path)
         unit = registry["models"].get(route)
-        if unit is None or unit.get("identity") != identity or unit.get("backend") != backend:
-            raise KeyError(f"model unit is not registered: {identity} / {backend}")
+        if (
+            unit is None
+            or unit.get("identity") != identity
+            or unit.get("backend") != backend
+        ):
+            raise KeyError(
+                f"model unit is not registered: {identity} / {backend}"
+            )
         version = next(
-            (item for item in unit.get("versions", []) if item.get("version_id") == version_id),
+            (
+                item
+                for item in unit.get("versions", [])
+                if item.get("version_id") == version_id
+            ),
             None,
         )
         if version is None:
@@ -1360,7 +1542,10 @@ def promote_version(
             for backend_name, _active_unit, item in active_references
         )
         previous_active = [
-            {"backend": backend_name, "version_id": str(item.get("version_id") or "")}
+            {
+                "backend": backend_name,
+                "version_id": str(item.get("version_id") or ""),
+            }
             for backend_name, _active_unit, item in active_references
             if not (
                 backend_name == backend
@@ -1379,7 +1564,8 @@ def promote_version(
                     "candidate cannot replace active model until paired promotion evaluation passes"
                 )
             expected = {
-                (item["backend"], item["version_id"]) for item in previous_active
+                (item["backend"], item["version_id"])
+                for item in previous_active
             }
             evaluated = {
                 (
@@ -1446,7 +1632,9 @@ def refresh_threshold_readiness(
     if minimum_applies < 1 or consecutive_rounds < 1:
         raise ValueError("Threshold readiness counts must be positive")
     if not 0.0 <= relative_tolerance < 1.0:
-        raise ValueError("Threshold readiness relative tolerance must be in [0, 1)")
+        raise ValueError(
+            "Threshold readiness relative tolerance must be in [0, 1)"
+        )
     if not 0.0 <= minimum_balanced_accuracy <= 1.0:
         raise ValueError("minimum balanced accuracy must be in [0, 1]")
     if minimum_ok_only < 1 or not 0.0 <= maximum_ok_only_overkill_rate <= 1.0:
@@ -1457,7 +1645,11 @@ def refresh_threshold_readiness(
     if unit is None:
         raise KeyError(f"model unit is not registered: {identity} / {backend}")
     version = next(
-        (item for item in unit.get("versions", []) if item.get("version_id") == version_id),
+        (
+            item
+            for item in unit.get("versions", [])
+            if item.get("version_id") == version_id
+        ),
         None,
     )
     if version is None:
@@ -1495,37 +1687,48 @@ def refresh_threshold_readiness(
                 ok_total = int(ok_count)
                 ng_total = int(ng_count)
                 if ok_total > 0 and ng_total > 0:
-                    balanced_accuracy = 1.0 - (
-                        int(overkill_count) / ok_total
-                        + int(underkill_count) / ng_total
-                    ) / 2.0
+                    balanced_accuracy = (
+                        1.0
+                        - (
+                            int(overkill_count) / ok_total
+                            + int(underkill_count) / ng_total
+                        )
+                        / 2.0
+                    )
             except (TypeError, ValueError):
                 balanced_accuracy = None
     latest_metadata = (events[-1].get("metadata") or {}) if events else {}
     ok_only = (
-        bool(events) and "ng_count" in latest_metadata
+        bool(events)
+        and "ng_count" in latest_metadata
         and "ok_count" in latest_metadata
         and int(latest_metadata.get("ng_count") or 0) == 0
     )
     ok_only_count = int(latest_metadata.get("ok_count") or 0)
     ok_only_overkill_rate = (
         int(latest_metadata.get("overkill_count") or 0) / ok_only_count
-        if ok_only_count else None
+        if ok_only_count
+        else None
     )
     ok_only_ready = (
-        ok_only and ok_only_count >= minimum_ok_only
+        ok_only
+        and ok_only_count >= minimum_ok_only
         and ok_only_overkill_rate is not None
         and ok_only_overkill_rate <= maximum_ok_only_overkill_rate + 1.0e-12
     )
     balanced_accuracy_ready = (
-        ok_only_ready if ok_only else
-        minimum_balanced_accuracy <= 0.0
+        ok_only_ready
+        if ok_only
+        else minimum_balanced_accuracy <= 0.0
         or (
             balanced_accuracy is not None
             and balanced_accuracy + 1.0e-12 >= minimum_balanced_accuracy
         )
     )
-    adaptation = registry.get("adaptations", {}).get(adaptation_identity_key(identity)) or {}
+    adaptation = (
+        registry.get("adaptations", {}).get(adaptation_identity_key(identity))
+        or {}
+    )
     adaptation_attempts = int(adaptation.get("attempt_count") or 0)
     adaptation_status = str(adaptation.get("status") or "IDLE").upper()
     adaptation_ready = adaptation_attempts == 0 or adaptation_status in {
@@ -1556,7 +1759,9 @@ def refresh_threshold_readiness(
             "balanced_accuracy": balanced_accuracy,
             "minimum_balanced_accuracy": minimum_balanced_accuracy,
             "balanced_accuracy_ready": balanced_accuracy_ready,
-            "validation_mode": "OK_ONLY_NG_UNVERIFIED" if ok_only else "OK_AND_NG",
+            "validation_mode": "OK_ONLY_NG_UNVERIFIED"
+            if ok_only
+            else "OK_AND_NG",
             "ok_only_count": ok_only_count if ok_only else None,
             "ok_only_overkill_rate": ok_only_overkill_rate if ok_only else None,
             "minimum_ok_only": minimum_ok_only,
@@ -1617,7 +1822,9 @@ def set_deployment_threshold(
             or unit.get("identity") != identity
             or unit.get("backend") != backend
         ):
-            raise KeyError(f"model unit is not registered: {identity} / {backend}")
+            raise KeyError(
+                f"model unit is not registered: {identity} / {backend}"
+            )
         active = str(unit.get("active_version") or "")
         selected = str(target_version_id or active)
         if expected_version_id is not None and selected != expected_version_id:
@@ -1626,7 +1833,9 @@ def set_deployment_threshold(
                 f"expected {expected_version_id!r}, found {selected!r}"
             )
         version = next(
-            item for item in unit["versions"] if item.get("version_id") == selected
+            item
+            for item in unit["versions"]
+            if item.get("version_id") == selected
         )
         old_threshold = version.get("deployment_threshold")
         old_source = version.get("deployment_threshold_source")

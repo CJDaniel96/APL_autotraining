@@ -13,7 +13,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-
 PROFILE_NAME = "production_fast_v6_ok_budget_tiered"
 
 LOCKED_RULES: dict[str, dict[str, Any]] = {
@@ -75,7 +74,9 @@ def apply_final_policy(config: dict[str, Any]) -> dict[str, Any]:
         values = config.setdefault(section, {})
         if not isinstance(values, dict):
             raise TypeError(f"{section} must be a JSON object")
-        values.update({key: copy.deepcopy(expected) for key, expected in rules.items()})
+        values.update(
+            {key: copy.deepcopy(expected) for key, expected in rules.items()}
+        )
     if (config.get("continuous_update") or {}).get("policy") == "fastv9":
         config["retraining"]["max_adaptation_rounds"] = 0
     return config
@@ -94,12 +95,23 @@ def validate_final_policy(config: dict[str, Any]) -> None:
             raise ValueError(f"{PROFILE_NAME} requires {section} object")
         for key, expected in rules.items():
             # Fastv9 exposes these choices in JSON; all other profile rules stay locked.
-            if ((config.get("continuous_update") or {}).get("policy") == "fastv9"
-                    and section == "threshold" and key == "apply_mode"):
+            if (
+                (config.get("continuous_update") or {}).get("policy")
+                == "fastv9"
+                and section == "threshold"
+                and key == "apply_mode"
+            ):
                 if values.get(key) not in {"min_total_error", "zero_underkill"}:
-                    raise ValueError("fastv9 threshold.apply_mode must be min_total_error or zero_underkill")
+                    raise ValueError(
+                        "fastv9 threshold.apply_mode must be min_total_error or zero_underkill"
+                    )
                 continue
-            if section == "retraining" and key == "max_adaptation_rounds" and (config.get("continuous_update") or {}).get("policy") == "fastv9":
+            if (
+                section == "retraining"
+                and key == "max_adaptation_rounds"
+                and (config.get("continuous_update") or {}).get("policy")
+                == "fastv9"
+            ):
                 expected = 0
             if section == "training" and key == "initial_threshold_split":
                 if values.get(key) not in (7, 8):
@@ -116,11 +128,16 @@ def validate_final_policy(config: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Check the final simulation policy")
+    parser = argparse.ArgumentParser(
+        description="Check the final simulation policy"
+    )
     parser.add_argument("--config", type=Path, required=True)
     args = parser.parse_args()
     config = json.loads(args.config.read_text(encoding="utf-8"))
-    if not isinstance(config, dict) or config.get("policy_profile") != PROFILE_NAME:
+    if (
+        not isinstance(config, dict)
+        or config.get("policy_profile") != PROFILE_NAME
+    ):
         raise ValueError(
             f"config is not marked as {PROFILE_NAME}; use a newly generated final config"
         )

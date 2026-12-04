@@ -59,7 +59,6 @@ from production_registry import (
 )
 from subspacead.core.extractor import DEVICE, FeatureExtractor
 
-
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 MODEL_FIELDS = (*IDENTITY_FIELDS, "backend")
 
@@ -73,7 +72,9 @@ def resolve_calibration_version(
     normalized = str(role or "auto").lower()
     if normalized == "auto":
         try:
-            return resolve_version(registry, identity, backend, role="candidate")
+            return resolve_version(
+                registry, identity, backend, role="candidate"
+            )
         except KeyError:
             return resolve_version(registry, identity, backend, role="active")
     return resolve_version(registry, identity, backend, role=normalized)
@@ -82,7 +83,9 @@ def resolve_calibration_version(
 def resolve_selected_calibration_version(
     args: argparse.Namespace, identity: dict[str, str]
 ) -> tuple[str, Path, dict[str, Any]]:
-    preferred_backend = canonical_backend(args.backend_resolver(identity["component"]))
+    preferred_backend = canonical_backend(
+        args.backend_resolver(identity["component"])
+    )
     requested_role = str(getattr(args, "model_role", "auto") or "auto").lower()
     if requested_role == "auto":
         try:
@@ -100,6 +103,8 @@ def resolve_selected_calibration_version(
         role=requested_role,
         preferred_backend=preferred_backend,
     )
+
+
 POOL_FIELDS = [
     "first_seen_at",
     "run_id",
@@ -225,7 +230,9 @@ def now_text() -> str:
 
 
 def safe_name(value: str) -> str:
-    return "".join(c if c.isalnum() or c in "-_." else "_" for c in value) or "run"
+    return (
+        "".join(c if c.isalnum() or c in "-_." else "_" for c in value) or "run"
+    )
 
 
 def sha256_file(path: Path) -> str:
@@ -246,21 +253,32 @@ def list_images(root: Path, recursive: bool = True) -> list[Path]:
 
 
 def selected(value: str, filters: list[str] | None) -> bool:
-    return filters is None or value.casefold() in {item.casefold() for item in filters}
+    return filters is None or value.casefold() in {
+        item.casefold() for item in filters
+    }
 
 
-def identity_selected(identity: dict[str, str], args: argparse.Namespace) -> bool:
-    return all(selected(identity[field], getattr(args, field)) for field in IDENTITY_FIELDS)
+def identity_selected(
+    identity: dict[str, str], args: argparse.Namespace
+) -> bool:
+    return all(
+        selected(identity[field], getattr(args, field))
+        for field in IDENTITY_FIELDS
+    )
 
 
-def parse_label_first(path: Path, review_root: Path) -> tuple[str, dict[str, str]] | None:
+def parse_label_first(
+    path: Path, review_root: Path
+) -> tuple[str, dict[str, str]] | None:
     parts = path.relative_to(review_root).parts
     if len(parts) < 4 or parts[0].upper() not in {"OK", "NG"}:
         return None
     return parts[0].upper(), identity_dict(parts[1], parts[2])
 
 
-def parse_group_first(path: Path, review_root: Path) -> tuple[str, dict[str, str]] | None:
+def parse_group_first(
+    path: Path, review_root: Path
+) -> tuple[str, dict[str, str]] | None:
     parts = path.relative_to(review_root).parts
     if len(parts) < 4 or parts[2].upper() not in {"OK", "NG"}:
         return None
@@ -304,7 +322,9 @@ def collect_review_jobs(args: argparse.Namespace) -> list[ReviewJob]:
     cycle_lookup = review_cycle_lookup(args.registry)
     # Local to this collection call: never retain metadata across scoring,
     # threshold application, promotion, or the next calibration invocation.
-    resolved_versions: dict[tuple[str, str, str, str], tuple[str, Path, dict[str, Any]]] = {}
+    resolved_versions: dict[
+        tuple[str, str, str, str], tuple[str, Path, dict[str, Any]]
+    ] = {}
     cache_hits = cache_lookups = cache_refreshes = 0
     for path in list_images(args.confirmed_review, args.recursive):
         parsed = None
@@ -314,7 +334,10 @@ def collect_review_jobs(args: argparse.Namespace) -> list[ReviewJob]:
             if cycle_parsed is not None:
                 label, identity, parsed_cycle = cycle_parsed
                 parsed = (label, identity)
-        if args.review_layout in {"auto", "component_first"} and args.default_product:
+        if (
+            args.review_layout in {"auto", "component_first"}
+            and args.default_product
+        ):
             parsed = parsed or parse_component_first(
                 path, args.confirmed_review, args.default_product
             )
@@ -328,11 +351,17 @@ def collect_review_jobs(args: argparse.Namespace) -> list[ReviewJob]:
         if not identity_selected(identity, args):
             continue
         holdout = getattr(args, "holdout_keys", frozenset())
-        if holdout and (identity['product'], identity['component'], sha256_file(path)) in holdout:
+        if (
+            holdout
+            and (identity["product"], identity["component"], sha256_file(path))
+            in holdout
+        ):
             continue
         backend = ""
         try:
-            backend = canonical_backend(args.backend_resolver(identity["component"]))
+            backend = canonical_backend(
+                args.backend_resolver(identity["component"])
+            )
             signature = _review_registry_signature(args.registry)
             if signature != registry_signature:
                 resolved_versions.clear()
@@ -370,7 +399,9 @@ def collect_review_jobs(args: argparse.Namespace) -> list[ReviewJob]:
             # Ground truth remains valid after a model switch. Its score does
             # not: filter_new_jobs/score_jobs use this selected version afresh.
             # Keep old OK/provenance isolated so retraining gates do not change.
-            cross_cycle_ng = label == "NG" and getattr(args, "fastv9_policy", False)
+            cross_cycle_ng = label == "NG" and getattr(
+                args, "fastv9_policy", False
+            )
             if actual_cycle != expected_cycle and not cross_cycle_ng:
                 logging.debug(
                     "Skipping stale review cycle %s for %s/%s; active cycle is %s",
@@ -380,7 +411,9 @@ def collect_review_jobs(args: argparse.Namespace) -> list[ReviewJob]:
                     expected_cycle,
                 )
                 continue
-            jobs.append(ReviewJob(path, label, identity, backend, model_path, version))
+            jobs.append(
+                ReviewJob(path, label, identity, backend, model_path, version)
+            )
         except (KeyError, ValueError, FileNotFoundError) as exc:
             jobs.append(
                 ReviewJob(
@@ -395,7 +428,10 @@ def collect_review_jobs(args: argparse.Namespace) -> list[ReviewJob]:
             )
     logging.info(
         "review collection: jobs=%s registry_lookups=%s cache_hits=%s registry_refreshes=%s elapsed=%.3fs",
-        len(jobs), cache_lookups, cache_hits, cache_refreshes,
+        len(jobs),
+        cache_lookups,
+        cache_hits,
+        cache_refreshes,
         time.perf_counter() - collection_started,
     )
     return jobs
@@ -408,12 +444,16 @@ def load_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(stream))
 
 
-def atomic_write_csv(path: Path, rows: list[dict[str, Any]], fields: list[str]) -> None:
+def atomic_write_csv(
+    path: Path, rows: list[dict[str, Any]], fields: list[str]
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
         with temporary.open("w", newline="", encoding="utf-8-sig") as stream:
-            writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+            writer = csv.DictWriter(
+                stream, fieldnames=fields, extrasaction="ignore"
+            )
             writer.writeheader()
             writer.writerows(rows)
         os.replace(temporary, path)
@@ -422,7 +462,9 @@ def atomic_write_csv(path: Path, rows: list[dict[str, Any]], fields: list[str]) 
             temporary.unlink()
 
 
-def append_csv(path: Path, rows: list[dict[str, Any]], fields: list[str]) -> None:
+def append_csv(
+    path: Path, rows: list[dict[str, Any]], fields: list[str]
+) -> None:
     if not rows:
         return
     previous = load_csv(path)
@@ -446,7 +488,10 @@ def pool_key(
 
 
 def conflict_key(
-    identity: dict[str, str], backend: str, model_version: str, image_sha256: str
+    identity: dict[str, str],
+    backend: str,
+    model_version: str,
+    image_sha256: str,
 ) -> tuple[str, ...]:
     return (
         *(identity[field] for field in IDENTITY_FIELDS),
@@ -492,7 +537,10 @@ def filter_new_jobs(
         image_hash = sha256_file(job.path)
         hashes[str(job.path)] = image_hash
         no_label_key = conflict_key(
-            job.identity, job.backend, str(job.version["version_id"]), image_hash
+            job.identity,
+            job.backend,
+            str(job.version["version_id"]),
+            image_hash,
         )
         labels_by_image.setdefault(no_label_key, set()).add(job.label)
     conflicting = {
@@ -505,8 +553,12 @@ def filter_new_jobs(
             continue
         image_hash = hashes[str(job.path)]
         version_id = str(job.version["version_id"])
-        key = pool_key(job.label, job.identity, job.backend, version_id, image_hash)
-        no_label_key = conflict_key(job.identity, job.backend, version_id, image_hash)
+        key = pool_key(
+            job.label, job.identity, job.backend, version_id, image_hash
+        )
+        no_label_key = conflict_key(
+            job.identity, job.backend, version_id, image_hash
+        )
         if no_label_key in conflicting:
             output.append(
                 ReviewJob(
@@ -536,7 +588,9 @@ def prediction_text(value: bool | None) -> str:
 
 
 def _score_jobs_reference(
-    jobs: list[ReviewJob], image_hashes: dict[str, str], args: argparse.Namespace
+    jobs: list[ReviewJob],
+    image_hashes: dict[str, str],
+    args: argparse.Namespace,
 ) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     valid_groups: dict[tuple[str, str], list[ReviewJob]] = {}
@@ -568,7 +622,9 @@ def _score_jobs_reference(
         threshold_source = version.get("deployment_threshold_source") or ""
         if group[0].backend == "patchcore":
             try:
-                runtime = PatchCoreRuntime(model_path, device="auto", trust=True)
+                runtime = PatchCoreRuntime(
+                    model_path, device="auto", trust=True
+                )
                 for job in group:
                     started = time.perf_counter()
                     prediction = runtime.predict(job.path)
@@ -581,7 +637,9 @@ def _score_jobs_reference(
                             "confirm_label": job.label,
                             **job.identity,
                             "backend": job.backend,
-                            "routing_key": identity_key(job.identity, job.backend),
+                            "routing_key": identity_key(
+                                job.identity, job.backend
+                            ),
                             "model_version": version_id,
                             "model_sha256": version.get("model_sha256", ""),
                             "file": job.path.name,
@@ -590,10 +648,14 @@ def _score_jobs_reference(
                                 str(job.path), sha256_file(job.path)
                             ),
                             "score": score,
-                            "threshold": "" if threshold is None else float(threshold),
+                            "threshold": ""
+                            if threshold is None
+                            else float(threshold),
                             "threshold_source": threshold_source,
                             "prediction": (
-                                "" if threshold is None else (
+                                ""
+                                if threshold is None
+                                else (
                                     "NG" if score >= float(threshold) else "OK"
                                 )
                             ),
@@ -611,7 +673,9 @@ def _score_jobs_reference(
                             "confirm_label": job.label,
                             **job.identity,
                             "backend": job.backend,
-                            "routing_key": identity_key(job.identity, job.backend),
+                            "routing_key": identity_key(
+                                job.identity, job.backend
+                            ),
                             "model_version": version_id,
                             "model_sha256": version.get("model_sha256", ""),
                             "file": job.path.name,
@@ -650,16 +714,24 @@ def _score_jobs_reference(
                     grouped_layers,
                     bool(config.get("docrop", False)),
                     use_clahe=bool(config.get("use_clahe", False)),
-                    dino_saliency_layer=int(config.get("dino_saliency_layer", 6)),
+                    dino_saliency_layer=int(
+                        config.get("dino_saliency_layer", 6)
+                    ),
                 )
                 tokens = np.asarray(tokens, dtype=np.float32)
-                global_maps, global_scores = model.global_maps_and_scores(tokens)
-                elapsed = (time.perf_counter() - started) / max(len(batch_jobs), 1)
+                global_maps, global_scores = model.global_maps_and_scores(
+                    tokens
+                )
+                elapsed = (time.perf_counter() - started) / max(
+                    len(batch_jobs), 1
+                )
                 for job, query, global_map, global_score in zip(
                     batch_jobs, tokens, global_maps, global_scores
                 ):
                     if version.get("score_field") == "global_ratio":
-                        result = {"global_ratio": model.global_ratio(global_score)}
+                        result = {
+                            "global_ratio": model.global_ratio(global_score)
+                        }
                     else:
                         result, _ = model.score(
                             query,
@@ -677,7 +749,9 @@ def _score_jobs_reference(
                             "confirm_label": job.label,
                             **job.identity,
                             "backend": job.backend,
-                            "routing_key": identity_key(job.identity, job.backend),
+                            "routing_key": identity_key(
+                                job.identity, job.backend
+                            ),
                             "model_version": version_id,
                             "model_sha256": version.get("model_sha256", ""),
                             "file": job.path.name,
@@ -685,13 +759,27 @@ def _score_jobs_reference(
                             "image_sha256": image_hashes.get(
                                 str(job.path), sha256_file(job.path)
                             ),
-                            "score": float(result[version.get("score_field", "decision_score")]),
-                            "threshold": "" if threshold is None else float(threshold),
+                            "score": float(
+                                result[
+                                    version.get("score_field", "decision_score")
+                                ]
+                            ),
+                            "threshold": ""
+                            if threshold is None
+                            else float(threshold),
                             "threshold_source": threshold_source,
                             "prediction": (
-                                "" if threshold is None else (
+                                ""
+                                if threshold is None
+                                else (
                                     "NG"
-                                    if float(result[version.get("score_field", "decision_score")])
+                                    if float(
+                                        result[
+                                            version.get(
+                                                "score_field", "decision_score"
+                                            )
+                                        ]
+                                    )
                                     >= float(threshold)
                                     else "OK"
                                 )
@@ -710,7 +798,9 @@ def _score_jobs_reference(
                             "confirm_label": job.label,
                             **job.identity,
                             "backend": job.backend,
-                            "routing_key": identity_key(job.identity, job.backend),
+                            "routing_key": identity_key(
+                                job.identity, job.backend
+                            ),
                             "model_version": version_id,
                             "model_sha256": version.get("model_sha256", ""),
                             "file": job.path.name,
@@ -728,15 +818,19 @@ def _score_jobs_reference(
 
 def score_jobs(jobs, image_hashes, args):
     from calibration_options import options
-    execution=options(getattr(args,'calibration_runtime',None))
-    if execution['enabled']:
-        from calibration_fast import eligible,score_jobs as score_fast
+
+    execution = options(getattr(args, "calibration_runtime", None))
+    if execution["enabled"]:
+        from calibration_fast import eligible, score_jobs as score_fast
+
         if eligible(jobs):
-            return score_fast(jobs,image_hashes,args,globals())
-    return _score_jobs_reference(jobs,image_hashes,args)
+            return score_fast(jobs, image_hashes, args, globals())
+    return _score_jobs_reference(jobs, image_hashes, args)
 
 
-def build_new_pool_rows(score_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def build_new_pool_rows(
+    score_rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
     output: list[dict[str, Any]] = []
     for row in score_rows:
         if row.get("error") or row.get("score") in {None, ""}:
@@ -821,13 +915,19 @@ def evaluate_candidate_against_active(
     retraining = candidate_version.get("retraining") or {}
     adaptation_round = int(retraining.get("adaptation_round") or 0)
     first_retrain = adaptation_round == 1
-    preferred_backend = canonical_backend(args.backend_resolver(identity["component"]))
+    preferred_backend = canonical_backend(
+        args.backend_resolver(identity["component"])
+    )
     base: dict[str, Any] = {
         "metric": args.promotion_metric,
-        "minimum_improvement": 0.0 if first_retrain else args.promotion_min_improvement,
+        "minimum_improvement": 0.0
+        if first_retrain
+        else args.promotion_min_improvement,
         "adaptation_round": adaptation_round,
         "promotion_policy": (
-            "first_retrain_no_error_regression" if first_retrain else "minimum_metric_improvement"
+            "first_retrain_no_error_regression"
+            if first_retrain
+            else "minimum_metric_improvement"
         ),
         "minimum_ok": args.promotion_min_compare_ok,
         "minimum_ng": args.promotion_min_compare_ng,
@@ -838,7 +938,11 @@ def evaluate_candidate_against_active(
         "run_id": args.run_id,
     }
     if str(candidate_version.get("registry_role") or "").lower() != "candidate":
-        return {**base, "status": "NOT_REQUIRED", "reason": "target_is_not_candidate"}
+        return {
+            **base,
+            "status": "NOT_REQUIRED",
+            "reason": "target_is_not_candidate",
+        }
     try:
         active_backend, active_path, active_version = resolve_component_version(
             args.registry,
@@ -865,8 +969,15 @@ def evaluate_candidate_against_active(
             "active_threshold": active_version.get("deployment_threshold"),
         }
     )
-    if active_backend == candidate_backend and active_version_id == candidate_version_id:
-        result = {**base, "status": "NOT_REQUIRED", "reason": "candidate_is_active"}
+    if (
+        active_backend == candidate_backend
+        and active_version_id == candidate_version_id
+    ):
+        result = {
+            **base,
+            "status": "NOT_REQUIRED",
+            "reason": "candidate_is_active",
+        }
         record_promotion_evaluation(
             args.registry,
             identity,
@@ -885,18 +996,33 @@ def evaluate_candidate_against_active(
         image_key = str(row.get("image_sha256") or image_path.resolve())
         unique_rows[(label, image_key)] = row
     rows = list(unique_rows.values())
-    ok_count = sum(str(row.get("confirm_label") or "").upper() == "OK" for row in rows)
-    ng_count = sum(str(row.get("confirm_label") or "").upper() == "NG" for row in rows)
+    ok_count = sum(
+        str(row.get("confirm_label") or "").upper() == "OK" for row in rows
+    )
+    ng_count = sum(
+        str(row.get("confirm_label") or "").upper() == "NG" for row in rows
+    )
     base.update({"ok_count": ok_count, "ng_count": ng_count})
     ok_only = ng_count == 0
     required_ok = (
-        getattr(args, "promotion_min_compare_ok_only", 3) if ok_only else args.promotion_min_compare_ok
+        getattr(args, "promotion_min_compare_ok_only", 3)
+        if ok_only
+        else args.promotion_min_compare_ok
     )
-    base.update({"evidence": "OK_ONLY_NG_UNVERIFIED" if ok_only else "OK_AND_NG",
-                  "minimum_ok": required_ok, "minimum_ng": 0 if ok_only else args.promotion_min_compare_ng})
+    base.update(
+        {
+            "evidence": "OK_ONLY_NG_UNVERIFIED" if ok_only else "OK_AND_NG",
+            "minimum_ok": required_ok,
+            "minimum_ng": 0 if ok_only else args.promotion_min_compare_ng,
+        }
+    )
     if first_retrain and not ok_only:
-        base["promotion_policy"] = "first_retrain_total_error_no_underkill_regression"
-    if ok_count < required_ok or (not ok_only and ng_count < args.promotion_min_compare_ng):
+        base["promotion_policy"] = (
+            "first_retrain_total_error_no_underkill_regression"
+        )
+    if ok_count < required_ok or (
+        not ok_only and ng_count < args.promotion_min_compare_ng
+    ):
         result = {
             **base,
             "status": "WAITING_FOR_DATA",
@@ -923,7 +1049,8 @@ def evaluate_candidate_against_active(
         for row in rows
     ]
     hashes = {
-        str(row["image_path"]): str(row.get("image_sha256") or "") for row in rows
+        str(row["image_path"]): str(row.get("image_sha256") or "")
+        for row in rows
     }
     active_rows = score_jobs(active_jobs, hashes, args)
     errors = [str(row.get("error")) for row in active_rows if row.get("error")]
@@ -948,7 +1075,9 @@ def evaluate_candidate_against_active(
     active_ok = scores_for(active_rows, "OK")
     active_ng = scores_for(active_rows, "NG")
     active_threshold = float(active_version["deployment_threshold"])
-    candidate_metrics = evaluate_threshold(candidate_ok, candidate_ng, candidate_threshold)
+    candidate_metrics = evaluate_threshold(
+        candidate_ok, candidate_ng, candidate_threshold
+    )
     active_metrics = evaluate_threshold(active_ok, active_ng, active_threshold)
     # Balanced accuracy and underkill are undefined without confirmed NG.
     # In that case compare independent, held-out confirmed OK on both models.
@@ -957,7 +1086,9 @@ def evaluate_candidate_against_active(
     active_metric = float(active_metrics[metric])
     improvement = candidate_metric - active_metric
     underkill_increase = (
-        None if ok_only else float(candidate_metrics["underkill_rate"])
+        None
+        if ok_only
+        else float(candidate_metrics["underkill_rate"])
         - float(active_metrics["underkill_rate"])
     )
     if first_retrain:
@@ -965,26 +1096,33 @@ def evaluate_candidate_against_active(
         # first attempt. With NG present, allow an overkill increase only when
         # fewer underkills offset it without raising the total error.
         if ok_only:
-            passed = candidate_metrics["overkill_count"] <= active_metrics["overkill_count"]
+            passed = (
+                candidate_metrics["overkill_count"]
+                <= active_metrics["overkill_count"]
+            )
         else:
             passed = (
-                candidate_metrics["total_error"] <= active_metrics["total_error"]
-                and candidate_metrics["underkill_count"] <= active_metrics["underkill_count"]
+                candidate_metrics["total_error"]
+                <= active_metrics["total_error"]
+                and candidate_metrics["underkill_count"]
+                <= active_metrics["underkill_count"]
             )
     else:
-        passed = (
-            improvement + 1.0e-12 >= args.promotion_min_improvement
-            and (ok_only or underkill_increase
-                 <= args.promotion_max_underkill_rate_increase + 1.0e-12)
+        passed = improvement + 1.0e-12 >= args.promotion_min_improvement and (
+            ok_only
+            or underkill_increase
+            <= args.promotion_max_underkill_rate_increase + 1.0e-12
         )
     result = {
         **base,
         "status": "PASS" if passed else "FAIL",
         "reason": (
-            "first_retrain_non_inferior" if passed else "first_retrain_error_regression"
-        ) if first_retrain else (
-            "candidate_better" if passed else "candidate_not_better"
-        ),
+            "first_retrain_non_inferior"
+            if passed
+            else "first_retrain_error_regression"
+        )
+        if first_retrain
+        else ("candidate_better" if passed else "candidate_not_better"),
         "candidate_metrics": candidate_metrics,
         "active_metrics": active_metrics,
         "candidate_metric": candidate_metric,
@@ -1003,7 +1141,9 @@ def evaluate_candidate_against_active(
     return result
 
 
-def threshold_candidates(ok_scores: list[float], ng_scores: list[float]) -> list[float]:
+def threshold_candidates(
+    ok_scores: list[float], ng_scores: list[float]
+) -> list[float]:
     values = sorted(set(ok_scores + ng_scores))
     if not values:
         return []
@@ -1012,20 +1152,26 @@ def threshold_candidates(ok_scores: list[float], ng_scores: list[float]) -> list
         math.nextafter(values[-1], math.inf),
         *values,
     }
-    candidates.update((left + right) / 2.0 for left, right in zip(values, values[1:]))
+    candidates.update(
+        (left + right) / 2.0 for left, right in zip(values, values[1:])
+    )
     return sorted(candidates)
 
 
 def best_zero_underkill(
-    ok_scores: list[float], ng_scores: list[float],
-    *, margin_abs: float = 1e-5, margin_relative: float = 1e-5,
+    ok_scores: list[float],
+    ng_scores: list[float],
+    *,
+    margin_abs: float = 1e-5,
+    margin_relative: float = 1e-5,
 ) -> float | None:
     if not ng_scores:
         return None
     valid = [
         value
         for value in threshold_candidates(ok_scores, ng_scores)
-        if evaluate_threshold(ok_scores, ng_scores, value)["underkill_count"] == 0
+        if evaluate_threshold(ok_scores, ng_scores, value)["underkill_count"]
+        == 0
     ]
     if not valid:
         return None
@@ -1044,7 +1190,8 @@ def best_underkill_limited(
     valid = [
         value
         for value in candidates
-        if evaluate_threshold(ok_scores, ng_scores, value)["underkill_rate"] <= limit
+        if evaluate_threshold(ok_scores, ng_scores, value)["underkill_rate"]
+        <= limit
     ]
     if valid:
         return max(valid)
@@ -1091,13 +1238,17 @@ def best_min_total_error(
     ):
         return current_threshold
 
-    optimal = [value for value in candidates if objective(value) == best_objective]
+    optimal = [
+        value for value in candidates if objective(value) == best_objective
+    ]
     observed_scores = ok_scores + ng_scores
 
     def stability_key(value: float) -> tuple[float, float, float]:
         margin = min(abs(value - score) for score in observed_scores)
         distance_from_current = (
-            abs(value - current_threshold) if current_threshold is not None else 0.0
+            abs(value - current_threshold)
+            if current_threshold is not None
+            else 0.0
         )
         return (margin, -distance_from_current, -value)
 
@@ -1128,19 +1279,28 @@ def candidate_row(
     reason: str,
     probability: float,
 ) -> dict[str, Any]:
-    metrics = blank_metrics() if threshold is None else evaluate_threshold(ok_scores, ng_scores, threshold)
+    metrics = (
+        blank_metrics()
+        if threshold is None
+        else evaluate_threshold(ok_scores, ng_scores, threshold)
+    )
     current = (
         blank_metrics()
         if current_threshold is None
         else evaluate_threshold(ok_scores, ng_scores, current_threshold)
     )
+
     def delta(name: str) -> Any:
         if metrics[name] == "" or current[name] == "":
             return ""
         return metrics[name] - current[name]
 
     relative_change = ""
-    if threshold is not None and current_threshold is not None and current_threshold > 0.0:
+    if (
+        threshold is not None
+        and current_threshold is not None
+        and current_threshold > 0.0
+    ):
         relative_change = abs(threshold / current_threshold - 1.0)
 
     return {
@@ -1159,7 +1319,9 @@ def candidate_row(
         "ok_count": len(ok_scores),
         "ng_count": len(ng_scores),
         **metrics,
-        "current_threshold": "" if current_threshold is None else current_threshold,
+        "current_threshold": ""
+        if current_threshold is None
+        else current_threshold,
         "prior_apply_count": 0,
         "relative_threshold_change": relative_change,
         "step_limited": False,
@@ -1170,7 +1332,9 @@ def candidate_row(
         "delta_total_error": delta("total_error"),
         "delta_accuracy": delta("accuracy"),
         "score_ok_min": min(ok_scores) if ok_scores else "",
-        "score_ok_quantile": quantile(ok_scores, probability) if ok_scores else "",
+        "score_ok_quantile": quantile(ok_scores, probability)
+        if ok_scores
+        else "",
         "score_ok_max": max(ok_scores) if ok_scores else "",
         "score_ng_min": min(ng_scores) if ng_scores else "",
         "score_ng_max": max(ng_scores) if ng_scores else "",
@@ -1187,8 +1351,9 @@ def apply_block_reason(row: dict[str, Any], args: argparse.Namespace) -> str:
         return str(row["evidence_error"])
     if args.force_apply:
         return ""
-    pending_ng = (getattr(args, "fastv9_policy", False)
-                  and row.get("has_new_eligible_ng_scores", False))
+    pending_ng = getattr(args, "fastv9_policy", False) and row.get(
+        "has_new_eligible_ng_scores", False
+    )
     # A process may have saved exact-version NG scores before threshold apply.
     # Unconsumed confirmed NG must survive that restart without another forward.
     if row.get("has_new_eligible_scores") is False and not pending_ng:
@@ -1204,9 +1369,10 @@ def apply_block_reason(row: dict[str, Any], args: argparse.Namespace) -> str:
             if not row.get("has_new_eligible_ng_scores", False):
                 return "threshold_status_ready_locked"
         elif int(row.get("ng_count") or 0) == 0 or (
-            row.get("previous_validation_mode") != "OK_ONLY_NG_UNVERIFIED" and
-            current_balanced_accuracy != "" and
-            float(current_balanced_accuracy) + 1.0e-12 >= minimum_balanced_accuracy
+            row.get("previous_validation_mode") != "OK_ONLY_NG_UNVERIFIED"
+            and current_balanced_accuracy != ""
+            and float(current_balanced_accuracy) + 1.0e-12
+            >= minimum_balanced_accuracy
         ):
             return "threshold_status_ready_locked"
     models_with_new_scores = getattr(args, "models_with_new_scores", None)
@@ -1216,10 +1382,18 @@ def apply_block_reason(row: dict[str, Any], args: argparse.Namespace) -> str:
         row.get("backend", ""),
         row.get("model_version", ""),
     )
-    if models_with_new_scores is not None and row_model_key not in models_with_new_scores and not pending_ng:
+    if (
+        models_with_new_scores is not None
+        and row_model_key not in models_with_new_scores
+        and not pending_ng
+    ):
         return "no_new_confirmed_scores"
     only_ok_mode = row["mode"] in {"q995_ok_only", OK_BUDGET_MODE}
-    required_ok = getattr(args, "min_apply_ok_only", 1) if only_ok_mode else args.min_apply_ok
+    required_ok = (
+        getattr(args, "min_apply_ok_only", 1)
+        if only_ok_mode
+        else args.min_apply_ok
+    )
     # Exact-version confirmed NG can correct a leaking threshold immediately.
     # Keep provenance, READY/new-evidence and zero-underkill checks in force.
     correcting_known_ng = (
@@ -1235,20 +1409,29 @@ def apply_block_reason(row: dict[str, Any], args: argparse.Namespace) -> str:
         return f"ok_count_lt_{required_ok}"
     if not only_ok_mode and int(row["ng_count"]) < args.min_apply_ng:
         return f"ng_count_lt_{args.min_apply_ng}"
-    if row["mode"] == OK_BUDGET_MODE and int(row["overkill_count"]) > int(row["ok_only_allowed_overkill_count"]):
+    if row["mode"] == OK_BUDGET_MODE and int(row["overkill_count"]) > int(
+        row["ok_only_allowed_overkill_count"]
+    ):
         return "ok_only_overkill_budget_exceeded"
     if row["mode"] in {"underkill_limited", "zero_underkill"}:
         rate = row.get("underkill_rate", "")
-        allowed_underkill = 0.0 if row["mode"] == "zero_underkill" else args.underkill_limit
+        allowed_underkill = (
+            0.0 if row["mode"] == "zero_underkill" else args.underkill_limit
+        )
         if rate == "" or float(rate) > allowed_underkill + 1e-12:
             return f"underkill_rate_gt_{allowed_underkill:g}"
-    if (row["mode"] == "zero_underkill"
-            and row.get("threshold", "") != ""
-            and row.get("current_threshold", "") != ""
-            and float(row["threshold"]) > float(row["current_threshold"])):
+    if (
+        row["mode"] == "zero_underkill"
+        and row.get("threshold", "") != ""
+        and row.get("current_threshold", "") != ""
+        and float(row["threshold"]) > float(row["current_threshold"])
+    ):
         current_overkill = row.get("current_overkill_count", "")
-        if (current_overkill == "" or row.get("overkill_count", "") == ""
-                or int(row["overkill_count"]) >= int(current_overkill)):
+        if (
+            current_overkill == ""
+            or row.get("overkill_count", "") == ""
+            or int(row["overkill_count"]) >= int(current_overkill)
+        ):
             return "no_ok_overkill_improvement"
     relative_change = row.get("relative_threshold_change", "")
     if relative_change == "":
@@ -1267,7 +1450,9 @@ def limit_candidate_step(
     """Leave the first confirmed-review apply raw; limit later relative steps."""
     row["prior_apply_count"] = prior_apply_count
     if row.get("threshold", "") == "" or args.force_apply:
-        row["step_limit_policy"] = "force_apply" if args.force_apply else "candidate_missing"
+        row["step_limit_policy"] = (
+            "force_apply" if args.force_apply else "candidate_missing"
+        )
         return
     current_value = row.get("current_threshold", "")
     if current_value == "":
@@ -1300,7 +1485,12 @@ def limit_candidate_step(
     )
     metrics = evaluate_threshold(ok_scores, ng_scores, bounded)
     row.update(metrics)
-    for metric in ("overkill_count", "underkill_count", "total_error", "accuracy"):
+    for metric in (
+        "overkill_count",
+        "underkill_count",
+        "total_error",
+        "accuracy",
+    ):
         current_metric = row.get(f"current_{metric}", "")
         row[f"delta_{metric.replace('_count', '')}"] = (
             "" if current_metric == "" else metrics[metric] - current_metric
@@ -1309,14 +1499,20 @@ def limit_candidate_step(
 
 def held_out_rows(rows, version, registry):
     from calibration_evidence import held_out_rows as filter_evidence
+
     return filter_evidence(rows, version, registry)
+
 
 def build_candidates(
     pool: list[dict[str, Any]], args: argparse.Namespace
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     grouped: dict[tuple[str, ...], list[dict[str, Any]]] = {}
     for row in pool:
-        if (row.get('product'), row.get('component'), row.get('image_sha256')) in getattr(args, 'holdout_keys', frozenset()):
+        if (
+            row.get("product"),
+            row.get("component"),
+            row.get("image_sha256"),
+        ) in getattr(args, "holdout_keys", frozenset()):
             continue
         key = (
             *(row.get(field, "") for field in MODEL_FIELDS),
@@ -1332,20 +1528,29 @@ def build_candidates(
         backend = key[2]
         version_id = key[3]
         try:
-            selected_backend, model_path, version = resolve_selected_calibration_version(
-                args, identity
+            selected_backend, model_path, version = (
+                resolve_selected_calibration_version(args, identity)
             )
         except (KeyError, ValueError, FileNotFoundError):
             continue
         if selected_backend != backend or version["version_id"] != version_id:
-            logging.info("Skipping stale pool version %s for %s", version_id, identity)
+            logging.info(
+                "Skipping stale pool version %s for %s", version_id, identity
+            )
             continue
         excluded_training = 0
         evidence_error = ""
         if getattr(args, "exclude_training_images", False):
-            rows, excluded_training, evidence_error = held_out_rows(rows, version, args.registry)
+            rows, excluded_training, evidence_error = held_out_rows(
+                rows, version, args.registry
+            )
             if evidence_error:
-                logging.warning("Calibration blocked for %s/%s: %s", identity, version_id, evidence_error)
+                logging.warning(
+                    "Calibration blocked for %s/%s: %s",
+                    identity,
+                    version_id,
+                    evidence_error,
+                )
         ok_scores = scores_for(rows, "OK")
         ng_scores = scores_for(rows, "NG")
         current_value = version.get("deployment_threshold")
@@ -1353,7 +1558,9 @@ def build_candidates(
         prior_apply_count = sum(
             1
             for event in version.get("threshold_history") or []
-            if str(event.get("new_source") or "").startswith("confirmed_review:")
+            if str(event.get("new_source") or "").startswith(
+                "confirmed_review:"
+            )
         )
         values = [
             ("current", current, "current_registry_threshold"),
@@ -1368,25 +1575,42 @@ def build_candidates(
         budget_rate = float(getattr(args, "ok_only_max_overkill_rate", 0.10))
         if not ng_scores and only_ok_mode == OK_BUDGET_MODE:
             budget_rate = tiered_budget_rate(
-                len(ok_scores), getattr(args, "ok_only_budget_tiers", None), budget_rate
+                len(ok_scores),
+                getattr(args, "ok_only_budget_tiers", None),
+                budget_rate,
             )
-            budget_value, allowed_overkill = budget_threshold(ok_scores, budget_rate)
-            values.append((OK_BUDGET_MODE, budget_value, "minimum_threshold_within_confirmed_ok_overkill_budget"))
+            budget_value, allowed_overkill = budget_threshold(
+                ok_scores, budget_rate
+            )
+            values.append(
+                (
+                    OK_BUDGET_MODE,
+                    budget_value,
+                    "minimum_threshold_within_confirmed_ok_overkill_budget",
+                )
+            )
         if ng_scores:
             values.extend(
                 [
                     (
                         "zero_underkill",
                         best_zero_underkill(
-                            ok_scores, ng_scores,
-                            margin_abs=getattr(args, "zero_underkill_margin_abs", 1e-5),
-                            margin_relative=getattr(args, "zero_underkill_margin_relative", 1e-5),
+                            ok_scores,
+                            ng_scores,
+                            margin_abs=getattr(
+                                args, "zero_underkill_margin_abs", 1e-5
+                            ),
+                            margin_relative=getattr(
+                                args, "zero_underkill_margin_relative", 1e-5
+                            ),
                         ),
                         "zero_confirmed_ng_underkill_with_safety_margin",
                     ),
                     (
                         "underkill_limited",
-                        best_underkill_limited(ok_scores, ng_scores, args.underkill_limit),
+                        best_underkill_limited(
+                            ok_scores, ng_scores, args.underkill_limit
+                        ),
                         f"highest_threshold_with_underkill_rate_le_{args.underkill_limit:g}",
                     ),
                     (
@@ -1424,28 +1648,57 @@ def build_candidates(
                 for item in rows
             )
             if getattr(args, "fastv9_policy", False):
-                ng_hashes = {str(item.get("image_sha256") or "") for item in rows
-                             if str(item.get("confirm_label") or "").upper() == "NG"}
+                ng_hashes = {
+                    str(item.get("image_sha256") or "")
+                    for item in rows
+                    if str(item.get("confirm_label") or "").upper() == "NG"
+                }
                 applied_ng_hashes = next(
-                    (set(event.get("metadata", {}).get("confirmed_ng_hashes") or [])
-                     for event in reversed(version.get("threshold_history") or [])
-                     if "confirmed_ng_hashes" in (event.get("metadata") or {})), set())
+                    (
+                        set(
+                            event.get("metadata", {}).get("confirmed_ng_hashes")
+                            or []
+                        )
+                        for event in reversed(
+                            version.get("threshold_history") or []
+                        )
+                        if "confirmed_ng_hashes"
+                        in (event.get("metadata") or {})
+                    ),
+                    set(),
+                )
                 row["confirmed_ng_hashes"] = sorted(ng_hashes)
-                row["has_new_eligible_ng_scores"] = bool(ng_hashes - applied_ng_hashes)
+                row["has_new_eligible_ng_scores"] = bool(
+                    ng_hashes - applied_ng_hashes
+                )
             row["evidence_error"] = evidence_error
             row["excluded_training_count"] = excluded_training
-            row["ok_only_max_overkill_rate"] = budget_rate if row["mode"] == OK_BUDGET_MODE else ""
-            row["ok_only_allowed_overkill_count"] = allowed_overkill if row["mode"] == OK_BUDGET_MODE else ""
+            row["ok_only_max_overkill_rate"] = (
+                budget_rate if row["mode"] == OK_BUDGET_MODE else ""
+            )
+            row["ok_only_allowed_overkill_count"] = (
+                allowed_overkill if row["mode"] == OK_BUDGET_MODE else ""
+            )
             row["prior_apply_count"] = prior_apply_count
             row["previous_validation_mode"] = next(
-                (str(event.get("metadata", {}).get("validation_mode") or "")
-                 for event in reversed(version.get("lifecycle_history") or [])
-                 if event.get("metadata", {}).get("event") == "THRESHOLD_READINESS_EVALUATED"),
+                (
+                    str(event.get("metadata", {}).get("validation_mode") or "")
+                    for event in reversed(
+                        version.get("lifecycle_history") or []
+                    )
+                    if event.get("metadata", {}).get("event")
+                    == "THRESHOLD_READINESS_EVALUATED"
+                ),
                 "",
             )
-        selected_mode = only_ok_mode if not ng_scores and args.apply_mode != "none" else args.apply_mode
+        selected_mode = (
+            only_ok_mode
+            if not ng_scores and args.apply_mode != "none"
+            else args.apply_mode
+        )
         selected_row = next(
-            (row for row in group_candidates if row["mode"] == selected_mode), None
+            (row for row in group_candidates if row["mode"] == selected_mode),
+            None,
         )
         if args.apply_mode != "none" and selected_row is not None:
             limit_candidate_step(
@@ -1458,13 +1711,23 @@ def build_candidates(
             # With no NG, do not increase confirmed-OK overkill merely to
             # follow the quantile. A no-change application still records a
             # fresh review round, which is needed for readiness validation.
-            if selected_mode == "q995_ok_only" and not ng_scores and current is not None and selected_row["threshold"] != "":
+            if (
+                selected_mode == "q995_ok_only"
+                and not ng_scores
+                and current is not None
+                and selected_row["threshold"] != ""
+            ):
                 current_metrics = evaluate_threshold(ok_scores, [], current)
-                if selected_row["overkill_count"] > current_metrics["overkill_count"]:
+                if (
+                    selected_row["overkill_count"]
+                    > current_metrics["overkill_count"]
+                ):
                     selected_row["threshold"] = current
                     selected_row.update(current_metrics)
                     selected_row["relative_threshold_change"] = 0.0
-                    selected_row["step_limit_policy"] = "keep_current_no_ok_improvement"
+                    selected_row["step_limit_policy"] = (
+                        "keep_current_no_ok_improvement"
+                    )
             blocked = apply_block_reason(selected_row, args)
             if selected_row["threshold"] == "" and not evidence_error:
                 blocked = "candidate_threshold_missing"
@@ -1492,17 +1755,25 @@ def build_candidates(
                     )
                 }
                 if selected_mode == OK_BUDGET_MODE:
-                    metadata.update({
-                        "ok_only_max_overkill_rate": budget_rate,
-                        "ok_only_allowed_overkill_count": allowed_overkill,
-                        "excluded_training_count": excluded_training,
-                        "validation_mode": "OK_ONLY_NG_UNVERIFIED",
-                    })
+                    metadata.update(
+                        {
+                            "ok_only_max_overkill_rate": budget_rate,
+                            "ok_only_allowed_overkill_count": allowed_overkill,
+                            "excluded_training_count": excluded_training,
+                            "validation_mode": "OK_ONLY_NG_UNVERIFIED",
+                        }
+                    )
                 if getattr(args, "fastv9_policy", False):
-                    metadata["confirmed_ng_hashes"] = selected_row.get("confirmed_ng_hashes", [])
+                    metadata["confirmed_ng_hashes"] = selected_row.get(
+                        "confirmed_ng_hashes", []
+                    )
                 if selected_mode == "zero_underkill":
-                    metadata["zero_underkill_margin_abs"] = getattr(args, "zero_underkill_margin_abs", 1e-5)
-                    metadata["zero_underkill_margin_relative"] = getattr(args, "zero_underkill_margin_relative", 1e-5)
+                    metadata["zero_underkill_margin_abs"] = getattr(
+                        args, "zero_underkill_margin_abs", 1e-5
+                    )
+                    metadata["zero_underkill_margin_relative"] = getattr(
+                        args, "zero_underkill_margin_relative", 1e-5
+                    )
                 set_deployment_threshold(
                     args.registry,
                     identity,
@@ -1524,8 +1795,12 @@ def build_candidates(
                     minimum_balanced_accuracy=(
                         args.threshold_ready_min_balanced_accuracy
                     ),
-                    minimum_ok_only=getattr(args, "threshold_ready_min_ok_only", 10),
-                    maximum_ok_only_overkill_rate=getattr(args, "threshold_ready_max_ok_only_overkill_rate", 0.20),
+                    minimum_ok_only=getattr(
+                        args, "threshold_ready_min_ok_only", 10
+                    ),
+                    maximum_ok_only_overkill_rate=getattr(
+                        args, "threshold_ready_max_ok_only_overkill_rate", 0.20
+                    ),
                 )
                 promotion_evaluation = evaluate_candidate_against_active(
                     args,
@@ -1571,16 +1846,22 @@ def build_candidates(
                         "balanced_accuracy": selected_row["balanced_accuracy"],
                         "underkill_limit": args.underkill_limit,
                         "max_relative_change": args.max_relative_change,
-                        "prior_apply_count": selected_row.get("prior_apply_count", 0),
+                        "prior_apply_count": selected_row.get(
+                            "prior_apply_count", 0
+                        ),
                         "step_limited": selected_row.get("step_limited", False),
-                        "step_limit_policy": selected_row.get("step_limit_policy", ""),
+                        "step_limit_policy": selected_row.get(
+                            "step_limit_policy", ""
+                        ),
                         "model_path": str(model_path),
                     }
                 )
             elif (
                 not args.dry_run
-                and blocked in {"no_new_confirmed_scores", "threshold_status_ready_locked"}
-                and str(version.get("registry_role") or "").lower() == "candidate"
+                and blocked
+                in {"no_new_confirmed_scores", "threshold_status_ready_locked"}
+                and str(version.get("registry_role") or "").lower()
+                == "candidate"
                 and current is not None
             ):
                 # Threshold application and Candidate promotion are separate
@@ -1613,11 +1894,18 @@ def build_candidates(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path)
-    parser.add_argument("--confirmed-review", "--confirmed_review", dest="confirmed_review", type=Path)
+    parser.add_argument(
+        "--confirmed-review",
+        "--confirmed_review",
+        dest="confirmed_review",
+        type=Path,
+    )
     parser.add_argument("--registry", type=Path)
     parser.add_argument("--backbone", type=Path)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--default-product", "--default_product", dest="default_product")
+    parser.add_argument(
+        "--default-product", "--default_product", dest="default_product"
+    )
     parser.add_argument(
         "--backend",
         default=None,
@@ -1634,12 +1922,29 @@ def parse_args() -> argparse.Namespace:
         default="auto",
         help="auto calibrates candidate when present, otherwise active",
     )
-    parser.add_argument("--review-layout", "--review_layout", dest="review_layout", choices=("auto", "component_first", "group_first", "label_first"), default="auto")
-    parser.add_argument("--batch-size", "--batch_size", dest="batch_size", type=int, default=4)
+    parser.add_argument(
+        "--review-layout",
+        "--review_layout",
+        dest="review_layout",
+        choices=("auto", "component_first", "group_first", "label_first"),
+        default="auto",
+    )
+    parser.add_argument(
+        "--batch-size", "--batch_size", dest="batch_size", type=int, default=4
+    )
     parser.add_argument("--quantile", type=float)
-    parser.add_argument("--underkill-limit", "--underkill_limit", dest="underkill_limit", type=float)
-    parser.add_argument("--min-apply-ok", "--min_apply_ok", dest="min_apply_ok", type=int)
-    parser.add_argument("--min-apply-ng", "--min_apply_ng", dest="min_apply_ng", type=int)
+    parser.add_argument(
+        "--underkill-limit",
+        "--underkill_limit",
+        dest="underkill_limit",
+        type=float,
+    )
+    parser.add_argument(
+        "--min-apply-ok", "--min_apply_ok", dest="min_apply_ok", type=int
+    )
+    parser.add_argument(
+        "--min-apply-ng", "--min_apply_ng", dest="min_apply_ng", type=int
+    )
     parser.add_argument(
         "--max-relative-change",
         "--max_relative_change",
@@ -1653,18 +1958,35 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="do not relative-step-limit the first confirmed-review apply for a model version",
     )
-    parser.add_argument("--force-apply", "--force_apply", dest="force_apply", action="store_true")
+    parser.add_argument(
+        "--force-apply",
+        "--force_apply",
+        dest="force_apply",
+        action="store_true",
+    )
     parser.add_argument(
         "--apply-mode",
         "--apply_mode",
         dest="apply_mode",
-        choices=("none", "q995_ok_only", "zero_underkill", "underkill_limited", "min_total_error"),
+        choices=(
+            "none",
+            "q995_ok_only",
+            "zero_underkill",
+            "underkill_limited",
+            "min_total_error",
+        ),
         default=None,
     )
-    parser.add_argument("--recursive", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--recursive", action=argparse.BooleanOptionalAction, default=True
+    )
     parser.add_argument("--run-id", "--run_id", dest="run_id", default=None)
-    parser.add_argument("--dry-run", "--dry_run", dest="dry_run", action="store_true")
-    parser.add_argument("--log-level", "--log_level", dest="log_level", default="INFO")
+    parser.add_argument(
+        "--dry-run", "--dry_run", dest="dry_run", action="store_true"
+    )
+    parser.add_argument(
+        "--log-level", "--log_level", dest="log_level", default="INFO"
+    )
     return parser.parse_args()
 
 
@@ -1676,8 +1998,13 @@ def main() -> None:
     if args.config is not None:
         production = load_production_config(args.config)
         from calibration_options import options as runtime_options
-        args.calibration_runtime=runtime_options(production.raw.get('calibration_runtime'))
-        args.feature_cache_root=production.calibration_root.parent/'cache/calibration_tokens'
+
+        args.calibration_runtime = runtime_options(
+            production.raw.get("calibration_runtime")
+        )
+        args.feature_cache_root = (
+            production.calibration_root.parent / "cache/calibration_tokens"
+        )
         if production.raw.get("policy_profile") == PROFILE_NAME:
             locked_overrides = {
                 "quantile": args.quantile,
@@ -1688,7 +2015,11 @@ def main() -> None:
                 "first_apply_unlimited": args.first_apply_unlimited,
                 "apply_mode": args.apply_mode,
             }
-            specified = [name for name, value in locked_overrides.items() if value is not None]
+            specified = [
+                name
+                for name, value in locked_overrides.items()
+                if value is not None
+            ]
             if specified:
                 raise ValueError(
                     "final policy does not allow CLI overrides for: "
@@ -1700,14 +2031,19 @@ def main() -> None:
         args.output = args.output or production.calibration_root
         args.default_product = args.default_product or production.product
         args.product = args.product or [production.product]
-        backend_override = single_component_backend_override(args.backend, args.component)
+        backend_override = single_component_backend_override(
+            args.backend, args.component
+        )
         args.backend_resolver = (
             (lambda _component: backend_override)
             if backend_override is not None
             else production.backend_for
         )
-        args.fastv9_policy = (production.raw.get("continuous_update") or {}).get("policy") == "fastv9"
+        args.fastv9_policy = (
+            production.raw.get("continuous_update") or {}
+        ).get("policy") == "fastv9"
         from fixed_holdout import excluded_keys
+
         args.holdout_keys = excluded_keys(production)
         threshold_config = production.threshold
         lifecycle_config = production.lifecycle
@@ -1722,14 +2058,27 @@ def main() -> None:
     ]
     if missing:
         raise ValueError(
-            "pass --config or provide: " + ", ".join(f"--{name.replace('_', '-')}" for name in missing)
+            "pass --config or provide: "
+            + ", ".join(f"--{name.replace('_', '-')}" for name in missing)
         )
     if args.default_product is None and args.product and len(args.product) == 1:
         args.default_product = args.product[0]
-    args.quantile = float(args.quantile if args.quantile is not None else threshold_config.get("quantile", 0.995))
-    args.underkill_limit = float(args.underkill_limit if args.underkill_limit is not None else threshold_config.get("underkill_limit", 0.005))
-    args.zero_underkill_margin_abs = float(threshold_config.get("zero_underkill_margin_abs", 1e-5))
-    args.zero_underkill_margin_relative = float(threshold_config.get("zero_underkill_margin_relative", 1e-5))
+    args.quantile = float(
+        args.quantile
+        if args.quantile is not None
+        else threshold_config.get("quantile", 0.995)
+    )
+    args.underkill_limit = float(
+        args.underkill_limit
+        if args.underkill_limit is not None
+        else threshold_config.get("underkill_limit", 0.005)
+    )
+    args.zero_underkill_margin_abs = float(
+        threshold_config.get("zero_underkill_margin_abs", 1e-5)
+    )
+    args.zero_underkill_margin_relative = float(
+        threshold_config.get("zero_underkill_margin_relative", 1e-5)
+    )
     args.min_apply_ok = int(
         args.min_apply_ok
         if args.min_apply_ok is not None
@@ -1741,12 +2090,20 @@ def main() -> None:
         else threshold_config.get("min_apply_ng", 10)
     )
     args.min_apply_ok_only = int(threshold_config.get("min_apply_ok_only", 1))
-    args.ok_only_mode = str(threshold_config.get("ok_only_mode", "q995_ok_only"))
-    args.ok_only_max_overkill_rate = float(threshold_config.get("ok_only_max_overkill_rate", 0.10))
+    args.ok_only_mode = str(
+        threshold_config.get("ok_only_mode", "q995_ok_only")
+    )
+    args.ok_only_max_overkill_rate = float(
+        threshold_config.get("ok_only_max_overkill_rate", 0.10)
+    )
     args.ok_only_budget_tiers = threshold_config.get("ok_only_budget_tiers")
-    args.exclude_training_images = bool(threshold_config.get("exclude_training_images", False))
+    args.exclude_training_images = bool(
+        threshold_config.get("exclude_training_images", False)
+    )
     if args.ok_only_mode not in {"q995_ok_only", OK_BUDGET_MODE}:
-        raise ValueError(f"unsupported threshold.ok_only_mode: {args.ok_only_mode}")
+        raise ValueError(
+            f"unsupported threshold.ok_only_mode: {args.ok_only_mode}"
+        )
     budget_threshold([], args.ok_only_max_overkill_rate)
     for count in (0, 20, 21, 50, 51):
         tiered_budget_rate(
@@ -1767,7 +2124,11 @@ def main() -> None:
         if args.first_apply_unlimited is not None
         else threshold_config.get("first_apply_unlimited", True)
     )
-    args.apply_mode = str(args.apply_mode if args.apply_mode is not None else threshold_config.get("apply_mode", "none"))
+    args.apply_mode = str(
+        args.apply_mode
+        if args.apply_mode is not None
+        else threshold_config.get("apply_mode", "none")
+    )
     args.threshold_ready_min_applies = int(
         lifecycle_config.get("threshold_ready_min_applies", 2)
     )
@@ -1780,7 +2141,9 @@ def main() -> None:
     args.threshold_ready_min_balanced_accuracy = float(
         lifecycle_config.get("threshold_ready_min_balanced_accuracy", 0.0)
     )
-    args.threshold_ready_min_ok_only = int(lifecycle_config.get("threshold_ready_min_ok_only", 10))
+    args.threshold_ready_min_ok_only = int(
+        lifecycle_config.get("threshold_ready_min_ok_only", 10)
+    )
     args.threshold_ready_max_ok_only_overkill_rate = float(
         lifecycle_config.get("threshold_ready_max_ok_only_overkill_rate", 0.20)
     )
@@ -1793,7 +2156,9 @@ def main() -> None:
     args.promotion_min_compare_ok = int(
         promotion_config.get("min_compare_ok", 30)
     )
-    args.promotion_min_compare_ok_only = int(promotion_config.get("min_compare_ok_only", 3))
+    args.promotion_min_compare_ok_only = int(
+        promotion_config.get("min_compare_ok_only", 3)
+    )
     args.promotion_min_compare_ng = int(
         promotion_config.get("min_compare_ng", 10)
     )
@@ -1808,7 +2173,9 @@ def main() -> None:
         "min_total_error",
     }
     if args.apply_mode not in allowed_apply_modes:
-        raise ValueError(f"unsupported threshold apply_mode: {args.apply_mode!r}")
+        raise ValueError(
+            f"unsupported threshold apply_mode: {args.apply_mode!r}"
+        )
     logging.basicConfig(
         level=getattr(logging, args.log_level.upper(), logging.INFO),
         format="%(asctime)s %(levelname)s %(message)s",
@@ -1819,21 +2186,35 @@ def main() -> None:
         raise ValueError("--underkill-limit must be between 0 and 1")
     if args.min_apply_ok < 0 or args.min_apply_ng < 0:
         raise ValueError("minimum apply counts must be non-negative")
-    if args.threshold_ready_min_applies < 1 or args.threshold_ready_consecutive_rounds < 1:
+    if (
+        args.threshold_ready_min_applies < 1
+        or args.threshold_ready_consecutive_rounds < 1
+    ):
         raise ValueError("Threshold readiness round counts must be positive")
     if not 0.0 <= args.threshold_ready_relative_tolerance < 1.0:
-        raise ValueError("Threshold readiness relative tolerance must be in [0, 1)")
+        raise ValueError(
+            "Threshold readiness relative tolerance must be in [0, 1)"
+        )
     if not 0.0 <= args.threshold_ready_min_balanced_accuracy <= 1.0:
-        raise ValueError("Threshold readiness minimum balanced accuracy must be in [0, 1]")
+        raise ValueError(
+            "Threshold readiness minimum balanced accuracy must be in [0, 1]"
+        )
     if args.promotion_metric not in {"balanced_accuracy", "accuracy"}:
-        raise ValueError("model_promotion.metric must be balanced_accuracy or accuracy")
+        raise ValueError(
+            "model_promotion.metric must be balanced_accuracy or accuracy"
+        )
     if args.promotion_min_compare_ok < 0 or args.promotion_min_compare_ng < 0:
         raise ValueError("model promotion minimum counts must be non-negative")
     if not 0.0 <= args.promotion_min_improvement <= 1.0:
-        raise ValueError("model promotion minimum improvement must be in [0, 1]")
+        raise ValueError(
+            "model promotion minimum improvement must be in [0, 1]"
+        )
     if not 0.0 <= args.promotion_max_underkill_rate_increase <= 1.0:
         raise ValueError("model promotion underkill increase must be in [0, 1]")
-    if args.max_relative_change is not None and not 0.0 <= args.max_relative_change <= 1.0:
+    if (
+        args.max_relative_change is not None
+        and not 0.0 <= args.max_relative_change <= 1.0
+    ):
         raise ValueError("--max-relative-change must be between 0 and 1")
     if args.batch_size <= 0:
         raise ValueError("--batch-size must be positive")
@@ -1851,11 +2232,17 @@ def main() -> None:
     args.output.mkdir(parents=True, exist_ok=True)
 
     pool_path = args.output / "confirmed_score_pool.csv"
-    scores_path = args.output / f"calibration_scores_{safe_name(args.run_id)}.csv"
+    scores_path = (
+        args.output / f"calibration_scores_{safe_name(args.run_id)}.csv"
+    )
     candidates_path = args.output / "threshold_candidates.csv"
-    run_report_path = args.output / f"threshold_candidates_{safe_name(args.run_id)}.csv"
+    run_report_path = (
+        args.output / f"threshold_candidates_{safe_name(args.run_id)}.csv"
+    )
     history_path = args.output / "threshold_history.csv"
-    summary_path = args.output / f"calibration_summary_{safe_name(args.run_id)}.json"
+    summary_path = (
+        args.output / f"calibration_summary_{safe_name(args.run_id)}.json"
+    )
 
     # One calibration round owns the pool from read through atomic write.
     with registry_lock(args.output / "calibration_run", timeout_seconds=3600):
@@ -1872,14 +2259,33 @@ def main() -> None:
             conflict_count,
             DEVICE,
         )
-        emit_progress('計算校準分數',completed=0,total=len(new_jobs),scope=args.run_id,
-                      unit='張',detail='本批複判影像')
+        emit_progress(
+            "計算校準分數",
+            completed=0,
+            total=len(new_jobs),
+            scope=args.run_id,
+            unit="張",
+            detail="本批複判影像",
+        )
         score_rows = score_jobs(new_jobs, hashes, args)
-        runtime_stats=getattr(args,'calibration_runtime_stats',None)
+        runtime_stats = getattr(args, "calibration_runtime_stats", None)
         if runtime_stats is not None:
-            logging.info('calibration execution: %s',json.dumps(runtime_stats,ensure_ascii=False))
-            print('CALIBRATION_RUNTIME_JSON '+json.dumps(runtime_stats,ensure_ascii=False),flush=True)
-        emit_progress('計算校準分數',completed=len(score_rows),total=len(new_jobs),scope=args.run_id,unit='張')
+            logging.info(
+                "calibration execution: %s",
+                json.dumps(runtime_stats, ensure_ascii=False),
+            )
+            print(
+                "CALIBRATION_RUNTIME_JSON "
+                + json.dumps(runtime_stats, ensure_ascii=False),
+                flush=True,
+            )
+        emit_progress(
+            "計算校準分數",
+            completed=len(score_rows),
+            total=len(new_jobs),
+            scope=args.run_id,
+            unit="張",
+        )
         atomic_write_csv(scores_path, score_rows, SCORE_FIELDS)
         new_pool = build_new_pool_rows(score_rows)
         all_pool = existing_pool + new_pool
@@ -1894,11 +2300,16 @@ def main() -> None:
             for row in new_pool
         }
         args.new_score_hashes = {
-            (tuple(str(row.get(field) or "") for field in (*MODEL_FIELDS, "model_version")),
-             str(row.get("image_sha256") or ""))
+            (
+                tuple(
+                    str(row.get(field) or "")
+                    for field in (*MODEL_FIELDS, "model_version")
+                ),
+                str(row.get("image_sha256") or ""),
+            )
             for row in new_pool
         }
-        emit_progress('選擇與套用Threshold',scope=args.run_id)
+        emit_progress("選擇與套用Threshold", scope=args.run_id)
         candidate_rows, history_rows = build_candidates(all_pool, args)
         atomic_write_csv(candidates_path, candidate_rows, CANDIDATE_FIELDS)
         atomic_write_csv(run_report_path, candidate_rows, CANDIDATE_FIELDS)
@@ -1913,7 +2324,9 @@ def main() -> None:
             "new_score_count": len(new_pool),
             "duplicate_count": duplicate_count,
             "label_conflict_count": conflict_count,
-            "score_error_count": sum(bool(row.get("error")) for row in score_rows),
+            "score_error_count": sum(
+                bool(row.get("error")) for row in score_rows
+            ),
             "pool_count": len(all_pool),
             "candidate_count": len(candidate_rows),
             "applied_count": len(history_rows),
@@ -1928,15 +2341,22 @@ def main() -> None:
             "model_version_isolation": True,
         }
         if runtime_stats is not None:
-            summary['calibration_runtime'] = runtime_stats
-            summary['calibration_runtime_totals'] = args.calibration_runtime_totals
-            logging.info('calibration execution totals including promotion scoring: %s',
-                         json.dumps(args.calibration_runtime_totals,ensure_ascii=False))
+            summary["calibration_runtime"] = runtime_stats
+            summary["calibration_runtime_totals"] = (
+                args.calibration_runtime_totals
+            )
+            logging.info(
+                "calibration execution totals including promotion scoring: %s",
+                json.dumps(args.calibration_runtime_totals, ensure_ascii=False),
+            )
         summary_path.write_text(
             json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
         )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    emit_progress('本批校準完成',detail=f'評估{len(candidate_rows)}個模型、套用{len(history_rows)}筆Threshold；分數錯誤{summary["score_error_count"]}筆')
+    emit_progress(
+        "本批校準完成",
+        detail=f'評估{len(candidate_rows)}個模型、套用{len(history_rows)}筆Threshold；分數錯誤{summary["score_error_count"]}筆',
+    )
 
 
 if __name__ == "__main__":

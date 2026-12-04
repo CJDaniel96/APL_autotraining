@@ -95,7 +95,9 @@ def _calculate_kpca_scores(X: np.ndarray, pca: dict, drop_k: int = 0):
     return np.maximum(0.0, score)
 
 
-def _calculate_pca_scores(X: np.ndarray, pca: dict, method: str, drop_k: int = 0):
+def _calculate_pca_scores(
+    X: np.ndarray, pca: dict, method: str, drop_k: int = 0
+):
     """Calculates anomaly scores for standard PCA."""
     if drop_k < 0:
         raise ValueError("drop_k must be non-negative.")
@@ -144,7 +146,9 @@ def _calculate_pca_scores(X: np.ndarray, pca: dict, method: str, drop_k: int = 0
         raise ValueError(f"Unknown scoring method '{method}'.")
 
 
-def calculate_anomaly_scores(X: np.ndarray, pca: dict, method: str, drop_k: int = 0):
+def calculate_anomaly_scores(
+    X: np.ndarray, pca: dict, method: str, drop_k: int = 0
+):
     """
     Calculates anomaly scores using PCA or KernelPCA.
     Acts as a router to the appropriate scoring function.
@@ -176,7 +180,9 @@ def post_process_map(
     if close_holes:
         if close_k_size % 2 == 0:
             close_k_size += 1
-        kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (close_k_size, close_k_size))
+        kernel = cv2.getStructuringElement(
+            cv2.MORPH_RECT, (close_k_size, close_k_size)
+        )
         map_resized = cv2.morphologyEx(map_resized, cv2.MORPH_CLOSE, kernel)
     if blur:
         sigma = 4.0

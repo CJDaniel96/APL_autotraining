@@ -25,7 +25,6 @@ from production_config import load_production_config
 from production_ingest import IMAGE_SUFFIXES, safe_part
 from production_registry import identity_dict, resolve_component_version
 
-
 MANIFEST_FIELDS = [
     "source_type",
     "product",
@@ -72,8 +71,12 @@ def parse_args() -> argparse.Namespace:
         default="auto",
         help="auto uses a candidate when present, otherwise the active version",
     )
-    parser.add_argument("--cycle", action="append", help="optional review cycle filter")
-    parser.add_argument("--date", action="append", help="optional YYYY-MM-DD filter")
+    parser.add_argument(
+        "--cycle", action="append", help="optional review cycle filter"
+    )
+    parser.add_argument(
+        "--date", action="append", help="optional YYYY-MM-DD filter"
+    )
     parser.add_argument(
         "--max-per-date",
         type=int,
@@ -83,7 +86,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--train-ratio", type=float, default=None)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--run-id", default="")
-    parser.add_argument("--file-action", choices=("copy", "hardlink"), default=None)
+    parser.add_argument(
+        "--file-action", choices=("copy", "hardlink"), default=None
+    )
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
 
@@ -98,7 +103,9 @@ def find_named_directory(root: Path, name: str, kind: str) -> Path:
         if path.is_dir() and path.name.casefold() == wanted
     ]
     if len(matches) != 1:
-        raise RuntimeError(f"could not resolve one {kind} {name!r} below {root}")
+        raise RuntimeError(
+            f"could not resolve one {kind} {name!r} below {root}"
+        )
     return matches[0].resolve()
 
 
@@ -180,10 +187,15 @@ def list_labeled_reviews(
         if not label_root.is_dir():
             continue
         for path in sorted(label_root.rglob("*")):
-            if not path.is_file() or path.suffix.casefold() not in IMAGE_SUFFIXES:
+            if (
+                not path.is_file()
+                or path.suffix.casefold() not in IMAGE_SUFFIXES
+            ):
                 continue
             relative = path.relative_to(label_root)
-            review_date = relative.parts[0] if len(relative.parts) > 1 else "undated"
+            review_date = (
+                relative.parts[0] if len(relative.parts) > 1 else "undated"
+            )
             if date_filter and review_date not in date_filter:
                 continue
             digest = file_sha256(path)
@@ -197,7 +209,9 @@ def list_labeled_reviews(
                 digest,
                 ReviewRecord(label, review_date, path.resolve(), digest),
             )
-    return sorted(by_hash.values(), key=lambda row: (row.review_date, row.content_sha256))
+    return sorted(
+        by_hash.values(), key=lambda row: (row.review_date, row.content_sha256)
+    )
 
 
 def load_sampling_index(
@@ -215,7 +229,10 @@ def load_sampling_index(
         for row in csv.DictReader(stream):
             if str(row.get("product") or "").casefold() != product.casefold():
                 continue
-            if str(row.get("component") or "").casefold() != component.casefold():
+            if (
+                str(row.get("component") or "").casefold()
+                != component.casefold()
+            ):
                 continue
             if str(row.get("backend") or "").casefold() != backend.casefold():
                 continue
@@ -268,7 +285,10 @@ def prior_split_assignments(
     for path in sorted(manifest_root.glob("*.csv")):
         with path.open("r", newline="", encoding="utf-8-sig") as stream:
             for row in csv.DictReader(stream):
-                if str(row.get("source_model_version") or "") != source_model_version:
+                if (
+                    str(row.get("source_model_version") or "")
+                    != source_model_version
+                ):
                     continue
                 digest = str(row.get("content_sha256") or "").strip().lower()
                 assignment = str(row.get("split_assignment") or "")
@@ -385,6 +405,7 @@ def prepare_retrain_split(
         review_component_root, source_cycle, cycles=cycles, dates=dates
     )
     from fixed_holdout import filter_reviews
+
     rows = filter_reviews(production, product, component, rows)
     sampling = load_sampling_index(
         production.review_queue_root / "sampling_history.csv",
@@ -394,7 +415,9 @@ def prepare_retrain_split(
         model_version=source_version,
     )
     rows = annotate_reviews(rows, sampling)
-    train_component_root = production.train_root / safe_part(product) / safe_part(component)
+    train_component_root = (
+        production.train_root / safe_part(product) / safe_part(component)
+    )
     existing_hashes = training_hashes(train_component_root / "OK")
     manifest_root = (
         production.train_root
@@ -441,7 +464,9 @@ def prepare_retrain_split(
     existing = 0
     counts: dict[str, int] = {}
     for row in rows:
-        is_hard_ok = row.human_label == "OK" and row.prediction_at_sampling == "NG"
+        is_hard_ok = (
+            row.human_label == "OK" and row.prediction_at_sampling == "NG"
+        )
         if row.content_sha256 in reserved_calibration_hashes and is_hard_ok:
             assignment = "excluded_reserved_calibration"
         elif row.content_sha256 in existing_hashes and is_hard_ok:
@@ -552,10 +577,13 @@ def main() -> None:
         if args.train_ratio is not None
         else float(settings["hard_ok_train_ratio"])
     )
-    seed = int(args.seed) if args.seed is not None else int(settings["split_seed"])
-    action = args.file_action or str(
-        production.ingestion.get("file_action", "copy")
-    ).strip().lower()
+    seed = (
+        int(args.seed) if args.seed is not None else int(settings["split_seed"])
+    )
+    action = (
+        args.file_action
+        or str(production.ingestion.get("file_action", "copy")).strip().lower()
+    )
     if action not in {"copy", "hardlink"}:
         raise ValueError(f"unsupported file action: {action}")
     summary, _rows = prepare_retrain_split(

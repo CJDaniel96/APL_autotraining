@@ -9,13 +9,8 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
-import sys
 from pathlib import Path
 from typing import Any
-
-from production_config import load_production_config
-from production_registry import load_registry
 
 
 def parse_args() -> argparse.Namespace:
@@ -41,7 +36,10 @@ def eligible_active_versions(
         backend = str(unit.get("backend") or "").lower()
         if wanted_product and current_product.casefold() != wanted_product:
             continue
-        if wanted_component and current_component.casefold() != wanted_component:
+        if (
+            wanted_component
+            and current_component.casefold() != wanted_component
+        ):
             continue
         active_id = str(unit.get("active_version") or "")
         version = next(
@@ -59,7 +57,9 @@ def eligible_active_versions(
         if str(version.get("stable_status") or "").upper() == "READY":
             continue
         output.append((current_product, current_component, backend, active_id))
-    return sorted(output, key=lambda row: (row[0].casefold(), row[1].casefold(), row[2]))
+    return sorted(
+        output, key=lambda row: (row[0].casefold(), row[1].casefold(), row[2])
+    )
 
 
 def parse_bridge_json(stdout: str) -> dict[str, Any]:
@@ -71,12 +71,18 @@ def parse_bridge_json(stdout: str) -> dict[str, Any]:
 
 def main() -> None:
     args = parse_args()
-    print(json.dumps({
-        "status": "DISABLED",
-        "reason": "fast_v8 is AutoTraining-only; AutoFinetune Stable is disabled",
-        "config": str(args.config),
-        "dry_run": args.dry_run,
-    }, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": "DISABLED",
+                "reason": "fast_v8 is AutoTraining-only; AutoFinetune Stable is disabled",
+                "config": str(args.config),
+                "dry_run": args.dry_run,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

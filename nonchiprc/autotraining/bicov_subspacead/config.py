@@ -58,4 +58,3 @@ class BiCovConfig:
     def from_dict(cls, values: Dict[str, Any]) -> "BiCovConfig":
         known = cls.__dataclass_fields__.keys()
         return cls(**{key: values[key] for key in known if key in values})
-

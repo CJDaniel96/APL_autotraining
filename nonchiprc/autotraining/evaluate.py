@@ -7,12 +7,10 @@ import json
 import math
 from pathlib import Path
 
-import cv2
 import numpy as np
 import pandas as pd
 from PIL import Image
 from sklearn.metrics import average_precision_score, roc_auc_score
-
 
 NORMAL_NAMES = {"ok", "good", "normal", "pass"}
 ANOMALY_NAMES = {"ng", "bad", "defect", "defects", "damage", "crack", "anomaly"}
@@ -63,26 +61,38 @@ def infer_label(path: Path) -> int:
 def attach_labels(frame: pd.DataFrame, label_csv: Path | None) -> pd.DataFrame:
     output = frame.copy()
     if label_csv is None:
-        output["y_true"] = [infer_label(Path(value)) for value in output["path"]]
+        output["y_true"] = [
+            infer_label(Path(value)) for value in output["path"]
+        ]
         return output
     labels = pd.read_csv(label_csv)
     label_column = "y_true" if "y_true" in labels.columns else "label"
     if label_column not in labels.columns:
         raise KeyError("labels CSV must contain y_true or label")
-    key = "path" if "path" in labels.columns and "path" in output.columns else "file"
+    key = (
+        "path"
+        if "path" in labels.columns and "path" in output.columns
+        else "file"
+    )
     if key not in labels.columns or key not in output.columns:
-        raise KeyError("labels CSV and predictions need a shared path or file column")
+        raise KeyError(
+            "labels CSV and predictions need a shared path or file column"
+        )
     lookup = {}
     for row in labels.itertuples(index=False):
         value = getattr(row, key)
-        normalized_key = str(Path(str(value)).resolve()) if key == "path" else str(value)
+        normalized_key = (
+            str(Path(str(value)).resolve()) if key == "path" else str(value)
+        )
         label = normalize_label(getattr(row, label_column))
         if normalized_key in lookup and lookup[normalized_key] != label:
             raise ValueError(f"conflicting labels for {normalized_key}")
         lookup[normalized_key] = label
     resolved = []
     for value in output[key].tolist():
-        normalized_key = str(Path(str(value)).resolve()) if key == "path" else str(value)
+        normalized_key = (
+            str(Path(str(value)).resolve()) if key == "path" else str(value)
+        )
         if normalized_key not in lookup:
             raise KeyError(f"missing label for {value}")
         resolved.append(lookup[normalized_key])
@@ -99,7 +109,9 @@ def confusion(y_true: np.ndarray, prediction: np.ndarray) -> dict[str, int]:
     }
 
 
-def minimum_error(y_true: np.ndarray, scores: np.ndarray) -> tuple[float, dict[str, int]]:
+def minimum_error(
+    y_true: np.ndarray, scores: np.ndarray
+) -> tuple[float, dict[str, int]]:
     candidates = list(np.unique(scores))
     candidates.append(math.nextafter(float(np.max(scores)), math.inf))
     best = None
@@ -139,9 +151,11 @@ def image_metrics(frame: pd.DataFrame, score_column: str) -> dict[str, object]:
         "zero_fp_total_ng": int(np.sum(y_true == 1)),
     }
     if "decision_threshold" in frame.columns:
-        model_thresholds = pd.to_numeric(
-            frame["decision_threshold"], errors="coerce"
-        ).dropna().to_numpy(dtype=np.float64)
+        model_thresholds = (
+            pd.to_numeric(frame["decision_threshold"], errors="coerce")
+            .dropna()
+            .to_numpy(dtype=np.float64)
+        )
         unique_thresholds = np.unique(model_thresholds)
         if unique_thresholds.size > 1:
             raise ValueError(
@@ -157,12 +171,16 @@ def image_metrics(frame: pd.DataFrame, score_column: str) -> dict[str, object]:
                 {
                     "model_threshold": model_threshold,
                     "model_total_errors": (
-                        model_counts["fp_overkill"] + model_counts["fn_underkill"]
+                        model_counts["fp_overkill"]
+                        + model_counts["fn_underkill"]
                     ),
                     "model_accuracy": float(
                         (model_counts["tp"] + model_counts["tn"]) / len(frame)
                     ),
-                    **{f"model_{key}": value for key, value in model_counts.items()},
+                    **{
+                        f"model_{key}": value
+                        for key, value in model_counts.items()
+                    },
                 }
             )
     return metrics
@@ -176,7 +194,9 @@ def find_mask(mask_root: Path, image_path: Path) -> Path | None:
             candidates.extend(mask_root.rglob(f"{stem}{extension}"))
     unique = sorted({path.resolve() for path in candidates})
     if len(unique) > 1:
-        exact_mask = [path for path in unique if path.stem == f"{image_path.stem}_mask"]
+        exact_mask = [
+            path for path in unique if path.stem == f"{image_path.stem}_mask"
+        ]
         if len(exact_mask) == 1:
             return exact_mask[0]
         raise ValueError(f"multiple masks found for {image_path}: {unique}")
@@ -193,7 +213,9 @@ def load_mask(mask_path: Path, shape: tuple[int, int]) -> np.ndarray:
     return mask > 0
 
 
-def histogram_metrics(positive: np.ndarray, negative: np.ndarray) -> tuple[float, float]:
+def histogram_metrics(
+    positive: np.ndarray, negative: np.ndarray
+) -> tuple[float, float]:
     tp = np.cumsum(positive[::-1], dtype=np.float64)
     fp = np.cumsum(negative[::-1], dtype=np.float64)
     positives = max(float(positive.sum()), 1.0)
@@ -202,9 +224,7 @@ def histogram_metrics(positive: np.ndarray, negative: np.ndarray) -> tuple[float
     fpr = fp / negatives
     roc_auc = float(np.trapezoid(np.r_[0.0, recall], np.r_[0.0, fpr]))
     precision = tp / np.maximum(tp + fp, 1.0)
-    average_precision = float(
-        np.sum(np.diff(np.r_[0.0, recall]) * precision)
-    )
+    average_precision = float(np.sum(np.diff(np.r_[0.0, recall]) * precision))
     return roc_auc, average_precision
 
 
@@ -219,7 +239,9 @@ def compute_aupro(
             "Pixel AU-PRO requires PyTorch and Anomalib. Run uv sync --locked from the project root."
         ) from exc
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    preds = torch.from_numpy(np.stack(predictions)).unsqueeze(1).float().to(device)
+    preds = (
+        torch.from_numpy(np.stack(predictions)).unsqueeze(1).float().to(device)
+    )
     targets = torch.from_numpy(np.stack(masks)).unsqueeze(1).bool().to(device)
     metric = _AUPRO(fpr_limit=fpr_limit).to(device)
     value = float(metric(preds, targets).item())
@@ -252,7 +274,9 @@ def pixel_metrics(
     mask_manifest = []
 
     for record, map_path in zip(frame.itertuples(index=False), map_paths):
-        anomaly_map = np.asarray(np.load(map_path, allow_pickle=False), dtype=np.float32)
+        anomaly_map = np.asarray(
+            np.load(map_path, allow_pickle=False), dtype=np.float32
+        )
         image_path = Path(str(record.path))
         mask_path = find_mask(mask_root, image_path)
         if int(record.y_true) == 1 and mask_path is None:
@@ -298,7 +322,9 @@ def pixel_metrics(
 def main() -> None:
     args = parse_args()
     frame = pd.read_csv(args.predictions.resolve())
-    frame = attach_labels(frame, None if args.labels_csv is None else args.labels_csv.resolve())
+    frame = attach_labels(
+        frame, None if args.labels_csv is None else args.labels_csv.resolve()
+    )
     metrics: dict[str, object] = {
         "predictions": str(args.predictions.resolve()),
         "score_column": args.score_column,
@@ -314,7 +340,9 @@ def main() -> None:
         )
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
+    output.write_text(
+        json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     print(json.dumps(metrics, indent=2, ensure_ascii=False))
 
 

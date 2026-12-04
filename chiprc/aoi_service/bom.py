@@ -8,7 +8,9 @@ def load_bom(path: Path) -> frozenset[str]:
         contents = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeError) as exc:
         raise ValueError(f"Cannot read BOM list {path}: {exc}") from exc
-    parts = frozenset(line.strip() for line in contents.splitlines() if line.strip())
+    parts = frozenset(
+        line.strip() for line in contents.splitlines() if line.strip()
+    )
     if not parts:
         raise ValueError(f"BOM list contains no part numbers: {path}")
     return parts

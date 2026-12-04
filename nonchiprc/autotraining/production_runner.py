@@ -6,7 +6,6 @@ import argparse
 import hashlib
 import json
 import os
-import subprocess
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -57,7 +56,9 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--device", default="auto")
-    parser.add_argument("--map-version", choices=("v2.3", "v2.2"), default="v2.3")
+    parser.add_argument(
+        "--map-version", choices=("v2.3", "v2.2"), default="v2.3"
+    )
     parser.add_argument("--save-components", action="store_true")
     parser.add_argument("--no-daily-archive", action="store_true")
     parser.add_argument(
@@ -70,11 +71,23 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="process an unchanged auto-discovered batch again",
     )
-    parser.add_argument('--cpu-gpu-overlap', action=argparse.BooleanOptionalAction, default=False,
-                        help='overlap original SubspaceAD batches; resident setting comes from deployment.json')
-    parser.add_argument('--recovery-key', default='', help=argparse.SUPPRESS)
-    parser.add_argument('--stop-at-last-feature-layer', action=argparse.BooleanOptionalAction, default=True)
-    parser.add_argument('--prefetch-model-and-scores', action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--cpu-gpu-overlap",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="overlap original SubspaceAD batches; resident setting comes from deployment.json",
+    )
+    parser.add_argument("--recovery-key", default="", help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--stop-at-last-feature-layer",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
+    parser.add_argument(
+        "--prefetch-model-and-scores",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
     return parser.parse_args()
 
 
@@ -111,7 +124,9 @@ def resolve_batch_product(
         if part.casefold() in lookup
     }
     if len(matches) > 1:
-        raise ValueError(f"input path contains multiple registered products: {sorted(matches)}")
+        raise ValueError(
+            f"input path contains multiple registered products: {sorted(matches)}"
+        )
     return next(iter(matches), default_product)
 
 
@@ -131,7 +146,10 @@ def discover_component_inputs(
         for component in choices
         if not selected_lookup or component.casefold() in selected_lookup
     }
-    candidates = [input_root, *(path for path in input_root.rglob("*") if path.is_dir())]
+    candidates = [
+        input_root,
+        *(path for path in input_root.rglob("*") if path.is_dir()),
+    ]
     result: dict[str, Path] = {}
     for path in candidates:
         component = lookup.get(path.name.casefold())
@@ -143,16 +161,25 @@ def discover_component_inputs(
                 f"{result[component]} and {path}"
             )
         result[component] = path.resolve()
-    if not result and selected and len(selected) == 1 and contains_images(input_root):
+    if (
+        not result
+        and selected
+        and len(selected) == 1
+        and contains_images(input_root)
+    ):
         requested = selected[0]
         component = lookup.get(requested.casefold())
         if component is not None:
             result[component] = input_root.resolve()
     missing = sorted(
-        value for value in selected or [] if value.casefold() not in {key.casefold() for key in result}
+        value
+        for value in selected or []
+        if value.casefold() not in {key.casefold() for key in result}
     )
     if missing:
-        raise ValueError("selected components have no input folder: " + ", ".join(missing))
+        raise ValueError(
+            "selected components have no input folder: " + ", ".join(missing)
+        )
     return dict(sorted(result.items(), key=lambda item: item[0].casefold()))
 
 
@@ -184,14 +211,19 @@ def component_model_routes(
         preferred_backend=preferred_backend,
     )
     routes = [(active_backend, "active")]
-    if str(candidate_inference_mode or "offline").strip().lower() != "full_shadow":
+    if (
+        str(candidate_inference_mode or "offline").strip().lower()
+        != "full_shadow"
+    ):
         return routes
     try:
-        candidate_backend, _candidate_path, _candidate = resolve_component_version(
-            registry_path,
-            identity,
-            role="candidate",
-            preferred_backend=preferred_backend,
+        candidate_backend, _candidate_path, _candidate = (
+            resolve_component_version(
+                registry_path,
+                identity,
+                role="candidate",
+                preferred_backend=preferred_backend,
+            )
         )
     except KeyError:
         pass
@@ -227,8 +259,12 @@ def discover_automatic_batches(
             "date/product/panel",
         ]
     )
-    allow_product_date = any(item.startswith("product/date/") for item in layouts)
-    allow_date_product = any(item.startswith("date/product/") for item in layouts)
+    allow_product_date = any(
+        item.startswith("product/date/") for item in layouts
+    )
+    allow_date_product = any(
+        item.startswith("date/product/") for item in layouts
+    )
     batches: list[tuple[str, str, Path]] = []
 
     def add_batch(product: str, date: str, root: Path) -> None:
@@ -242,7 +278,9 @@ def discover_automatic_batches(
     def add_dates(product: str, root: Path) -> None:
         if wanted_product and product.casefold() != wanted_product:
             return
-        for date_dir in sorted(path for path in root.iterdir() if path.is_dir()):
+        for date_dir in sorted(
+            path for path in root.iterdir() if path.is_dir()
+        ):
             date = production_date(date_dir.name)
             if not date:
                 continue
@@ -259,7 +297,9 @@ def discover_automatic_batches(
         if not date:
             continue
         matched_product = False
-        for product_dir in sorted(path for path in child.iterdir() if path.is_dir()):
+        for product_dir in sorted(
+            path for path in child.iterdir() if path.is_dir()
+        ):
             product = product_lookup.get(product_dir.name.casefold())
             if product:
                 add_batch(product, date, product_dir)
@@ -268,8 +308,14 @@ def discover_automatic_batches(
             add_batch(default_product, date, child)
     if not batches and allow_product_date:
         add_dates(default_product, input_root)
-    unique = {(product.casefold(), date, str(path).casefold()): (product, date, path) for product, date, path in batches}
-    return sorted(unique.values(), key=lambda item: (item[0].casefold(), item[1], str(item[2]).casefold()))
+    unique = {
+        (product.casefold(), date, str(path).casefold()): (product, date, path)
+        for product, date, path in batches
+    }
+    return sorted(
+        unique.values(),
+        key=lambda item: (item[0].casefold(), item[1], str(item[2]).casefold()),
+    )
 
 
 def batch_fingerprint(path: Path) -> str:
@@ -281,7 +327,11 @@ def batch_fingerprint(path: Path) -> str:
     ):
         stat = item.stat()
         rows.append(
-            [item.relative_to(path).as_posix(), int(stat.st_size), int(stat.st_mtime_ns)]
+            [
+                item.relative_to(path).as_posix(),
+                int(stat.st_size),
+                int(stat.st_mtime_ns),
+            ]
         )
     payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -291,14 +341,18 @@ def load_processed_batches(path: Path) -> dict[str, Any]:
     if not path.is_file():
         return {"schema_version": 1, "batches": {}}
     payload = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(payload, dict) or not isinstance(payload.get("batches"), dict):
+    if not isinstance(payload, dict) or not isinstance(
+        payload.get("batches"), dict
+    ):
         raise ValueError(f"invalid processed-batch ledger: {path}")
     return payload
 
 
 def save_processed_batches(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+    temporary = path.with_name(
+        f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp"
+    )
     try:
         temporary.write_text(
             json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True),
@@ -324,7 +378,9 @@ def inference_args(
 ) -> argparse.Namespace:
     return argparse.Namespace(
         config=args.config,
-        stop_at_last_feature_layer=bool(getattr(args, 'stop_at_last_feature_layer', True)),
+        stop_at_last_feature_layer=bool(
+            getattr(args, "stop_at_last_feature_layer", True)
+        ),
         registry=None,
         product=product,
         component=component,
@@ -357,9 +413,12 @@ def run_batch(
     output_root: Path,
 ) -> dict[str, Any]:
     from ng_monitor import isolated_path
+
     batch_started = perf_counter()
     output_root = isolated_path(output_root)
-    backend_override = single_component_backend_override(args.backend, args.component)
+    backend_override = single_component_backend_override(
+        args.backend, args.component
+    )
     if not input_root.is_dir():
         raise NotADirectoryError(input_root)
     components = registered_components(production.registry_path, product)
@@ -376,26 +435,42 @@ def run_batch(
         )
         inputs = ingestion_result.component_inputs
     else:
-        inputs = discover_component_inputs(input_root, components, args.component)
+        inputs = discover_component_inputs(
+            input_root, components, args.component
+        )
     if not inputs:
         raise RuntimeError(
             "no registered component folders containing images were found under the input root"
         )
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
-    recovery = getattr(args, '_recovery_state', None) or {}
-    run_id = recovery.get('run_id', run_id)
-    window_time = recovery.get('window_time', datetime.now(timezone.utc).isoformat())
+    run_id = (
+        datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        + "-"
+        + uuid.uuid4().hex[:8]
+    )
+    recovery = getattr(args, "_recovery_state", None) or {}
+    run_id = recovery.get("run_id", run_id)
+    window_time = recovery.get(
+        "window_time", datetime.now(timezone.utc).isoformat()
+    )
     inference_recovery.save(args, run_id=run_id, window_time=window_time)
-    run_root = isolated_path(output_root.resolve() / safe_part(product) / date / run_id)
+    run_root = isolated_path(
+        output_root.resolve() / safe_part(product) / date / run_id
+    )
     plan: list[dict[str, Any]] = []
     for component, path in inputs.items():
-        preferred_backend = backend_override or production.backend_for(component)
+        preferred_backend = backend_override or production.backend_for(
+            component
+        )
         routes = component_model_routes(
             production.registry_path,
             product,
             component,
             preferred_backend,
-            str(production.model_promotion.get("candidate_inference_mode", "offline")),
+            str(
+                production.model_promotion.get(
+                    "candidate_inference_mode", "offline"
+                )
+            ),
         )
         for backend, role in routes:
             plan.append(
@@ -420,11 +495,17 @@ def run_batch(
         return payload
 
     saved_routes = inference_recovery.routes(args)
-    remaining_plan = [item for item in plan if inference_recovery.route_key(item) not in saved_routes]
+    remaining_plan = [
+        item
+        for item in plan
+        if inference_recovery.route_key(item) not in saved_routes
+    ]
     needs_dino = any(item["backend"] != "patchcore" for item in remaining_plan)
     pre_inference_seconds = perf_counter() - batch_started
     backbone_started = perf_counter()
-    backbone_reused = needs_dino and getattr(args, "shared_extractor", None) is not None
+    backbone_reused = (
+        needs_dino and getattr(args, "shared_extractor", None) is not None
+    )
     if needs_dino:
         shared_extractor = getattr(args, "shared_extractor", None)
         if shared_extractor is None:
@@ -438,11 +519,16 @@ def run_batch(
     routes_started = perf_counter()
     completed: list[dict[str, Any]] = []
     failures: list[dict[str, str]] = []
-    inference_pipeline.begin_xml(remaining_plan, args, production, shared_extractor)
+    inference_pipeline.begin_xml(
+        remaining_plan, args, production, shared_extractor
+    )
     for index, item in enumerate(plan, 1):
         if inference_recovery.route_key(item) in saved_routes:
             completed.append(saved_routes[inference_recovery.route_key(item)])
-            print(f"Recovered completed route: {item['component']}/{item['model_role']}", flush=True)
+            print(
+                f"Recovered completed route: {item['component']}/{item['model_role']}",
+                flush=True,
+            )
             continue
         print(
             f"[{index}/{len(plan)}] {item['product']}/{item['component']} "
@@ -461,10 +547,10 @@ def run_batch(
             run_id=run_id,
         )
         try:
-            cache = getattr(args, 'detector_cache', None)
-            routed_options = {'shared_extractor': shared_extractor}
+            cache = getattr(args, "detector_cache", None)
+            routed_options = {"shared_extractor": shared_extractor}
             if cache is not None:
-                routed_options['detector_cache'] = cache
+                routed_options["detector_cache"] = cache
             result = run_routed_inference(routed_args, **routed_options)
             inference_recovery.complete_route(args, item, result)
             completed.append(result)
@@ -481,16 +567,18 @@ def run_batch(
             if args.stop_on_error:
                 raise
         finally:
-            interval = int(getattr(args, 'cleanup_every_routes', 1))
+            interval = int(getattr(args, "cleanup_every_routes", 1))
             if interval <= 0 or index % interval:
                 continue_cleanup = False
             else:
                 continue_cleanup = True
             import gc
+
             if continue_cleanup:
                 gc.collect()
             try:
                 import torch
+
                 if continue_cleanup and torch.cuda.is_available():
                     torch.cuda.empty_cache()
             except Exception:
@@ -498,30 +586,46 @@ def run_batch(
 
     inference_pipeline.finish_xml()
     # Observe complete active decisions before review sampling or READY filtering.
-    if getattr(args,'detector_cache',None) is not None:
+    if getattr(args, "detector_cache", None) is not None:
         import gc
+
         gc.collect()  # Once per XML, before a sampler process needs memory.
         args.detector_cache.trim_pressure()
         from memory_budget import available_bytes
-        if available_bytes()<2*1024**3:
+
+        if available_bytes() < 2 * 1024**3:
             import torch
+
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
     routes_seconds = perf_counter() - routes_started
     # A monitor failure remains visible and retryable, without discarding inference output.
     from ng_monitor import monitor_completed
+
     try:
-        monitoring = recovery.get('monitoring')
+        monitoring = recovery.get("monitoring")
         if monitoring is None:
             monitoring = monitor_completed(
-                production, completed, window_id=run_id,
-                window_time=window_time, production_date=date,
-                ingestion_root=ingestion_result.input_root if ingestion_result else input_root,
+                production,
+                completed,
+                window_id=run_id,
+                window_time=window_time,
+                production_date=date,
+                ingestion_root=ingestion_result.input_root
+                if ingestion_result
+                else input_root,
             )
             inference_recovery.save(args, monitoring=monitoring)
     except Exception as exc:
-        monitoring = {"status": "ERROR", "error": f"{type(exc).__name__}: {exc}"}
-        print(f"NG MONITOR ERROR: {monitoring['error']}", file=sys.stderr, flush=True)
+        monitoring = {
+            "status": "ERROR",
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+        print(
+            f"NG MONITOR ERROR: {monitoring['error']}",
+            file=sys.stderr,
+            flush=True,
+        )
 
     review_command: list[str] | None = None
     if args.sample_review and completed:
@@ -536,8 +640,9 @@ def run_batch(
             run_id,
         ]
         from review_sampler import main as run_review
-        if getattr(args, 'recovery_key', ''):
-            review_command.append('--transactional')
+
+        if getattr(args, "recovery_key", ""):
+            review_command.append("--transactional")
         from production_registry import independent_registry_reads
         # Same synchronous XML order and original sampler; each task reloads its
         # config/history/registry instead of inheriting the inference snapshot.
@@ -570,26 +675,51 @@ def run_batch(
     for item in completed:
         component_summary = Path(item["output"]) / "summary.json"
         try:
-            payload = json.loads(component_summary.read_text(encoding="utf-8")) if component_summary.is_file() else {}
+            payload = (
+                json.loads(component_summary.read_text(encoding="utf-8"))
+                if component_summary.is_file()
+                else {}
+            )
         except (OSError, ValueError):
             # Telemetry must not hide the original inference/monitor outcome.
             payload = {}
-        component_timings.append({
-            "component": item.get("component", payload.get("component", "")), "model_role": item["model_role"],
-            "backend": item.get("backend", payload.get("backend", "")), "count": payload.get("count"),
-            "timing": payload.get("timing"),
-        })
-    active_count = sum(int(row["count"] or 0) for row in component_timings if row["model_role"] == "active")
-    shadow_count = sum(int(row["count"] or 0) for row in component_timings if row["model_role"] != "active")
+        component_timings.append(
+            {
+                "component": item.get(
+                    "component", payload.get("component", "")
+                ),
+                "model_role": item["model_role"],
+                "backend": item.get("backend", payload.get("backend", "")),
+                "count": payload.get("count"),
+                "timing": payload.get("timing"),
+            }
+        )
+    active_count = sum(
+        int(row["count"] or 0)
+        for row in component_timings
+        if row["model_role"] == "active"
+    )
+    shadow_count = sum(
+        int(row["count"] or 0)
+        for row in component_timings
+        if row["model_role"] != "active"
+    )
     elapsed = perf_counter() - batch_started
     summary["timing"] = {
-        "schema_version": 1, "image_unit": "component_image",
-        "active_count": active_count, "shadow_count": shadow_count,
+        "schema_version": 1,
+        "image_unit": "component_image",
+        "active_count": active_count,
+        "shadow_count": shadow_count,
         "pre_inference_seconds": pre_inference_seconds,
-        "shared_backbone_seconds": backbone_seconds, "shared_backbone_reused": backbone_reused,
+        "shared_backbone_seconds": backbone_seconds,
+        "shared_backbone_reused": backbone_reused,
         "routes_seconds": routes_seconds,
-        "post_inference_seconds": max(0.0, elapsed - pre_inference_seconds - backbone_seconds - routes_seconds),
-        "elapsed_seconds": elapsed, "elapsed_rates": rates(active_count, elapsed),
+        "post_inference_seconds": max(
+            0.0,
+            elapsed - pre_inference_seconds - backbone_seconds - routes_seconds,
+        ),
+        "elapsed_seconds": elapsed,
+        "elapsed_rates": rates(active_count, elapsed),
         "components": component_timings,
         "scope": "run_batch including ingestion, backbone, all routes/archive, cleanup, NG monitor and optional review sampling; excludes process imports, summary write, calibration and retraining",
     }
@@ -597,9 +727,13 @@ def run_batch(
     inference_recovery.atomic_json(summary_path, summary)
     print(f"saved: {summary_path}", flush=True)
     if failures:
-        raise RuntimeError(f"{len(failures)} model route(s) failed; see {summary_path}")
+        raise RuntimeError(
+            f"{len(failures)} model route(s) failed; see {summary_path}"
+        )
     if monitoring.get("status") == "ERROR":
-        raise RuntimeError(f"NG monitoring failed ({monitoring.get('error')}); inference is saved but batch remains retryable: {summary_path}")
+        raise RuntimeError(
+            f"NG monitoring failed ({monitoring.get('error')}); inference is saved but batch remains retryable: {summary_path}"
+        )
     return summary
 
 
@@ -649,8 +783,14 @@ def main() -> None:
         fingerprint = batch_fingerprint(input_root)
         key = f"{product}|{date}|{input_root}"
         previous = (ledger.get("batches") or {}).get(key) or {}
-        if not args.force_reprocess and previous.get("fingerprint") == fingerprint:
-            print(f"skip unchanged batch: {product}/{date} ({input_root})", flush=True)
+        if (
+            not args.force_reprocess
+            and previous.get("fingerprint") == fingerprint
+        ):
+            print(
+                f"skip unchanged batch: {product}/{date} ({input_root})",
+                flush=True,
+            )
             continue
         summary = run_batch(
             args,

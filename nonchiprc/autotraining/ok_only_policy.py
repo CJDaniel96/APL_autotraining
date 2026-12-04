@@ -7,7 +7,6 @@ from typing import Iterable, Mapping
 
 import numpy as np
 
-
 MODE = "ok_only_overkill_budget"
 
 
@@ -28,16 +27,20 @@ def tiered_budget_rate(
     else:
         keys = {"up_to_20", "up_to_50", "above_50"}
         if not isinstance(tiers, Mapping) or set(tiers) != keys:
-            raise ValueError(f"OK-only budget tiers must have keys {sorted(keys)}")
+            raise ValueError(
+                f"OK-only budget tiers must have keys {sorted(keys)}"
+            )
         if any(
             isinstance(value, bool) or not isinstance(value, (int, float))
             for value in tiers.values()
         ):
             raise ValueError("OK-only budget tier rates must be numeric")
         rate = (
-            tiers["up_to_20"] if count <= 20 else
-            tiers["up_to_50"] if count <= 50 else
-            tiers["above_50"]
+            tiers["up_to_20"]
+            if count <= 20
+            else tiers["up_to_50"]
+            if count <= 50
+            else tiers["above_50"]
         )
         for value in tiers.values():
             if not math.isfinite(value) or not 0.0 <= value < 1.0:
@@ -47,7 +50,9 @@ def tiered_budget_rate(
     return float(rate)
 
 
-def budget_threshold(scores: Iterable[float], rate: float = 0.10) -> tuple[float | None, int]:
+def budget_threshold(
+    scores: Iterable[float], rate: float = 0.10
+) -> tuple[float | None, int]:
     """Smallest float64 threshold allowing floor(n*rate) observed false alarms.
 
     Runtime classifies score >= threshold as NG. Move just above the retained

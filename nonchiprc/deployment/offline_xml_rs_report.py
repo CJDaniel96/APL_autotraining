@@ -3,6 +3,7 @@
 This program never opens the inference engine or writes to runtime.  Its only
 outputs are new files under reports/offline_evaluation.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -18,26 +19,70 @@ import sqlite3
 import sys
 from xml.etree import ElementTree as ET
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DETAIL_FIELDS = [
-    'product', 'production_date', 'batch_id', 'station', 'capture_time',
-    'board', 'component', 'ai_result', 'rs_result', 'comparison',
-    'image_count', 'models', 'scores', 'thresholds', 'xml', 'rs_record_id',
-    'input_format', 'carrier', 'coverage', 'coverage_reason', 'selected_views', 'light_results', 'output',
+    'product',
+    'production_date',
+    'batch_id',
+    'station',
+    'capture_time',
+    'board',
+    'component',
+    'ai_result',
+    'rs_result',
+    'comparison',
+    'image_count',
+    'models',
+    'scores',
+    'thresholds',
+    'xml',
+    'rs_record_id',
+    'input_format',
+    'carrier',
+    'coverage',
+    'coverage_reason',
+    'selected_views',
+    'light_results',
+    'output',
 ]
 UNMATCHED_FIELDS = [
-    'product', 'production_date', 'batch_id', 'board', 'component',
-    'reason', 'detail', 'xml',
-    'input_format', 'carrier', 'output',
+    'product',
+    'production_date',
+    'batch_id',
+    'board',
+    'component',
+    'reason',
+    'detail',
+    'xml',
+    'input_format',
+    'carrier',
+    'output',
 ]
 SUMMARY_FIELDS = [
-    'product', 'production_date', 'evaluated', 'correct', 'accuracy_percent',
-    'rs_ok', 'overkill', 'overkill_percent', 'rs_ng', 'underkill',
-    'underkill_percent', 'ai_rows_without_rs', 'unmatched_items',
-    'uncovered_components', 'partial_components', 'delivered_evaluated', 'delivered_correct',
-    'delivered_accuracy_percent', 'delivered_rs_ok', 'delivered_overkill', 'delivered_overkill_percent',
-    'delivered_rs_ng', 'delivered_underkill', 'delivered_underkill_percent',
+    'product',
+    'production_date',
+    'evaluated',
+    'correct',
+    'accuracy_percent',
+    'rs_ok',
+    'overkill',
+    'overkill_percent',
+    'rs_ng',
+    'underkill',
+    'underkill_percent',
+    'ai_rows_without_rs',
+    'unmatched_items',
+    'uncovered_components',
+    'partial_components',
+    'delivered_evaluated',
+    'delivered_correct',
+    'delivered_accuracy_percent',
+    'delivered_rs_ok',
+    'delivered_overkill',
+    'delivered_overkill_percent',
+    'delivered_rs_ng',
+    'delivered_underkill',
+    'delivered_underkill_percent',
 ]
 
 
@@ -57,7 +102,9 @@ def connect_read_only(root):
     db = root / 'runtime' / 'state' / 'work_queue.sqlite3'
     if not db.is_file():
         raise FileNotFoundError(f'RS/batch index missing: {db}')
-    conn = sqlite3.connect(db.resolve().as_uri() + '?mode=ro', uri=True, timeout=10)
+    conn = sqlite3.connect(
+        db.resolve().as_uri() + '?mode=ro', uri=True, timeout=10
+    )
     conn.row_factory = sqlite3.Row
     conn.execute('PRAGMA query_only=ON')
     return conn
@@ -66,7 +113,10 @@ def connect_read_only(root):
 def options_for(root):
     settings = read_json(root / 'config' / 'deployment.json')
     export = settings.get('xml_export') or {}
-    values = {'OK': export.get('ok_value', 'OK'), 'NG': export.get('ng_value', 'NG')}
+    values = {
+        'OK': export.get('ok_value', 'OK'),
+        'NG': export.get('ng_value', 'NG'),
+    }
     return settings, values
 
 
@@ -79,7 +129,9 @@ def resolve_input_format(settings, requested='auto'):
         return 'xml'
     if (settings.get('txt_export') or {}).get('enabled'):
         return 'txt'
-    raise ValueError('No enabled result output; select --input-format xml or txt for historical publications')
+    raise ValueError(
+        'No enabled result output; select --input-format xml or txt for historical publications'
+    )
 
 
 def ask_input_format(settings):
@@ -87,17 +139,24 @@ def ask_input_format(settings):
         default = resolve_input_format(settings)
     except ValueError:
         default = 'txt'
-    answer = input(f'結果來源：1=回填 XML，2=TXT（Enter={default.upper()}）：').strip().lower()
+    answer = (
+        input(f'結果來源：1=回填 XML，2=TXT（Enter={default.upper()}）：')
+        .strip()
+        .lower()
+    )
     if answer not in {'', '1', '2', 'xml', 'txt'}:
         raise ValueError('Choose 1/XML or 2/TXT')
     return {'1': 'xml', '2': 'txt'}.get(answer, answer or default)
 
 
 def available(conn):
-    rows = conn.execute('SELECT DISTINCT product, substr(acquired,1,8) day '
-                        'FROM batches WHERE length(acquired)>=8 ORDER BY product,day').fetchall()
+    rows = conn.execute(
+        'SELECT DISTINCT product, substr(acquired,1,8) day '
+        'FROM batches WHERE length(acquired)>=8 ORDER BY product,day'
+    ).fetchall()
     products, days = {r['product'] for r in rows}, {r['day'] for r in rows}
     from offline_txt_results import skipped_deliveries
+
     for _row, _payload, meta in skipped_deliveries(conn, None, None, None):
         if meta.get('product') and meta.get('production_date'):
             products.add(meta['product'])
@@ -113,7 +172,9 @@ def ask_filters(conn):
     print('日期：' + ', '.join(f'{d[:4]}-{d[4:6]}-{d[6:8]}' for d in days))
     product = input('產品編號（Enter = 全部）：').strip() or None
     latest = f'{days[-1][:4]}-{days[-1][4:6]}-{days[-1][6:8]}'
-    start = input(f'起始日期 YYYY-MM-DD（Enter = {latest}）：').strip() or latest
+    start = (
+        input(f'起始日期 YYYY-MM-DD（Enter = {latest}）：').strip() or latest
+    )
     end = input(f'結束日期 YYYY-MM-DD（Enter = {start}）：').strip() or start
     return product, start, end
 
@@ -130,7 +191,11 @@ def date_arg(value):
 def batch_rows(conn, product, start, end):
     columns = {row[1] for row in conn.execute('PRAGMA table_info(batches)')}
     exported = 'exported' if 'exported' in columns else 'NULL AS exported'
-    query = 'SELECT batch_id,product,manifest,status,acquired,' + exported + ' FROM batches WHERE 1=1'
+    query = (
+        'SELECT batch_id,product,manifest,status,acquired,'
+        + exported
+        + ' FROM batches WHERE 1=1'
+    )
     args = []
     if product:
         query += ' AND product=?'
@@ -160,12 +225,18 @@ def xml_ai_values(path, wanted):
                 continue
             if key in found:
                 raise ValueError(f'Duplicate exported XML Component: {key}')
-            fields = [v for k, v in component.attrib.items() if k.lower() == 'ai_result']
+            fields = [
+                v
+                for k, v in component.attrib.items()
+                if k.lower() == 'ai_result'
+            ]
             if len(fields) != 1:
                 raise ValueError(f'Missing/ambiguous AI_result for {key}')
             found[key] = fields[0]
     if set(found) != set(wanted):
-        raise ValueError(f'Exported XML lacks {len(set(wanted)-set(found))} predicted components')
+        raise ValueError(
+            f'Exported XML lacks {len(set(wanted)-set(found))} predicted components'
+        )
     return found
 
 
@@ -174,10 +245,15 @@ def predicted_components(manifest, receipt):
     if receipt.get('batch_id') != manifest['batch_id']:
         raise ValueError('Inference receipt belongs to a different batch')
     indexed = {}
-    expected = {(image['component'], image['sha256']) for image in manifest['images']}
+    expected = {
+        (image['component'], image['sha256']) for image in manifest['images']
+    }
     for prediction in receipt['predictions']:
         key = (prediction['component'], prediction['image_sha256'])
-        if key not in expected or prediction.get('product') != manifest['product']:
+        if (
+            key not in expected
+            or prediction.get('product') != manifest['product']
+        ):
             raise ValueError('Inference receipt has a foreign image')
         if key in indexed or prediction.get('decision') not in ('OK', 'NG'):
             raise ValueError('Duplicate or invalid image prediction')
@@ -187,90 +263,194 @@ def predicted_components(manifest, receipt):
     groups = defaultdict(list)
     for image in manifest['images']:
         groups[(str(image['board']), image['physical_component'])].append(
-            indexed[(image['component'], image['sha256'])])
+            indexed[(image['component'], image['sha256'])]
+        )
     return groups
 
 
 def matching_rs(conn, manifest):
     from rs_evidence import from_connection
+
     return from_connection(conn, manifest)
 
 
 def issue(manifest, reason, detail='', board='', component='', xml=''):
-    return dict(product=manifest.get('product', ''),
-                production_date=manifest.get('production_date', ''),
-                batch_id=manifest.get('batch_id', ''), board=board,
-                component=component, reason=reason, detail=str(detail), xml=str(xml))
+    return dict(
+        product=manifest.get('product', ''),
+        production_date=manifest.get('production_date', ''),
+        batch_id=manifest.get('batch_id', ''),
+        board=board,
+        component=component,
+        reason=reason,
+        detail=str(detail),
+        xml=str(xml),
+    )
 
 
 def evaluate_batch(root, conn, batch, values, unlisted_ok):
     """Return (detail rows, unmatched rows) without changing any source file."""
-    basic = dict(batch_id=batch['batch_id'], product=batch['product'],
-                 production_date=f"{batch['acquired'][:4]}-{batch['acquired'][4:6]}-{batch['acquired'][6:8]}")
+    basic = dict(
+        batch_id=batch['batch_id'],
+        product=batch['product'],
+        production_date=f"{batch['acquired'][:4]}-{batch['acquired'][4:6]}-{batch['acquired'][6:8]}",
+    )
     if batch['status'] != 'COMPLETED':
         return [], [issue(basic, 'INFERENCE_PENDING', batch['status'])]
     try:
         # The queue stores a display path that older Windows code pages may
         # have mangled. The immutable batch ID gives the canonical local path.
-        manifest_path = under(root / 'runtime' / 'batches' / basic['batch_id'] / 'manifest.json', root)
+        manifest_path = under(
+            root / 'runtime' / 'batches' / basic['batch_id'] / 'manifest.json',
+            root,
+        )
         manifest = read_json(manifest_path)
-        if manifest['batch_id'] != basic['batch_id'] or manifest['product'] != basic['product']:
+        if (
+            manifest['batch_id'] != basic['batch_id']
+            or manifest['product'] != basic['product']
+        ):
             raise ValueError('Batch/manifest identity mismatch')
-        job = read_json(root / 'runtime' / 'state' / 'jobs' / (basic['batch_id'] + '.json'))
+        job = read_json(
+            root / 'runtime' / 'state' / 'jobs' / (basic['batch_id'] + '.json')
+        )
         if job.get('status') != 'COMPLETED':
             raise ValueError('Job is not completed')
-        export = read_json(root / 'runtime' / 'state' / 'xml_exports' / (basic['batch_id'] + '.json'))
-        if export.get('status') != 'COMPLETED' or export.get('batch_id') != basic['batch_id']:
+        export = read_json(
+            root
+            / 'runtime'
+            / 'state'
+            / 'xml_exports'
+            / (basic['batch_id'] + '.json')
+        )
+        if (
+            export.get('status') != 'COMPLETED'
+            or export.get('batch_id') != basic['batch_id']
+        ):
             raise ValueError('XML export is not completed')
         xml_path = under(export['xml'], root)
-        if hashlib.sha256(xml_path.read_bytes()).hexdigest() != export['xml_sha256']:
+        if (
+            hashlib.sha256(xml_path.read_bytes()).hexdigest()
+            != export['xml_sha256']
+        ):
             raise ValueError('Published XML hash differs from export receipt')
         inference = read_json(root / 'results' / (basic['batch_id'] + '.json'))
         groups = predicted_components(manifest, inference)
         actual = xml_ai_values(xml_path, groups)
-        exported = {(str(row['board']), row['physical_component']): row['decision']
-                    for row in export['results']}
+        exported = {
+            (str(row['board']), row['physical_component']): row['decision']
+            for row in export['results']
+        }
         if set(exported) != set(groups):
             raise ValueError('Export receipt/component list mismatch')
         rs = matching_rs(conn, manifest)
         details = []
         unmatched = []
         for (board, component), predictions in sorted(groups.items()):
-            decision = 'NG' if any(p['decision'] == 'NG' for p in predictions) else 'OK'
-            if exported[(board, component)] != decision or actual[(board, component)] != values[decision]:
-                raise ValueError(f'Published AI_result disagrees with inference: {board}/{component}')
+            decision = (
+                'NG'
+                if any(p['decision'] == 'NG' for p in predictions)
+                else 'OK'
+            )
+            if (
+                exported[(board, component)] != decision
+                or actual[(board, component)] != values[decision]
+            ):
+                raise ValueError(
+                    f'Published AI_result disagrees with inference: {board}/{component}'
+                )
             truth = ''
             if len(rs) == 1:
                 from rs_evidence import truth as rs_truth
-                truth = rs_truth(rs[0], component, board, unlisted_ok=unlisted_ok, meta=manifest) or ''
-            comparison = ('RS_CONFLICT' if len(rs) > 1 else 'NO_RS' if not rs else
-                          'RS_UNLISTED_UNKNOWN' if not truth else
-                          'CORRECT' if decision == truth else
-                          'OVERKILL' if truth == 'OK' else 'UNDERKILL')
-            row = dict(product=manifest['product'], production_date=manifest['production_date'],
-                       batch_id=manifest['batch_id'], station=manifest['rs_station'],
-                       capture_time=manifest['timestamp'], board=board, component=component,
-                       ai_result=decision, rs_result=truth, comparison=comparison,
-                       image_count=len(predictions),
-                       models='; '.join(sorted({str(p['model_version']) for p in predictions})),
-                       scores='; '.join(str(p['score']) for p in predictions),
-                       thresholds='; '.join(str(p['threshold_at_sampling']) for p in predictions),
-                       xml=str(xml_path),
-                       rs_record_id=rs[0].get('record_id', '') if len(rs) == 1 else '',
-                       input_format='xml', carrier=manifest.get('delivery_id', ''), coverage='MODEL',
-                       coverage_reason='', selected_views=','.join(manifest.get('selected_views') or ['side']),
-                       light_results='', output=str(xml_path))
+
+                truth = (
+                    rs_truth(
+                        rs[0],
+                        component,
+                        board,
+                        unlisted_ok=unlisted_ok,
+                        meta=manifest,
+                    )
+                    or ''
+                )
+            comparison = (
+                'RS_CONFLICT'
+                if len(rs) > 1
+                else 'NO_RS'
+                if not rs
+                else 'RS_UNLISTED_UNKNOWN'
+                if not truth
+                else 'CORRECT'
+                if decision == truth
+                else 'OVERKILL'
+                if truth == 'OK'
+                else 'UNDERKILL'
+            )
+            row = dict(
+                product=manifest['product'],
+                production_date=manifest['production_date'],
+                batch_id=manifest['batch_id'],
+                station=manifest['rs_station'],
+                capture_time=manifest['timestamp'],
+                board=board,
+                component=component,
+                ai_result=decision,
+                rs_result=truth,
+                comparison=comparison,
+                image_count=len(predictions),
+                models='; '.join(
+                    sorted({str(p['model_version']) for p in predictions})
+                ),
+                scores='; '.join(str(p['score']) for p in predictions),
+                thresholds='; '.join(
+                    str(p['threshold_at_sampling']) for p in predictions
+                ),
+                xml=str(xml_path),
+                rs_record_id=rs[0].get('record_id', '') if len(rs) == 1 else '',
+                input_format='xml',
+                carrier=manifest.get('delivery_id', ''),
+                coverage='MODEL',
+                coverage_reason='',
+                selected_views=','.join(
+                    manifest.get('selected_views') or ['side']
+                ),
+                light_results='',
+                output=str(xml_path),
+            )
             details.append(row)
             if comparison in ('RS_CONFLICT', 'NO_RS', 'RS_UNLISTED_UNKNOWN'):
-                unmatched.append(issue(manifest, comparison, 'AI result excluded from metrics',
-                                       board, component, xml_path))
+                unmatched.append(
+                    issue(
+                        manifest,
+                        comparison,
+                        'AI result excluded from metrics',
+                        board,
+                        component,
+                        xml_path,
+                    )
+                )
         for skipped in manifest.get('skipped_images', []):
             if isinstance(skipped, dict):
-                unmatched.append(issue(manifest, 'NO_MODEL', skipped.get('reason', ''),
-                                       skipped.get('board', ''), skipped.get('physical_component', ''), xml_path))
+                unmatched.append(
+                    issue(
+                        manifest,
+                        'NO_MODEL',
+                        skipped.get('reason', ''),
+                        skipped.get('board', ''),
+                        skipped.get('physical_component', ''),
+                        xml_path,
+                    )
+                )
         return details, unmatched
-    except (OSError, KeyError, TypeError, ValueError, AttributeError, IndexError,
-            UnicodeError, ET.ParseError, json.JSONDecodeError) as exc:
+    except (
+        OSError,
+        KeyError,
+        TypeError,
+        ValueError,
+        AttributeError,
+        IndexError,
+        UnicodeError,
+        ET.ParseError,
+        json.JSONDecodeError,
+    ) as exc:
         return [], [issue(basic, 'INVALID_OR_UNEXPORTED', exc)]
 
 
@@ -278,9 +458,16 @@ def skipped_panels(conn, product, start, end):
     """Count panels the receiver intentionally did not send to inference."""
     output = []
     from offline_txt_results import skipped_deliveries
+
     for row, _payload, meta in skipped_deliveries(conn, product, start, end):
-        output.append(issue(meta, row['status'], 'Receiver did not produce an AI decision',
-                            xml=row['path']))
+        output.append(
+            issue(
+                meta,
+                row['status'],
+                'Receiver did not produce an AI decision',
+                xml=row['path'],
+            )
+        )
     return output
 
 
@@ -296,54 +483,104 @@ def summaries(details, unmatched):
         groups[('ALL', 'ALL')].append(row)
     missing = Counter()
     for row in unmatched:
-        for key in ((row['product'], row['production_date']), (row['product'], 'ALL'), ('ALL', 'ALL')):
+        for key in (
+            (row['product'], row['production_date']),
+            (row['product'], 'ALL'),
+            ('ALL', 'ALL'),
+        ):
             missing[key] += 1
     output = []
     for key in sorted(set(groups) | set(missing)):
         rows = groups[key]
-        delivered = [r for r in rows if r['comparison'] in ('CORRECT', 'OVERKILL', 'UNDERKILL')]
+        delivered = [
+            r
+            for r in rows
+            if r['comparison'] in ('CORRECT', 'OVERKILL', 'UNDERKILL')
+        ]
         valid = [r for r in delivered if r.get('coverage', 'MODEL') == 'MODEL']
         correct = sum(r['comparison'] == 'CORRECT' for r in valid)
         overkill = sum(r['comparison'] == 'OVERKILL' for r in valid)
         underkill = sum(r['comparison'] == 'UNDERKILL' for r in valid)
         rs_ok = sum(r['rs_result'] == 'OK' for r in valid)
         rs_ng = sum(r['rs_result'] == 'NG' for r in valid)
-        output.append(dict(product=key[0], production_date=key[1], evaluated=len(valid),
-                           correct=correct, accuracy_percent=percent(correct, len(valid)),
-                           rs_ok=rs_ok, overkill=overkill,
-                           overkill_percent=percent(overkill, rs_ok), rs_ng=rs_ng,
-                           underkill=underkill, underkill_percent=percent(underkill, rs_ng),
-                           ai_rows_without_rs=sum(r['comparison'] in ('NO_RS','RS_CONFLICT','RS_UNLISTED_UNKNOWN')
-                                                  for r in rows), unmatched_items=missing[key],
-                           uncovered_components=sum(r.get('coverage', 'MODEL') != 'MODEL' for r in rows),
-                           partial_components=sum(r.get('coverage') == 'PARTIAL' for r in rows),
-                           delivered_evaluated=len(delivered),
-                           delivered_correct=sum(r['comparison'] == 'CORRECT' for r in delivered),
-                           delivered_accuracy_percent=percent(sum(r['comparison'] == 'CORRECT' for r in delivered), len(delivered)),
-                           delivered_rs_ok=sum(r['rs_result'] == 'OK' for r in delivered),
-                           delivered_overkill=sum(r['comparison'] == 'OVERKILL' for r in delivered),
-                           delivered_overkill_percent=percent(sum(r['comparison'] == 'OVERKILL' for r in delivered),
-                                                             sum(r['rs_result'] == 'OK' for r in delivered)),
-                           delivered_rs_ng=sum(r['rs_result'] == 'NG' for r in delivered),
-                           delivered_underkill=sum(r['comparison'] == 'UNDERKILL' for r in delivered),
-                           delivered_underkill_percent=percent(sum(r['comparison'] == 'UNDERKILL' for r in delivered),
-                                                              sum(r['rs_result'] == 'NG' for r in delivered))))
+        output.append(
+            dict(
+                product=key[0],
+                production_date=key[1],
+                evaluated=len(valid),
+                correct=correct,
+                accuracy_percent=percent(correct, len(valid)),
+                rs_ok=rs_ok,
+                overkill=overkill,
+                overkill_percent=percent(overkill, rs_ok),
+                rs_ng=rs_ng,
+                underkill=underkill,
+                underkill_percent=percent(underkill, rs_ng),
+                ai_rows_without_rs=sum(
+                    r['comparison']
+                    in ('NO_RS', 'RS_CONFLICT', 'RS_UNLISTED_UNKNOWN')
+                    for r in rows
+                ),
+                unmatched_items=missing[key],
+                uncovered_components=sum(
+                    r.get('coverage', 'MODEL') != 'MODEL' for r in rows
+                ),
+                partial_components=sum(
+                    r.get('coverage') == 'PARTIAL' for r in rows
+                ),
+                delivered_evaluated=len(delivered),
+                delivered_correct=sum(
+                    r['comparison'] == 'CORRECT' for r in delivered
+                ),
+                delivered_accuracy_percent=percent(
+                    sum(r['comparison'] == 'CORRECT' for r in delivered),
+                    len(delivered),
+                ),
+                delivered_rs_ok=sum(r['rs_result'] == 'OK' for r in delivered),
+                delivered_overkill=sum(
+                    r['comparison'] == 'OVERKILL' for r in delivered
+                ),
+                delivered_overkill_percent=percent(
+                    sum(r['comparison'] == 'OVERKILL' for r in delivered),
+                    sum(r['rs_result'] == 'OK' for r in delivered),
+                ),
+                delivered_rs_ng=sum(r['rs_result'] == 'NG' for r in delivered),
+                delivered_underkill=sum(
+                    r['comparison'] == 'UNDERKILL' for r in delivered
+                ),
+                delivered_underkill_percent=percent(
+                    sum(r['comparison'] == 'UNDERKILL' for r in delivered),
+                    sum(r['rs_result'] == 'NG' for r in delivered),
+                ),
+            )
+        )
     return output
 
 
 def write_csv(path, fields, rows):
     with path.open('w', encoding='utf-8-sig', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction='ignore')
+        writer = csv.DictWriter(
+            stream, fieldnames=fields, extrasaction='ignore'
+        )
         writer.writeheader()
         writer.writerows(rows)
 
 
 def write_html(path, meta, summary, details, unmatched):
-    payload = json.dumps(dict(meta=meta, summary=summary, details=details,
-                              unmatched=unmatched), ensure_ascii=False, separators=(',', ':'))
-    payload = payload.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
-    title = html.escape(f"AOI {meta.get('input_format', 'xml').upper()} / RS 離線對照 — {meta['from_date']} 至 {meta['to_date']}")
-    document = r'''<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+    payload = json.dumps(
+        dict(meta=meta, summary=summary, details=details, unmatched=unmatched),
+        ensure_ascii=False,
+        separators=(',', ':'),
+    )
+    payload = (
+        payload.replace('<', '\\u003c')
+        .replace('>', '\\u003e')
+        .replace('&', '\\u0026')
+    )
+    title = html.escape(
+        f"AOI {meta.get('input_format', 'xml').upper()} / RS 離線對照 — {meta['from_date']} 至 {meta['to_date']}"
+    )
+    document = r"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>__TITLE__</title>
 <style>
 :root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#17243a;background:#f4f7fb}
@@ -382,11 +619,22 @@ byId('unmatchedCount').textContent=missing.length;const mt=byId('unmatchedRows')
 }
 for(const id of ['product','date','status','coverage','component'])byId(id).addEventListener(id==='component'?'input':'change',render);
     byId('meta').textContent=`來源 ${(data.meta.input_format||'xml').toUpperCase()} ｜產生時間 ${data.meta.generated_at} ｜範圍 ${data.meta.from_date} 至 ${data.meta.to_date} ｜產品 ${data.meta.product||'全部'}`;render();
-</script></body></html>'''
-    path.write_text(document.replace('__TITLE__', title).replace('__DATA__', payload), encoding='utf-8')
+</script></body></html>"""
+    path.write_text(
+        document.replace('__TITLE__', title).replace('__DATA__', payload),
+        encoding='utf-8',
+    )
 
 
-def run(root, product=None, start=None, end=None, *, output_dir=None, input_format='auto'):
+def run(
+    root,
+    product=None,
+    start=None,
+    end=None,
+    *,
+    output_dir=None,
+    input_format='auto',
+):
     root = Path(root).resolve()
     settings, values = options_for(root)
     input_format = resolve_input_format(settings, input_format)
@@ -396,37 +644,78 @@ def run(root, product=None, start=None, end=None, *, output_dir=None, input_form
     if start and end and start > end:
         raise ValueError('Start date is after end date')
     with closing(connect_read_only(root)) as conn:
-        conn.execute('BEGIN')  # One consistent queue/RS snapshot while 10/20 remain active.
+        conn.execute(
+            'BEGIN'
+        )  # One consistent queue/RS snapshot while 10/20 remain active.
         selected = batch_rows(conn, product, start, end)
         if input_format == 'txt':
             from offline_txt_results import evaluate_batch as txt_batch, evaluate_skipped, skipped_deliveries
+
             skipped = skipped_deliveries(conn, product, start, end)
         else:
             skipped = skipped_panels(conn, product, start, end)
         if not selected and not skipped:
-            raise ValueError('No received panels match product and date filters')
+            raise ValueError(
+                'No received panels match product and date filters'
+            )
         details, unmatched = [], []
         for batch in selected:
             if input_format == 'txt':
-                d, u = txt_batch(root, conn, batch, settings.get('rs_unlisted_components_are_ok', False))
+                d, u = txt_batch(
+                    root,
+                    conn,
+                    batch,
+                    settings.get('rs_unlisted_components_are_ok', False),
+                )
             else:
-                d, u = evaluate_batch(root, conn, batch, values,
-                                      settings.get('rs_unlisted_components_are_ok', False))
+                d, u = evaluate_batch(
+                    root,
+                    conn,
+                    batch,
+                    values,
+                    settings.get('rs_unlisted_components_are_ok', False),
+                )
             details.extend(d)
             unmatched.extend(u)
         if input_format == 'txt':
             for delivery in skipped:
-                d, u = evaluate_skipped(root, conn, delivery, settings.get('rs_unlisted_components_are_ok', False))
+                d, u = evaluate_skipped(
+                    root,
+                    conn,
+                    delivery,
+                    settings.get('rs_unlisted_components_are_ok', False),
+                )
                 details.extend(d)
                 unmatched.extend(u)
             unique, seen = [], set()
             for row in details:
-                key = tuple(row[k] for k in ('product', 'station', 'capture_time', 'carrier', 'board', 'component'))
+                key = tuple(
+                    row[k]
+                    for k in (
+                        'product',
+                        'station',
+                        'capture_time',
+                        'carrier',
+                        'board',
+                        'component',
+                    )
+                )
                 if key in seen:
-                    unmatched.append(dict(product=row['product'], production_date=row['production_date'],
-                        batch_id=row['batch_id'], board=row['board'], component=row['component'],
-                        reason='DUPLICATE_DELIVERY', detail='Carrier/component already counted',
-                        input_format='txt', carrier=row['carrier'], xml=row['xml'], output=row['output']))
+                    unmatched.append(
+                        dict(
+                            product=row['product'],
+                            production_date=row['production_date'],
+                            batch_id=row['batch_id'],
+                            board=row['board'],
+                            component=row['component'],
+                            reason='DUPLICATE_DELIVERY',
+                            detail='Carrier/component already counted',
+                            input_format='txt',
+                            carrier=row['carrier'],
+                            xml=row['xml'],
+                            output=row['output'],
+                        )
+                    )
                     continue
                 seen.add(key)
                 unique.append(row)
@@ -435,22 +724,45 @@ def run(root, product=None, start=None, end=None, *, output_dir=None, input_form
             unmatched.extend(skipped)
     summary = summaries(details, unmatched)
     generated_at = datetime.now().astimezone().isoformat(timespec='seconds')
-    output = Path(output_dir) if output_dir is not None else (
-        root / 'reports' / 'offline_evaluation' / datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
+    output = (
+        Path(output_dir)
+        if output_dir is not None
+        else (
+            root
+            / 'reports'
+            / 'offline_evaluation'
+            / datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+        )
+    )
     reports_root = root / 'reports' / 'offline_evaluation'
     under(output, reports_root)
     output.mkdir(parents=True, exist_ok=False)
-    meta = dict(generated_at=generated_at, root=str(root), product=product or '',
-                from_date=start or '最早', to_date=end or '最新', batch_count=len(selected),
-                detail_count=len(details), unmatched_count=len(unmatched), input_format=input_format,
-                skipped_panel_count=len(skipped), metric_unit='acquisition/board/component; any selected light NG => NG',
-                rs_unlisted_components_are_ok=settings.get('rs_unlisted_components_are_ok', False),
-                note='As-run result/RS comparison. Primary metrics exclude conservative NG without full model coverage; delivered_* includes those outputs.')
+    meta = dict(
+        generated_at=generated_at,
+        root=str(root),
+        product=product or '',
+        from_date=start or '最早',
+        to_date=end or '最新',
+        batch_count=len(selected),
+        detail_count=len(details),
+        unmatched_count=len(unmatched),
+        input_format=input_format,
+        skipped_panel_count=len(skipped),
+        metric_unit='acquisition/board/component; any selected light NG => NG',
+        rs_unlisted_components_are_ok=settings.get(
+            'rs_unlisted_components_are_ok', False
+        ),
+        note='As-run result/RS comparison. Primary metrics exclude conservative NG without full model coverage; delivered_* includes those outputs.',
+    )
     write_csv(output / 'details.csv', DETAIL_FIELDS, details)
     write_csv(output / 'unmatched.csv', UNMATCHED_FIELDS, unmatched)
     write_csv(output / 'summary.csv', SUMMARY_FIELDS, summary)
-    (output / 'summary.json').write_text(json.dumps(dict(meta=meta, summary=summary),
-                                                  ensure_ascii=False, indent=2), encoding='utf-8')
+    (output / 'summary.json').write_text(
+        json.dumps(
+            dict(meta=meta, summary=summary), ensure_ascii=False, indent=2
+        ),
+        encoding='utf-8',
+    )
     write_html(output / 'report.html', meta, summary, details, unmatched)
     return output, meta, summary
 
@@ -458,23 +770,49 @@ def run(root, product=None, start=None, end=None, *, output_dir=None, input_form
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT)
-    parser.add_argument('--product', help='Exact product ID; default: all products')
+    parser.add_argument(
+        '--product', help='Exact product ID; default: all products'
+    )
     parser.add_argument('--from-date', dest='start', help='YYYY-MM-DD')
     parser.add_argument('--to-date', dest='end', help='YYYY-MM-DD')
     parser.add_argument('--interactive', action='store_true')
-    parser.add_argument('--input-format', choices=('auto', 'xml', 'txt'), default='auto',
-                        help='auto uses enabled XML first, otherwise TXT; explicit modes can read historical outputs')
+    parser.add_argument(
+        '--input-format',
+        choices=('auto', 'xml', 'txt'),
+        default='auto',
+        help='auto uses enabled XML first, otherwise TXT; explicit modes can read historical outputs',
+    )
     args = parser.parse_args(argv)
     try:
         if args.interactive:
             if args.input_format == 'auto':
-                args.input_format = ask_input_format(read_json(args.root / 'config/deployment.json'))
+                args.input_format = ask_input_format(
+                    read_json(args.root / 'config/deployment.json')
+                )
             with closing(connect_read_only(args.root)) as conn:
                 args.product, args.start, args.end = ask_filters(conn)
-        output, meta, summary = run(args.root, args.product, args.start, args.end, input_format=args.input_format)
-        total = next((r for r in summary if r['product'] == 'ALL' and r['production_date'] == 'ALL'), None)
-        print(json.dumps(dict(report=str(output / 'report.html'), **meta,
-                              overall=total), ensure_ascii=False, indent=2))
+        output, meta, summary = run(
+            args.root,
+            args.product,
+            args.start,
+            args.end,
+            input_format=args.input_format,
+        )
+        total = next(
+            (
+                r
+                for r in summary
+                if r['product'] == 'ALL' and r['production_date'] == 'ALL'
+            ),
+            None,
+        )
+        print(
+            json.dumps(
+                dict(report=str(output / 'report.html'), **meta, overall=total),
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return 0
     except (OSError, ValueError, sqlite3.Error) as exc:
         print(f'報表未產生：{exc}', file=sys.stderr)

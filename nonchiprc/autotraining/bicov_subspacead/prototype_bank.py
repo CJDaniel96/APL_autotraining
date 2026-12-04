@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, Iterable, Tuple
+from typing import Dict, Tuple
 
 import numpy as np
 
@@ -51,7 +51,9 @@ def _balanced_candidates(
     feature_parts = []
     coordinate_parts = []
     for image_tokens in flat:
-        selected = _even_indices(image_tokens.shape[0], min(quota, image_tokens.shape[0]))
+        selected = _even_indices(
+            image_tokens.shape[0], min(quota, image_tokens.shape[0])
+        )
         feature_parts.append(image_tokens[selected])
         coordinate_parts.append(coordinates[selected])
     features = np.concatenate(feature_parts, axis=0)
@@ -148,8 +150,12 @@ class PrototypeBank:
             "positions": self.positions.astype(np.float32),
             "position_variances": self.position_variances.astype(np.float32),
             "requiredness": self.requiredness.astype(np.float32),
-            "normal_cost_reference": self.normal_cost_reference.astype(np.float32),
-            "image_score_reference": np.asarray(self.image_score_reference, dtype=np.float32),
+            "normal_cost_reference": self.normal_cost_reference.astype(
+                np.float32
+            ),
+            "image_score_reference": np.asarray(
+                self.image_score_reference, dtype=np.float32
+            ),
             "grid_height": np.asarray(self.grid_height, dtype=np.int32),
             "grid_width": np.asarray(self.grid_width, dtype=np.int32),
         }
@@ -159,12 +165,16 @@ class PrototypeBank:
         return cls(
             prototypes=np.asarray(arrays["prototypes"], dtype=np.float32),
             positions=np.asarray(arrays["positions"], dtype=np.float32),
-            position_variances=np.asarray(arrays["position_variances"], dtype=np.float32),
+            position_variances=np.asarray(
+                arrays["position_variances"], dtype=np.float32
+            ),
             requiredness=np.asarray(arrays["requiredness"], dtype=np.float32),
             normal_cost_reference=np.asarray(
                 arrays["normal_cost_reference"], dtype=np.float32
             ),
-            image_score_reference=float(np.asarray(arrays["image_score_reference"])),
+            image_score_reference=float(
+                np.asarray(arrays["image_score_reference"])
+            ),
             grid_height=int(np.asarray(arrays["grid_height"])),
             grid_width=int(np.asarray(arrays["grid_width"])),
         )
@@ -181,7 +191,9 @@ class PrototypeBank:
                 f"expected {(self.grid_height, self.grid_width, self.feature_dim)}, "
                 f"got {query.shape}"
             )
-        query = l2_normalize(query.reshape(-1, self.feature_dim), config.epsilon)
+        query = l2_normalize(
+            query.reshape(-1, self.feature_dim), config.epsilon
+        )
         query_positions = grid_coordinates(self.grid_height, self.grid_width)
         cost = build_cost_matrix(
             self.prototypes,
@@ -201,12 +213,17 @@ class PrototypeBank:
         cost_ratio = matched_costs / reference
         excess = np.maximum(cost_ratio - 1.0, 0.0)
         raw_score = _weighted_top_mean(
-            matched_costs, self.requiredness, config.top_fraction, config.epsilon
+            matched_costs,
+            self.requiredness,
+            config.top_fraction,
+            config.epsilon,
         )
         calibrated_score = 1.0 + _weighted_top_mean(
             excess, self.requiredness, config.top_fraction, config.epsilon
         )
-        reverse_ratio = calibrated_score / max(self.image_score_reference, config.epsilon)
+        reverse_ratio = calibrated_score / max(
+            self.image_score_reference, config.epsilon
+        )
         anomaly_map = scatter_expected_evidence(
             excess * self.requiredness,
             self.positions,
@@ -223,7 +240,9 @@ class PrototypeBank:
         )
 
 
-def fit_prototype_bank(tokens: np.ndarray, config: BiCovConfig) -> PrototypeBank:
+def fit_prototype_bank(
+    tokens: np.ndarray, config: BiCovConfig
+) -> PrototypeBank:
     config.validate()
     normal_tokens = _validate_tokens(tokens)
     n_images, height, width, feature_dim = normal_tokens.shape
@@ -252,9 +271,13 @@ def fit_prototype_bank(tokens: np.ndarray, config: BiCovConfig) -> PrototypeBank
         mask = candidate_assignment == prototype_index
         if np.any(mask):
             positions[prototype_index] = candidate_positions[mask].mean(axis=0)
-            position_variances[prototype_index] = candidate_positions[mask].var(axis=0)
+            position_variances[prototype_index] = candidate_positions[mask].var(
+                axis=0
+            )
         else:
-            positions[prototype_index] = candidate_positions[selected[prototype_index]]
+            positions[prototype_index] = candidate_positions[
+                selected[prototype_index]
+            ]
             position_variances[prototype_index] = 1.0
 
     # First pass estimates how consistently each prototype is present across
@@ -289,9 +312,9 @@ def fit_prototype_bank(tokens: np.ndarray, config: BiCovConfig) -> PrototypeBank
     stability = 1.0 / (1.0 + cost_iqr / scale)
     requiredness = recurrence * stability
     requiredness /= max(float(np.max(requiredness)), config.epsilon)
-    requiredness = np.clip(
-        requiredness, config.requiredness_floor, 1.0
-    ).astype(np.float32)
+    requiredness = np.clip(requiredness, config.requiredness_floor, 1.0).astype(
+        np.float32
+    )
 
     # Second pass uses recurrence weights when prototypes compete for a patch.
     coverage_costs = []
@@ -314,7 +337,9 @@ def fit_prototype_bank(tokens: np.ndarray, config: BiCovConfig) -> PrototypeBank
     normal_reference = np.quantile(
         coverage_costs, config.normal_quantile, axis=0
     ).astype(np.float32)
-    global_floor = max(float(np.median(normal_reference)) * 0.05, config.epsilon)
+    global_floor = max(
+        float(np.median(normal_reference)) * 0.05, config.epsilon
+    )
     normal_reference = np.maximum(normal_reference, global_floor)
 
     image_scores = []
@@ -343,4 +368,3 @@ def fit_prototype_bank(tokens: np.ndarray, config: BiCovConfig) -> PrototypeBank
         grid_height=height,
         grid_width=width,
     )
-

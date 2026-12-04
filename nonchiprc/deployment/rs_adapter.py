@@ -1,12 +1,24 @@
 """Select review parsing/pairing independently of AOI and model algorithms."""
+
 import importlib
 import re
 
 ALIASES = {'bak': 'ks', 'legacy': 'ks'}
-REQUIRED = ('scan', 'input_suffix', 'waiting_files', 'parse_collection', 'collection_suffix',
-            'collection_options', 'collect_candidates', 'accepted', 'truth')
+REQUIRED = (
+    'scan',
+    'input_suffix',
+    'waiting_files',
+    'parse_collection',
+    'collection_suffix',
+    'collection_options',
+    'collect_candidates',
+    'accepted',
+    'truth',
+)
+
 
 class Boundary:
+
     def __init__(self, module, settings):
         self.module, self.settings = module, settings
 
@@ -14,7 +26,10 @@ class Boundary:
         return getattr(self.module, name)
 
     def parse_collection(self, raw, path=None, settings=None):
-        return self.module.parse_collection(raw, path, settings or self.settings)
+        return self.module.parse_collection(
+            raw, path, settings or self.settings
+        )
+
 
 def load(context_or_settings):
     settings = getattr(context_or_settings, 'settings', context_or_settings)
@@ -28,7 +43,9 @@ def load(context_or_settings):
         if exc.name == 'rs_adapters.' + target:
             raise ValueError('Unknown RS adapter: ' + name) from exc
         raise
-    missing = [key for key in REQUIRED if not callable(getattr(adapter, key, None))]
+    missing = [
+        key for key in REQUIRED if not callable(getattr(adapter, key, None))
+    ]
     if missing:
         raise ValueError(f'Incomplete RS adapter {name}: {missing}')
     validator = getattr(adapter, 'validate', None)
@@ -36,8 +53,14 @@ def load(context_or_settings):
         validator(settings)
     return Boundary(adapter, settings)
 
+
 def for_evidence(meta, records):
-    names = {ALIASES.get(r.get('rs_adapter', 'legacy'), r.get('rs_adapter', 'legacy')) for r in records}
+    names = {
+        ALIASES.get(
+            r.get('rs_adapter', 'legacy'), r.get('rs_adapter', 'legacy')
+        )
+        for r in records
+    }
     selected = meta.get('rs_adapter')
     if selected:
         selected = ALIASES.get(selected, selected)
@@ -47,4 +70,9 @@ def for_evidence(meta, records):
         raise ValueError('Mixed review boundaries for one acquisition')
     else:
         selected = next(iter(names), 'ks')
-    return load(dict(rs_adapter=selected, rs_adapter_options=meta.get('rs_adapter_options', {})))
+    return load(
+        dict(
+            rs_adapter=selected,
+            rs_adapter_options=meta.get('rs_adapter_options', {}),
+        )
+    )

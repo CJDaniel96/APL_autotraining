@@ -16,7 +16,6 @@ import argparse
 import csv
 import json
 import os
-import shutil
 import subprocess
 import sys
 import uuid
@@ -35,6 +34,7 @@ from prepare_component_retrain import (
     prepare_retrain_split,
     resolve_component_directory,
 )
+import adaptation_policy
 from production_config import canonical_backend, load_production_config
 from production_ingest import safe_part
 from production_registry import (
@@ -49,9 +49,21 @@ from production_registry import (
     update_adaptation_state,
 )
 
-
-CARRY_FIELDS = [*MANIFEST_FIELDS, "target_review_cycle", "target_path", "carry_status"]
-REVIEW_IMAGE_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
+CARRY_FIELDS = [
+    *MANIFEST_FIELDS,
+    "target_review_cycle",
+    "target_path",
+    "carry_status",
+]
+REVIEW_IMAGE_SUFFIXES = {
+    ".bmp",
+    ".jpeg",
+    ".jpg",
+    ".png",
+    ".tif",
+    ".tiff",
+    ".webp",
+}
 
 
 def parse_args() -> argparse.Namespace:
@@ -78,8 +90,14 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--review-date", help="YYYY-MM-DD used by daily retraining gates")
-    parser.add_argument("--confirmed-labels", type=Path, help="Trusted RS/HUMAN CSV with receipt review_date")
+    parser.add_argument(
+        "--review-date", help="YYYY-MM-DD used by daily retraining gates"
+    )
+    parser.add_argument(
+        "--confirmed-labels",
+        type=Path,
+        help="Trusted RS/HUMAN CSV with receipt review_date",
+    )
     parser.add_argument(
         "--legacy-sequential",
         action="store_true",
@@ -102,12 +120,16 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def atomic_write_csv(path: Path, rows: list[dict[str, Any]], fields: list[str]) -> None:
+def atomic_write_csv(
+    path: Path, rows: list[dict[str, Any]], fields: list[str]
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
     try:
         with temporary.open("w", newline="", encoding="utf-8-sig") as stream:
-            writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+            writer = csv.DictWriter(
+                stream, fieldnames=fields, extrasaction="ignore"
+            )
             writer.writeheader()
             writer.writerows(rows)
         os.replace(temporary, path)
@@ -170,12 +192,20 @@ def discover_review_targets(
             continue
         if wanted and product.casefold() != wanted:
             continue
-        channels = production.channels_for(product) if hasattr(production, 'channels_for') else ('mixed',)
-        if channels != ('mixed',) and not any(component.casefold().endswith('__'+view) for view in channels):
+        channels = (
+            production.channels_for(product)
+            if hasattr(production, "channels_for")
+            else ("mixed",)
+        )
+        if channels != ("mixed",) and not any(
+            component.casefold().endswith("__" + view) for view in channels
+        ):
             continue
         if component_has_review_images(production, product, component):
             identities.add((product, component))
-    return sorted(identities, key=lambda item: (item[0].casefold(), item[1].casefold()))
+    return sorted(
+        identities, key=lambda item: (item[0].casefold(), item[1].casefold())
+    )
 
 
 def requested_targets(
@@ -213,6 +243,7 @@ def tracked_review_stats(
     cycle = str(version.get("review_cycle") or "initial")
     rows = list_labeled_reviews(component_root, cycle)
     from fixed_holdout import filter_reviews
+
     rows = filter_reviews(production, product, component, rows)
     sampling = load_sampling_index(
         production.review_queue_root / "sampling_history.csv",
@@ -236,27 +267,54 @@ def tracked_review_stats(
         date.fromisoformat(review_date)
         if confirmed_labels is not None:
             dated_labels = set()
-            with Path(confirmed_labels).open(encoding="utf-8-sig", newline="") as stream:
+            with Path(confirmed_labels).open(
+                encoding="utf-8-sig", newline=""
+            ) as stream:
                 for item in csv.DictReader(stream):
-                    if (str(item.get("product") or "").casefold() != product.casefold()
-                            or str(item.get("component") or "").casefold() != component_root.name.casefold()):
+                    if (
+                        str(item.get("product") or "").casefold()
+                        != product.casefold()
+                        or str(item.get("component") or "").casefold()
+                        != component_root.name.casefold()
+                    ):
                         continue
                     # Late historical RS enters a forward gate without changing
                     # its original review date or prediction/model provenance.
-                    label_date = str(item.get("gate_review_date") or item.get("review_date") or "")
-                    gate_uses_forward_date |= bool(item.get("gate_review_date") and
-                                                   item["gate_review_date"] != item.get("review_date"))
+                    label_date = str(
+                        item.get("gate_review_date")
+                        or item.get("review_date")
+                        or ""
+                    )
+                    gate_uses_forward_date |= bool(
+                        item.get("gate_review_date")
+                        and item["gate_review_date"] != item.get("review_date")
+                    )
                     date.fromisoformat(label_date)
-                    if item.get('gate_review_date') and label_date < str(item['review_date']):
-                        raise ValueError('feedback gate cannot precede original review date')
+                    if item.get("gate_review_date") and label_date < str(
+                        item["review_date"]
+                    ):
+                        raise ValueError(
+                            "feedback gate cannot precede original review date"
+                        )
                     if label_date != review_date:
                         continue
                     label = str(item.get("ground_truth") or "").strip().upper()
-                    if (item.get("label_source") not in {"RS", "HUMAN"}
-                            or not item.get("reference_id") or label not in {"OK", "NG"}):
-                        raise ValueError("daily retraining gates require confirmed RS/HUMAN labels")
-                    dated_labels.add((str(item["sha256"]).strip().lower(), label))
-            tracked = [row for row in tracked if (row.content_sha256.lower(), row.human_label) in dated_labels]
+                    if (
+                        item.get("label_source") not in {"RS", "HUMAN"}
+                        or not item.get("reference_id")
+                        or label not in {"OK", "NG"}
+                    ):
+                        raise ValueError(
+                            "daily retraining gates require confirmed RS/HUMAN labels"
+                        )
+                    dated_labels.add(
+                        (str(item["sha256"]).strip().lower(), label)
+                    )
+            tracked = [
+                row
+                for row in tracked
+                if (row.content_sha256.lower(), row.human_label) in dated_labels
+            ]
         else:
             tracked = [row for row in tracked if row.review_date == review_date]
     confirmed_ok = sum(row.human_label == "OK" for row in tracked)
@@ -283,152 +341,176 @@ def tracked_review_stats(
         "retraining_gate_scope": "daily" if review_date else "cumulative",
         "retraining_gate_date": review_date,
         "retraining_gate_date_source": (
-            "confirmed_labels.gate_review_date" if confirmed_labels and review_date and gate_uses_forward_date
-            else "confirmed_labels.review_date" if confirmed_labels and review_date
-            else "review_folder_date" if review_date else None
+            "confirmed_labels.gate_review_date"
+            if confirmed_labels and review_date and gate_uses_forward_date
+            else "confirmed_labels.review_date"
+            if confirmed_labels and review_date
+            else "review_folder_date"
+            if review_date
+            else None
         ),
     }
 
 
-def gate_date_args(production, args=None, *, review_date=None, confirmed_labels=None):
+def gate_date_args(
+    production, args=None, *, review_date=None, confirmed_labels=None
+):
     if production.retraining.get("gate_scope", "cumulative") != "daily":
         return {}
-    selected = review_date or getattr(args, "review_date", None) or date.today().isoformat()
+    selected = (
+        review_date
+        or getattr(args, "review_date", None)
+        or date.today().isoformat()
+    )
     date.fromisoformat(selected)
-    return dict(review_date=selected,
-                confirmed_labels=confirmed_labels or getattr(args, "confirmed_labels", None))
+    return dict(
+        review_date=selected,
+        confirmed_labels=confirmed_labels
+        or getattr(args, "confirmed_labels", None),
+    )
 
 
 def fastv9_enabled(production) -> bool:
-    return (getattr(production, "raw", {}).get("continuous_update") or {}).get("policy") == "fastv9"
+    return (getattr(production, "raw", {}).get("continuous_update") or {}).get(
+        "policy"
+    ) == "fastv9"
 
 
-def round_limit_reached(attempt: int, maximum: int) -> bool:
-    """Zero explicitly means unlimited; the attempt counter is never reset."""
-    return maximum > 0 and attempt >= maximum
-
-
-def has_new_confirmed_ng(production, *, product, component, backend, version) -> bool:
+def has_new_confirmed_ng(production, *, product, component, version) -> bool:
     """Include carried NG, not just images having an active sampling record."""
-    product_root = find_named_directory(production.review_root, product, "review product")
+    product_root = find_named_directory(
+        production.review_root, product, "review product"
+    )
     component_root = resolve_component_directory(product_root, component)
-    reviews = list_labeled_reviews(component_root, str(version.get("review_cycle") or "initial"))
+    reviews = list_labeled_reviews(
+        component_root, str(version.get("review_cycle") or "initial")
+    )
     from fixed_holdout import filter_reviews, excluded_keys
+
     reviews = filter_reviews(production, product, component, reviews)
-    pending = {row.content_sha256.lower() for row in reviews if row.human_label == "NG"}
+    pending = {
+        row.content_sha256.lower() for row in reviews if row.human_label == "NG"
+    }
     if fastv9_enabled(production):
         from confirmed_ng_feedback import component_ng_images
+
         excluded = excluded_keys(production)
-        pending.update(h for h in component_ng_images(component_root) if (product, component, h) not in excluded)
+        pending.update(
+            h
+            for h in component_ng_images(component_root)
+            if (product, component, h) not in excluded
+        )
     # Scoring alone does not consume an NG: calibration may still lack enough OK.
     # Only a successful threshold evaluation for this version consumes its hashes.
     for event in reversed(version.get("threshold_history") or []):
         metadata = event.get("metadata") or {}
         if "confirmed_ng_hashes" in metadata:
-            pending.difference_update(str(h).lower() for h in metadata["confirmed_ng_hashes"])
+            pending.difference_update(
+                str(h).lower() for h in metadata["confirmed_ng_hashes"]
+            )
             break
     return bool(pending)
 
 
-def continuous_action(production, *, action, reason, product, component, backend, version):
+def continuous_action(
+    production, *, action, reason, product, component, version
+):
     if not fastv9_enabled(production) or action == "TRAIN_CANDIDATE":
         return action, reason
-    if has_new_confirmed_ng(production, product=product, component=component, backend=backend, version=version):
-        return "CALIBRATE", "new confirmed NG requires configured threshold evaluation, including READY models"
+    if has_new_confirmed_ng(
+        production, product=product, component=component, version=version
+    ):
+        return (
+            "CALIBRATE",
+            "new confirmed NG requires configured threshold evaluation, including READY models",
+        )
     if str(version.get("threshold_status") or "").upper() == "READY":
-        return "HOLD_THRESHOLD", "READY: no new confirmed NG and retraining gate not met"
+        return (
+            "HOLD_THRESHOLD",
+            "READY: no new confirmed NG and retraining gate not met",
+        )
     return action, reason
 
 
-def decide_action(
+def resume_finalized_review(
+    production,
     *,
-    has_candidate: bool,
-    adaptation_round: int,
-    stats: dict[str, Any],
-    minimum_second_round_ok: int,
-    second_round_overkill_threshold: float,
-    maximum_rounds: int,
-    small_sample_trigger: dict[str, Any] | None = None,
-) -> tuple[str, str]:
-    reviewed = int(stats["tracked_review_images"])
-    hard_ok = int(stats["hard_ok"])
-    confirmed_ok = int(stats["confirmed_ok"])
-    overkill_rate = stats["overkill_rate"]
-    if adaptation_round <= 0:
-        if reviewed == 0:
-            return "WAITING_FIRST_REVIEW", "no human-reviewed inference is available"
-        if hard_ok > 0:
-            return "TRAIN_CANDIDATE", "first review contains Hard OK"
-        return "CALIBRATE", "first review contains no Hard OK"
-    if not round_limit_reached(adaptation_round, maximum_rounds):
-        small = small_sample_trigger or {}
-        if (small.get("enabled", False)
-                and confirmed_ok >= int(small.get("min_confirmed_ok", 5))
-                and overkill_rate is not None
-                and overkill_rate >= float(small.get("overkill_threshold", 0.8))):
-            return (
-                "TRAIN_CANDIDATE",
-                f"concentrated overkill: confirmed OK {confirmed_ok}, overkill {overkill_rate:.2%}",
-            )
-        if confirmed_ok < minimum_second_round_ok:
-            return (
-                "WAITING_SECOND_REVIEW",
-                f"confirmed OK {confirmed_ok} < {minimum_second_round_ok}",
-            )
-        if overkill_rate is not None and overkill_rate > second_round_overkill_threshold:
-            return (
-                "TRAIN_CANDIDATE",
-                f"overkill {overkill_rate:.2%} > {second_round_overkill_threshold:.2%}",
-            )
-        return "CALIBRATE", "second-round overkill does not require another retrain"
-    return "CALIBRATE", "maximum automatic adaptation rounds reached"
-
-
-def resume_finalized_review(production, *, product, component, backend, version,
-                            state, candidate, review_date=None, confirmed_labels=None):
+    product,
+    component,
+    backend,
+    version,
+    state,
+    candidate,
+    review_date=None,
+    confirmed_labels=None,
+):
     """Recheck confirmed reviews without resetting an incident or its attempt count.
 
     Opt-in only. The original first/second gates, observation baseline and candidate
     comparison remain authoritative; an unlabeled NG event never authorizes training.
     This function only creates a local planning view, including during dry runs.
     """
-    enabled = (getattr(production, "raw", {}).get("continuous_update") or {}).get("resume_finalized", False)
-    closed = (str(state.get("status", "")).upper() in {"FROZEN", "COMPLETED"}
-              or str(version.get("deployment_status", "")).upper() == "MONITORING")
+    enabled = (
+        getattr(production, "raw", {}).get("continuous_update") or {}
+    ).get("resume_finalized", False)
+    closed = (
+        str(state.get("status", "")).upper() in {"FROZEN", "COMPLETED"}
+        or str(version.get("deployment_status", "")).upper() == "MONITORING"
+    )
     if not enabled or not closed:
         return False, state
     if candidate is not None:
         # Continue the existing candidate, never replace it with a new incident.
         return True, state
     if state.get("pending_candidate_version"):
-        raise RuntimeError("pending candidate is missing from registry; recover before updating")
+        raise RuntimeError(
+            "pending candidate is missing from registry; recover before updating"
+        )
     count = int(state.get("attempt_count") or 0)
     if fastv9_enabled(production):
-        return True, dict(state, status="SECOND_ROUND_OBSERVING" if count else "IDLE",
-                          _resumed_from=state.get("status"))
+        return True, dict(
+            state,
+            status="SECOND_ROUND_OBSERVING" if count else "IDLE",
+            _resumed_from=state.get("status"),
+        )
     settings = production.retraining
-    if round_limit_reached(count, int(settings["max_adaptation_rounds"])):
+    if adaptation_policy.round_limit_reached(
+        count, int(settings["max_adaptation_rounds"])
+    ):
         return False, state
     try:
         stats = tracked_review_stats(
-            production, product=product, component=component, backend=backend,
+            production,
+            product=product,
+            component=component,
+            backend=backend,
             version=version,
             exclude_hashes=set(state.get("observation_baseline_hashes") or []),
-            **gate_date_args(production, review_date=review_date, confirmed_labels=confirmed_labels),
+            **gate_date_args(
+                production,
+                review_date=review_date,
+                confirmed_labels=confirmed_labels,
+            ),
         )
     except FileNotFoundError:
         return False, state
-    action, _reason = decide_action(
-        has_candidate=False, adaptation_round=count, stats=stats,
+    action, _reason = adaptation_policy.decide_action(
+        adaptation_round=count,
+        stats=stats,
         minimum_second_round_ok=int(settings["second_round_min_confirmed_ok"]),
-        second_round_overkill_threshold=float(settings["second_round_overkill_threshold"]),
+        second_round_overkill_threshold=float(
+            settings["second_round_overkill_threshold"]
+        ),
         maximum_rounds=int(settings["max_adaptation_rounds"]),
         small_sample_trigger=settings.get("small_sample_trigger"),
     )
     if action != "TRAIN_CANDIDATE":
         return False, state
-    return True, dict(state, status="SECOND_ROUND_OBSERVING" if count else "IDLE",
-                      _resumed_from=state.get("status"))
+    return True, dict(
+        state,
+        status="SECOND_ROUND_OBSERVING" if count else "IDLE",
+        _resumed_from=state.get("status"),
+    )
 
 
 def carry_calibration_rows(
@@ -488,10 +570,15 @@ def carry_calibration_rows(
     if not dry_run:
         existing: list[dict[str, Any]] = []
         if manifest_path.is_file():
-            with manifest_path.open("r", newline="", encoding="utf-8-sig") as stream:
+            with manifest_path.open(
+                "r", newline="", encoding="utf-8-sig"
+            ) as stream:
                 existing = list(csv.DictReader(stream))
         merged = {
-            (str(row.get("content_sha256") or ""), str(row.get("human_label") or "")): row
+            (
+                str(row.get("content_sha256") or ""),
+                str(row.get("human_label") or ""),
+            ): row
             for row in existing
         }
         for row in carried:
@@ -504,17 +591,24 @@ def run_checked(command: list[str], *, dry_run: bool) -> None:
     print("command: " + subprocess.list2cmdline(command), flush=True)
     if not dry_run:
         from time import perf_counter
+
         started = perf_counter()
         succeeded = False
         try:
             subprocess.run(command, check=True)
             succeeded = True
         finally:
-            print("STAGE_TIMING_JSON " + json.dumps({
-                "command": list(map(str, command)),
-                "elapsed_seconds": perf_counter() - started,
-                "succeeded": succeeded,
-            }), flush=True)
+            print(
+                "STAGE_TIMING_JSON "
+                + json.dumps(
+                    {
+                        "command": list(map(str, command)),
+                        "elapsed_seconds": perf_counter() - started,
+                        "succeeded": succeeded,
+                    }
+                ),
+                flush=True,
+            )
 
 
 def calibrate(
@@ -559,11 +653,14 @@ def calibration_rows_from_active(
 ) -> list[dict[str, str]]:
     """Build idempotent offline Candidate labels from Active human review data."""
 
-    product_root = find_named_directory(production.review_root, product, "review product")
+    product_root = find_named_directory(
+        production.review_root, product, "review product"
+    )
     component_root = resolve_component_directory(product_root, component)
     source_cycle = str(active_version.get("review_cycle") or "initial")
     rows = list_labeled_reviews(component_root, source_cycle)
     from fixed_holdout import filter_reviews
+
     rows = filter_reviews(production, product, component, rows)
     sampling = load_sampling_index(
         production.review_queue_root / "sampling_history.csv",
@@ -576,13 +673,18 @@ def calibration_rows_from_active(
 
     train_hashes: set[str] = set()
     split_path = Path(
-        str((candidate_version.get("retraining") or {}).get("split_manifest") or "")
+        str(
+            (candidate_version.get("retraining") or {}).get("split_manifest")
+            or ""
+        )
     )
     if split_path.is_file():
         with split_path.open("r", newline="", encoding="utf-8-sig") as stream:
             for item in csv.DictReader(stream):
                 if str(item.get("split_assignment") or "") == "train_hard_ok":
-                    train_hashes.add(str(item.get("content_sha256") or "").lower())
+                    train_hashes.add(
+                        str(item.get("content_sha256") or "").lower()
+                    )
 
     output: list[dict[str, str]] = []
     for row in rows:
@@ -626,7 +728,9 @@ def refresh_active_readiness(
     product: str,
     component: str,
 ) -> dict[str, Any]:
-    backend, _path, version = resolve_role(production, product, component, "active")
+    backend, _path, version = resolve_role(
+        production, product, component, "active"
+    )
     lifecycle = production.lifecycle
     return refresh_threshold_readiness(
         production.registry_path,
@@ -698,7 +802,9 @@ def resolve_candidate_outcome(
         backend=active_backend,
         version=active_version,
     )
-    completed = round_limit_reached(attempt_count, maximum_rounds) or (fastv9_enabled(production) and attempt_count >= 2)
+    completed = adaptation_policy.round_limit_reached(
+        attempt_count, maximum_rounds
+    ) or (fastv9_enabled(production) and attempt_count >= 2)
     next_status = "COMPLETED" if completed else "SECOND_ROUND_OBSERVING"
     update_adaptation_state(
         production.registry_path,
@@ -748,19 +854,30 @@ def advance_component(
     )
     if fastv9_enabled(production):
         from sample_waiting import unchanged_waiting
-        if unchanged_waiting(production,product,component,active_backend,active_version):
-            held = dict(schema_version=2,product=product,component=component,
-                action='HOLD_THRESHOLD',reason='WAITING_SAMPLES: no new eligible confirmed images',
-                active_backend=active_backend,active_version=str(active_version['version_id']),
-                dry_run=bool(getattr(args,'dry_run',False)))
-            print(json.dumps(held,ensure_ascii=False,indent=2),flush=True)
+
+        if unchanged_waiting(
+            production, product, component, active_backend, active_version
+        ):
+            held = dict(
+                schema_version=2,
+                product=product,
+                component=component,
+                action="HOLD_THRESHOLD",
+                reason="WAITING_SAMPLES: no new eligible confirmed images",
+                active_backend=active_backend,
+                active_version=str(active_version["version_id"]),
+                dry_run=bool(getattr(args, "dry_run", False)),
+            )
+            print(json.dumps(held, ensure_ascii=False, indent=2), flush=True)
             return held
     candidate = try_candidate(production, product, component)
     explicit_backend = canonical_backend(args.backend) if args.backend else None
 
     restart = bool(args.restart)
     if explicit_backend is not None:
-        comparison_backend = candidate[0] if candidate is not None else active_backend
+        comparison_backend = (
+            candidate[0] if candidate is not None else active_backend
+        )
         restart = restart or explicit_backend != comparison_backend
     if restart and not args.dry_run:
         update_adaptation_state(
@@ -789,7 +906,9 @@ def advance_component(
 
     # Recover attempt count from a v2 registry produced by the previous workflow.
     if candidate is not None and int(state.get("attempt_count") or 0) == 0:
-        legacy_round = int((candidate[2].get("retraining") or {}).get("adaptation_round", 0))
+        legacy_round = int(
+            (candidate[2].get("retraining") or {}).get("adaptation_round", 0)
+        )
         if legacy_round > 0 and not args.dry_run:
             state = update_adaptation_state(
                 production.registry_path,
@@ -798,19 +917,38 @@ def advance_component(
                     "status": "CANDIDATE_EVALUATION",
                     "attempt_count": legacy_round,
                     "pending_candidate_backend": candidate[0],
-                    "pending_candidate_version": str(candidate[2]["version_id"]),
+                    "pending_candidate_version": str(
+                        candidate[2]["version_id"]
+                    ),
                 },
                 event="LEGACY_CANDIDATE_STATE_RECOVERED",
             )
 
-    resumed, state = resume_finalized_review(
-        production, product=product, component=component, backend=active_backend,
-        version=active_version, state=state, candidate=candidate,
-        review_date=getattr(args, "review_date", None), confirmed_labels=getattr(args, "confirmed_labels", None),
-    ) if not restart else (False, state)
-    deployment = str(active_version.get("deployment_status") or "SHADOW").upper()
-    if not restart and not resumed and (
-        deployment == "MONITORING" or str(state.get("status") or "").upper() == "FROZEN"
+    resumed, state = (
+        resume_finalized_review(
+            production,
+            product=product,
+            component=component,
+            backend=active_backend,
+            version=active_version,
+            state=state,
+            candidate=candidate,
+            review_date=getattr(args, "review_date", None),
+            confirmed_labels=getattr(args, "confirmed_labels", None),
+        )
+        if not restart
+        else (False, state)
+    )
+    deployment = str(
+        active_version.get("deployment_status") or "SHADOW"
+    ).upper()
+    if (
+        not restart
+        and not resumed
+        and (
+            deployment == "MONITORING"
+            or str(state.get("status") or "").upper() == "FROZEN"
+        )
     ):
         plan = {
             "schema_version": 2,
@@ -879,7 +1017,9 @@ def advance_component(
         )
         refreshed = try_candidate(production, product, component)
         if refreshed is None:
-            raise RuntimeError("candidate disappeared during offline calibration")
+            raise RuntimeError(
+                "candidate disappeared during offline calibration"
+            )
         outcome = resolve_candidate_outcome(
             production,
             product=product,
@@ -900,20 +1040,26 @@ def advance_component(
                 component,
                 active_backend,
                 "active",
-                "active_while_candidate_waits_" + datetime.now().strftime("%Y%m%d_%H%M%S"),
+                "active_while_candidate_waits_"
+                + datetime.now().strftime("%Y%m%d_%H%M%S"),
                 False,
             )
             plan["active_calibrated_after_candidate"] = True
             if outcome["status"] == "CANDIDATE_WAITING":
                 plan["active_calibrated_while_candidate_waits"] = True
-        print(json.dumps({"candidate_outcome": outcome}, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {"candidate_outcome": outcome}, ensure_ascii=False, indent=2
+            )
+        )
         return plan
 
     adaptation_round = int(state.get("attempt_count") or 0)
     observation_status = str(state.get("status") or "IDLE").upper()
     excluded_hashes = (
         set(state.get("observation_baseline_hashes") or [])
-        if observation_status == "SECOND_ROUND_OBSERVING" or fastv9_enabled(production)
+        if observation_status == "SECOND_ROUND_OBSERVING"
+        or fastv9_enabled(production)
         else set()
     )
     stats = tracked_review_stats(
@@ -925,8 +1071,7 @@ def advance_component(
         exclude_hashes=excluded_hashes,
         **gate_date_args(production, args),
     )
-    action, reason = decide_action(
-        has_candidate=False,
+    action, reason = adaptation_policy.decide_action(
         adaptation_round=adaptation_round,
         stats=stats,
         minimum_second_round_ok=int(settings["second_round_min_confirmed_ok"]),
@@ -937,13 +1082,22 @@ def advance_component(
         small_sample_trigger=settings.get("small_sample_trigger"),
     )
     action, reason = continuous_action(
-        production, action=action, reason=reason, product=product, component=component,
-        backend=active_backend, version=active_version,
+        production,
+        action=action,
+        reason=reason,
+        product=product,
+        component=component,
+        version=active_version,
     )
     if observation_status in {"COMPLETED", "FROZEN"}:
         action, reason = "CALIBRATE", "adaptation attempts are resolved"
-    elif round_limit_reached(adaptation_round, maximum_rounds):
-        action, reason = "CALIBRATE", "maximum automatic adaptation attempts reached"
+    elif adaptation_policy.round_limit_reached(
+        adaptation_round, maximum_rounds
+    ):
+        action, reason = (
+            "CALIBRATE",
+            "maximum automatic adaptation attempts reached",
+        )
         if not args.dry_run:
             state = update_adaptation_state(
                 production.registry_path,
@@ -964,7 +1118,9 @@ def advance_component(
                 event="SECOND_ROUND_OBSERVATION_PASSED",
                 metadata={"review_stats": stats},
             )
-        reason = "second-round observation passed; continue Threshold finalization"
+        reason = (
+            "second-round observation passed; continue Threshold finalization"
+        )
 
     target_backend = explicit_backend or active_backend
     run_id = safe_part(
@@ -981,7 +1137,9 @@ def advance_component(
         "source_role": "active",
         "source_backend": active_backend,
         "source_version": str(active_version["version_id"]),
-        "source_review_cycle": str(active_version.get("review_cycle") or "initial"),
+        "source_review_cycle": str(
+            active_version.get("review_cycle") or "initial"
+        ),
         "adaptation_round": adaptation_round,
         "adaptation_status": observation_status,
         "resumed_from_status": state.get("_resumed_from"),
@@ -998,7 +1156,10 @@ def advance_component(
         if not args.dry_run:
             # The 15-OK gate controls only a second retraining attempt. Keep
             # calibrating Active from new human labels during observation.
-            if str(active_version.get("threshold_status") or "").upper() == "READY":
+            if (
+                str(active_version.get("threshold_status") or "").upper()
+                == "READY"
+            ):
                 plan["threshold_readiness"] = refresh_active_readiness(
                     production, product, component
                 )
@@ -1027,7 +1188,10 @@ def advance_component(
             f"workflow_{run_id}",
             args.dry_run,
         )
-        if not args.dry_run and str(state.get("status") or "").upper() == "COMPLETED":
+        if (
+            not args.dry_run
+            and str(state.get("status") or "").upper() == "COMPLETED"
+        ):
             plan["threshold_readiness"] = refresh_active_readiness(
                 production, product, component
             )
@@ -1044,9 +1208,15 @@ def advance_component(
         file_action=file_action,
         dry_run=args.dry_run,
     )
-    print(json.dumps({"retrain_split": split_summary}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {"retrain_split": split_summary}, ensure_ascii=False, indent=2
+        )
+    )
     if int(split_summary["train_hard_ok"]) == 0:
-        print("No new Hard OK is eligible for training; continuing calibration.")
+        print(
+            "No new Hard OK is eligible for training; continuing calibration."
+        )
         calibrate(
             release_root,
             args.config.resolve(),
@@ -1076,13 +1246,17 @@ def advance_component(
         str(settings["split_seed"]),
     ]
     run_checked(train_command, dry_run=False)
-    candidate_backend, _candidate_path, candidate_version = resolve_component_version(
-        production.registry_path,
-        identity,
-        role="candidate",
-        preferred_backend=target_backend,
+    candidate_backend, _candidate_path, candidate_version = (
+        resolve_component_version(
+            production.registry_path,
+            identity,
+            role="candidate",
+            preferred_backend=target_backend,
+        )
     )
-    if str(candidate_version["version_id"]) == str(active_version["version_id"]):
+    if str(candidate_version["version_id"]) == str(
+        active_version["version_id"]
+    ):
         raise RuntimeError("training did not register a new candidate version")
     carry_manifest, carried_count = carry_calibration_rows(
         production,
@@ -1104,7 +1278,9 @@ def advance_component(
             "source_role": "active",
             "source_backend": active_backend,
             "source_version": str(active_version["version_id"]),
-            "source_review_cycle": str(active_version.get("review_cycle") or "initial"),
+            "source_review_cycle": str(
+                active_version.get("review_cycle") or "initial"
+            ),
             "split_manifest": str(split_summary["manifest_path"]),
             "carried_calibration_manifest": str(carry_manifest),
             "train_hard_ok": int(split_summary["train_hard_ok"]),
@@ -1153,7 +1329,9 @@ def advance_component(
         maximum_rounds=maximum_rounds,
     )
     plan["candidate_outcome"] = outcome
-    if outcome["status"] == "FAIL_REJECTED" or (fastv9_enabled(production) and outcome["status"] == "CANDIDATE_WAITING"):
+    if outcome["status"] == "FAIL_REJECTED" or (
+        fastv9_enabled(production) and outcome["status"] == "CANDIDATE_WAITING"
+    ):
         calibrate(
             release_root,
             args.config.resolve(),
@@ -1165,7 +1343,9 @@ def advance_component(
             False,
         )
         plan["active_calibrated_after_candidate"] = True
-    print(json.dumps({"candidate_outcome": outcome}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps({"candidate_outcome": outcome}, ensure_ascii=False, indent=2)
+    )
     return plan
 
 
@@ -1182,12 +1362,19 @@ def batch_calibrate(
 
     if not items:
         return
-    emit_progress('校準Threshold',completed=0,total=len(items),scope=role,
-                  detail='候選模型' if role=='candidate' else '目前模型')
+    emit_progress(
+        "校準Threshold",
+        completed=0,
+        total=len(items),
+        scope=role,
+        detail="候選模型" if role == "candidate" else "目前模型",
+    )
     compatible: dict[str, list[dict[str, Any]]] = {}
     fallback: list[dict[str, Any]] = []
     for item in items:
-        configured = canonical_backend(production.backend_for(item["component"]))
+        configured = canonical_backend(
+            production.backend_for(item["component"])
+        )
         if item["backend"] == configured:
             compatible.setdefault(item["product"], []).append(item)
         else:
@@ -1249,13 +1436,22 @@ def prepare_batch_component(
     )
     if fastv9_enabled(production):
         from sample_waiting import unchanged_waiting
-        if unchanged_waiting(production,product,component,active_backend,active_version):
-            held = dict(schema_version=2,product=product,component=component,
-                action='HOLD_THRESHOLD',reason='WAITING_SAMPLES: no new eligible confirmed images',
-                active_backend=active_backend,active_version=str(active_version['version_id']),
-                dry_run=bool(getattr(args,'dry_run',False)))
-            print(json.dumps(held,ensure_ascii=False,indent=2),flush=True)
-            return {'kind':'done','plan':held}
+
+        if unchanged_waiting(
+            production, product, component, active_backend, active_version
+        ):
+            held = dict(
+                schema_version=2,
+                product=product,
+                component=component,
+                action="HOLD_THRESHOLD",
+                reason="WAITING_SAMPLES: no new eligible confirmed images",
+                active_backend=active_backend,
+                active_version=str(active_version["version_id"]),
+                dry_run=bool(getattr(args, "dry_run", False)),
+            )
+            print(json.dumps(held, ensure_ascii=False, indent=2), flush=True)
+            return {"kind": "done", "plan": held}
     candidate = try_candidate(production, product, component)
     state = get_adaptation_state(production.registry_path, identity)
     if not state.get("incident_id"):
@@ -1267,7 +1463,9 @@ def prepare_batch_component(
         )
 
     if candidate is not None and int(state.get("attempt_count") or 0) == 0:
-        legacy_round = int((candidate[2].get("retraining") or {}).get("adaptation_round", 0))
+        legacy_round = int(
+            (candidate[2].get("retraining") or {}).get("adaptation_round", 0)
+        )
         if legacy_round > 0:
             state = update_adaptation_state(
                 production.registry_path,
@@ -1276,18 +1474,31 @@ def prepare_batch_component(
                     "status": "CANDIDATE_EVALUATION",
                     "attempt_count": legacy_round,
                     "pending_candidate_backend": candidate[0],
-                    "pending_candidate_version": str(candidate[2]["version_id"]),
+                    "pending_candidate_version": str(
+                        candidate[2]["version_id"]
+                    ),
                 },
                 event="LEGACY_CANDIDATE_STATE_RECOVERED",
             )
 
     resumed, state = resume_finalized_review(
-        production, product=product, component=component, backend=active_backend,
-        version=active_version, state=state, candidate=candidate,
-        review_date=getattr(args, "review_date", None), confirmed_labels=getattr(args, "confirmed_labels", None),
+        production,
+        product=product,
+        component=component,
+        backend=active_backend,
+        version=active_version,
+        state=state,
+        candidate=candidate,
+        review_date=getattr(args, "review_date", None),
+        confirmed_labels=getattr(args, "confirmed_labels", None),
     )
-    deployment = str(active_version.get("deployment_status") or "SHADOW").upper()
-    if not resumed and (deployment == "MONITORING" or str(state.get("status") or "").upper() == "FROZEN"):
+    deployment = str(
+        active_version.get("deployment_status") or "SHADOW"
+    ).upper()
+    if not resumed and (
+        deployment == "MONITORING"
+        or str(state.get("status") or "").upper() == "FROZEN"
+    ):
         plan = {
             "schema_version": 2,
             "product": product,
@@ -1356,7 +1567,8 @@ def prepare_batch_component(
     observation_status = str(state.get("status") or "IDLE").upper()
     excluded_hashes = (
         set(state.get("observation_baseline_hashes") or [])
-        if observation_status == "SECOND_ROUND_OBSERVING" or fastv9_enabled(production)
+        if observation_status == "SECOND_ROUND_OBSERVING"
+        or fastv9_enabled(production)
         else set()
     )
     stats = tracked_review_stats(
@@ -1368,23 +1580,33 @@ def prepare_batch_component(
         exclude_hashes=excluded_hashes,
         **gate_date_args(production, args),
     )
-    action, reason = decide_action(
-        has_candidate=False,
+    action, reason = adaptation_policy.decide_action(
         adaptation_round=adaptation_round,
         stats=stats,
         minimum_second_round_ok=int(settings["second_round_min_confirmed_ok"]),
-        second_round_overkill_threshold=float(settings["second_round_overkill_threshold"]),
+        second_round_overkill_threshold=float(
+            settings["second_round_overkill_threshold"]
+        ),
         maximum_rounds=maximum_rounds,
         small_sample_trigger=settings.get("small_sample_trigger"),
     )
     action, reason = continuous_action(
-        production, action=action, reason=reason, product=product, component=component,
-        backend=active_backend, version=active_version,
+        production,
+        action=action,
+        reason=reason,
+        product=product,
+        component=component,
+        version=active_version,
     )
     if observation_status in {"COMPLETED", "FROZEN"}:
         action, reason = "CALIBRATE", "adaptation attempts are resolved"
-    elif round_limit_reached(adaptation_round, maximum_rounds):
-        action, reason = "CALIBRATE", "maximum automatic adaptation attempts reached"
+    elif adaptation_policy.round_limit_reached(
+        adaptation_round, maximum_rounds
+    ):
+        action, reason = (
+            "CALIBRATE",
+            "maximum automatic adaptation attempts reached",
+        )
         state = update_adaptation_state(
             production.registry_path,
             identity,
@@ -1403,7 +1625,9 @@ def prepare_batch_component(
             event="SECOND_ROUND_OBSERVATION_PASSED",
             metadata={"review_stats": stats},
         )
-        reason = "second-round observation passed; continue Threshold finalization"
+        reason = (
+            "second-round observation passed; continue Threshold finalization"
+        )
 
     target_backend = active_backend
     run_id = safe_part(
@@ -1420,7 +1644,9 @@ def prepare_batch_component(
         "source_role": "active",
         "source_backend": active_backend,
         "source_version": str(active_version["version_id"]),
-        "source_review_cycle": str(active_version.get("review_cycle") or "initial"),
+        "source_review_cycle": str(
+            active_version.get("review_cycle") or "initial"
+        ),
         "adaptation_round": adaptation_round,
         "adaptation_status": observation_status,
         "resumed_from_status": state.get("_resumed_from"),
@@ -1456,7 +1682,8 @@ def prepare_batch_component(
             "product": product,
             "component": component,
             "backend": active_backend,
-            "refresh_after": str(state.get("status") or "").upper() == "COMPLETED",
+            "refresh_after": str(state.get("status") or "").upper()
+            == "COMPLETED",
             "plan": plan,
         }
 
@@ -1471,9 +1698,15 @@ def prepare_batch_component(
         file_action=file_action,
         dry_run=False,
     )
-    print(json.dumps({"retrain_split": split_summary}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {"retrain_split": split_summary}, ensure_ascii=False, indent=2
+        )
+    )
     if int(split_summary["train_hard_ok"]) == 0:
-        print("No new Hard OK is eligible for training; continuing calibration.")
+        print(
+            "No new Hard OK is eligible for training; continuing calibration."
+        )
         return {
             "kind": "active_calibrate",
             "product": product,
@@ -1515,7 +1748,9 @@ def train_candidate_batch(
     compatible: list[dict[str, Any]] = []
     fallback: list[dict[str, Any]] = []
     for item in items:
-        configured = canonical_backend(production.backend_for(item["component"]))
+        configured = canonical_backend(
+            production.backend_for(item["component"])
+        )
         (compatible if item["backend"] == configured else fallback).append(item)
 
     if compatible:
@@ -1555,14 +1790,20 @@ def train_candidate_batch(
     candidate_items: list[dict[str, Any]] = []
     for item in items:
         identity = identity_dict(item["product"], item["component"])
-        candidate_backend, _candidate_path, candidate_version = resolve_component_version(
-            production.registry_path,
-            identity,
-            role="candidate",
-            preferred_backend=item["backend"],
+        candidate_backend, _candidate_path, candidate_version = (
+            resolve_component_version(
+                production.registry_path,
+                identity,
+                role="candidate",
+                preferred_backend=item["backend"],
+            )
         )
-        if str(candidate_version["version_id"]) == str(item["active_version"]["version_id"]):
-            raise RuntimeError("training did not register a new candidate version")
+        if str(candidate_version["version_id"]) == str(
+            item["active_version"]["version_id"]
+        ):
+            raise RuntimeError(
+                "training did not register a new candidate version"
+            )
         carry_manifest, carried_count = carry_calibration_rows(
             production,
             product=item["product"],
@@ -1583,11 +1824,15 @@ def train_candidate_batch(
                 "source_role": "active",
                 "source_backend": item["active_backend"],
                 "source_version": str(item["active_version"]["version_id"]),
-                "source_review_cycle": str(item["active_version"].get("review_cycle") or "initial"),
+                "source_review_cycle": str(
+                    item["active_version"].get("review_cycle") or "initial"
+                ),
                 "split_manifest": str(item["split_summary"]["manifest_path"]),
                 "carried_calibration_manifest": str(carry_manifest),
                 "train_hard_ok": int(item["split_summary"]["train_hard_ok"]),
-                "calibration_hard_ok": int(item["split_summary"]["calibration_hard_ok"]),
+                "calibration_hard_ok": int(
+                    item["split_summary"]["calibration_hard_ok"]
+                ),
                 "carried_calibration_images": carried_count,
                 "trigger_reason": item["reason"],
             },
@@ -1599,7 +1844,9 @@ def train_candidate_batch(
                 "status": "CANDIDATE_EVALUATION",
                 "attempt_count": new_round,
                 "pending_candidate_backend": candidate_backend,
-                "pending_candidate_version": str(candidate_version["version_id"]),
+                "pending_candidate_version": str(
+                    candidate_version["version_id"]
+                ),
                 "last_attempt_result": None,
             },
             event="ADAPTATION_ATTEMPT_TRAINED",
@@ -1633,15 +1880,18 @@ def advance_components_batch(
     prepared: list[dict[str, Any]] = []
     results: list[dict[str, Any]] = []
     failures: list[dict[str, str]] = []
-    emit_progress('更新評估',completed=0,total=len(targets))
+    emit_progress("更新評估", completed=0, total=len(targets))
     for index, (product, component) in enumerate(targets, start=1):
-        print(f"[{index}/{len(targets)}] batch plan: {product}/{component}", flush=True)
+        print(
+            f"[{index}/{len(targets)}] batch plan: {product}/{component}",
+            flush=True,
+        )
         try:
             item = prepare_batch_component(
                 args, production, product=product, component=component
             )
             prepared.append(item)
-            emit_progress('更新評估',completed=index,total=len(targets))
+            emit_progress("更新評估", completed=index, total=len(targets))
             if item["kind"] == "done":
                 results.append(item["plan"])
         except Exception as error:
@@ -1651,14 +1901,26 @@ def advance_components_batch(
                 "error": f"{type(error).__name__}: {error}",
             }
             failures.append(failure)
-            print(json.dumps({"workflow_error": failure}, ensure_ascii=False), flush=True)
+            print(
+                json.dumps({"workflow_error": failure}, ensure_ascii=False),
+                flush=True,
+            )
             if args.stop_on_error:
                 raise
 
-    train_items = [item for item in prepared if item["kind"] == "train_candidate"]
-    candidate_items = [item for item in prepared if item["kind"] == "candidate_calibrate"]
-    active_items = [item for item in prepared if item["kind"] == "active_calibrate"]
-    emit_progress('更新計畫',detail=f'需重訓{len(train_items)}個元件、候選校準{len(candidate_items)}個、目前模型校準{len(active_items)}個；其餘依原規則維持或等待')
+    train_items = [
+        item for item in prepared if item["kind"] == "train_candidate"
+    ]
+    candidate_items = [
+        item for item in prepared if item["kind"] == "candidate_calibrate"
+    ]
+    active_items = [
+        item for item in prepared if item["kind"] == "active_calibrate"
+    ]
+    emit_progress(
+        "更新計畫",
+        detail=f"需重訓{len(train_items)}個元件、候選校準{len(candidate_items)}個、目前模型校準{len(active_items)}個；其餘依原規則維持或等待",
+    )
 
     try:
         candidate_items.extend(
@@ -1692,9 +1954,13 @@ def advance_components_batch(
         )
         for item in candidate_items:
             try:
-                refreshed = try_candidate(production, item["product"], item["component"])
+                refreshed = try_candidate(
+                    production, item["product"], item["component"]
+                )
                 if refreshed is None:
-                    raise RuntimeError("candidate disappeared after batch calibration")
+                    raise RuntimeError(
+                        "candidate disappeared after batch calibration"
+                    )
                 outcome = resolve_candidate_outcome(
                     production,
                     product=item["product"],
@@ -1707,10 +1973,17 @@ def advance_components_batch(
                 item["plan"]["candidate_outcome"] = outcome
                 if (
                     item["origin"] == "existing"
-                    and outcome["status"] in {"CANDIDATE_WAITING", "FAIL_REJECTED"}
+                    and outcome["status"]
+                    in {"CANDIDATE_WAITING", "FAIL_REJECTED"}
                 ) or (
                     item["origin"] == "trained"
-                    and (outcome["status"] == "FAIL_REJECTED" or (fastv9_enabled(production) and outcome["status"] == "CANDIDATE_WAITING"))
+                    and (
+                        outcome["status"] == "FAIL_REJECTED"
+                        or (
+                            fastv9_enabled(production)
+                            and outcome["status"] == "CANDIDATE_WAITING"
+                        )
+                    )
                 ):
                     item["active_calibrated_after_candidate"] = True
                     item["plan"]["active_calibrated_after_candidate"] = True
@@ -1718,7 +1991,9 @@ def advance_components_batch(
                         item["origin"] == "existing"
                         and outcome["status"] == "CANDIDATE_WAITING"
                     ):
-                        item["plan"]["active_calibrated_while_candidate_waits"] = True
+                        item["plan"][
+                            "active_calibrated_while_candidate_waits"
+                        ] = True
                     active_items.append(
                         {
                             "kind": "active_calibrate",
@@ -1730,7 +2005,13 @@ def advance_components_batch(
                         }
                     )
                 results.append(item["plan"])
-                print(json.dumps({"candidate_outcome": outcome}, ensure_ascii=False, indent=2))
+                print(
+                    json.dumps(
+                        {"candidate_outcome": outcome},
+                        ensure_ascii=False,
+                        indent=2,
+                    )
+                )
             except Exception as error:
                 failure = {
                     "product": item["product"],
@@ -1767,7 +2048,9 @@ def main() -> None:
     production = load_production_config(args.config)
     settings = production.retraining
     if not bool(settings["enabled"]):
-        raise RuntimeError("automatic retraining is disabled by retraining.enabled")
+        raise RuntimeError(
+            "automatic retraining is disabled by retraining.enabled"
+        )
     targets = requested_targets(
         production,
         product=args.product,
@@ -1778,11 +2061,15 @@ def main() -> None:
         print(f"No reviewed model units found for {scope}.", flush=True)
         return
     if len(targets) > 1 and (args.backend or args.restart):
-        raise ValueError("--backend and --restart require one --product/--component target")
+        raise ValueError(
+            "--backend and --restart require one --product/--component target"
+        )
 
     release_root = Path(__file__).resolve().parent
     batch_mode = len(targets) > 1 or not args.component
-    use_batched_executor = batch_mode and not args.legacy_sequential and not args.dry_run
+    use_batched_executor = (
+        batch_mode and not args.legacy_sequential and not args.dry_run
+    )
     results: list[dict[str, Any]] = []
     failures: list[dict[str, str]] = []
     if use_batched_executor:
@@ -1830,7 +2117,10 @@ def main() -> None:
                     "error": f"{type(error).__name__}: {error}",
                 }
                 failures.append(failure)
-                print(json.dumps({"workflow_error": failure}, ensure_ascii=False), flush=True)
+                print(
+                    json.dumps({"workflow_error": failure}, ensure_ascii=False),
+                    flush=True,
+                )
 
     if batch_mode:
         actions: dict[str, int] = {}
@@ -1838,21 +2128,24 @@ def main() -> None:
             action = str(result.get("action") or "UNKNOWN")
             actions[action] = actions.get(action, 0) + 1
         summary = {
-            "status": "BATCH_COMPLETE" if not failures else "BATCH_COMPLETE_WITH_ERRORS",
+            "status": "BATCH_COMPLETE"
+            if not failures
+            else "BATCH_COMPLETE_WITH_ERRORS",
             "selected": len(targets),
             "completed": len(results),
             "failed": len(failures),
             "actions": actions,
             "failures": failures,
             "dry_run": bool(args.dry_run),
-            "executor": "batched_v2" if use_batched_executor else "legacy_sequential",
+            "executor": "batched_v2"
+            if use_batched_executor
+            else "legacy_sequential",
         }
         print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
         if failures:
             raise SystemExit(1)
 
     # Standalone v8 ends after the unchanged AutoTraining workflow.
-
 
 
 if __name__ == "__main__":

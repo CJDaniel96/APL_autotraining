@@ -134,7 +134,9 @@ def _apply_context(tokens: np.ndarray, size: int) -> np.ndarray:
     result = np.zeros_like(values, dtype=np.float32)
     for dy in range(size):
         for dx in range(size):
-            result += padded[:, dy : dy + values.shape[1], dx : dx + values.shape[2]]
+            result += padded[
+                :, dy : dy + values.shape[1], dx : dx + values.shape[2]
+            ]
     return result / float(size * size)
 
 
@@ -149,11 +151,15 @@ def _box_mean(maps: np.ndarray, size: int) -> np.ndarray:
         result = values.copy()
     else:
         radius = size // 2
-        padded = np.pad(values, ((0, 0), (radius, radius), (radius, radius)), mode="edge")
+        padded = np.pad(
+            values, ((0, 0), (radius, radius), (radius, radius)), mode="edge"
+        )
         result = np.zeros_like(values, dtype=np.float32)
         for dy in range(size):
             for dx in range(size):
-                result += padded[:, dy : dy + values.shape[1], dx : dx + values.shape[2]]
+                result += padded[
+                    :, dy : dy + values.shape[1], dx : dx + values.shape[2]
+                ]
         result /= float(size * size)
     return result[0] if squeeze else result
 
@@ -167,10 +173,14 @@ def _ring_offsets(inner: int, outer: int) -> Sequence[Tuple[int, int]]:
     ]
 
 
-def _normalise_saliency(saliency: np.ndarray, shape: Tuple[int, int, int]) -> np.ndarray:
+def _normalise_saliency(
+    saliency: np.ndarray, shape: Tuple[int, int, int]
+) -> np.ndarray:
     values = np.asarray(saliency, dtype=np.float32)
     if values.shape != shape:
-        raise ValueError(f"saliency must have shape {shape}, got {values.shape}")
+        raise ValueError(
+            f"saliency must have shape {shape}, got {values.shape}"
+        )
     if not np.all(np.isfinite(values)):
         raise ValueError("saliency contains NaN or infinite values")
     flat = values.reshape(values.shape[0], -1)
@@ -206,7 +216,9 @@ def _pseudo_absence_statistics(
         x0 = outer + dx
         neighbour = token_pad[:, y0 : y0 + height, x0 : x0 + width]
         neighbour_saliency = saliency_pad[:, y0 : y0 + height, x0 : x0 + width]
-        weights = np.exp(-neighbour_saliency / config.saliency_temperature).astype(np.float32)
+        weights = np.exp(
+            -neighbour_saliency / config.saliency_temperature
+        ).astype(np.float32)
         sum_w += np.sum(weights, axis=0, dtype=np.float64)
         weighted = weights[..., None] * neighbour
         sum_wx += np.sum(weighted, axis=0, dtype=np.float64)
@@ -214,7 +226,11 @@ def _pseudo_absence_statistics(
     denominator = np.maximum(sum_w[..., None], config.epsilon)
     mean = sum_wx / denominator
     variance = np.maximum(sum_wx2 / denominator - mean * mean, 0.0)
-    return mean.astype(np.float32), variance.astype(np.float32), sum_w.astype(np.float32)
+    return (
+        mean.astype(np.float32),
+        variance.astype(np.float32),
+        sum_w.astype(np.float32),
+    )
 
 
 def _robust_local_reference(
@@ -248,7 +264,9 @@ def _position_distances(
 ) -> np.ndarray:
     variance = np.maximum(np.asarray(variance, dtype=np.float32), floor)
 
-    def distance(candidate_mean: np.ndarray, candidate_variance: np.ndarray) -> np.ndarray:
+    def distance(
+        candidate_mean: np.ndarray, candidate_variance: np.ndarray
+    ) -> np.ndarray:
         diff = tokens - candidate_mean[None, ...]
         return np.sqrt(
             np.mean((diff * diff) / candidate_variance[None, ...], axis=-1)
@@ -303,8 +321,7 @@ def _absence_evidence(
         axis=-1,
     )
     return (
-        np.maximum(present_nll - absence_nll, 0.0)
-        * requiredness[None, ...]
+        np.maximum(present_nll - absence_nll, 0.0) * requiredness[None, ...]
     ).astype(np.float32)
 
 
@@ -366,7 +383,9 @@ def _cross_fitted_calibration_maps(
         deleted_mean = deleted_sum / float(count)
         if count > 1:
             deleted_square = total_square - held_out * held_out
-            deleted_ss = deleted_square - deleted_sum * deleted_sum / float(count)
+            deleted_ss = deleted_square - deleted_sum * deleted_sum / float(
+                count
+            )
             deleted_variance = np.maximum(deleted_ss / float(count - 1), 0.0)
         else:
             deleted_variance = np.zeros_like(deleted_mean)
@@ -469,8 +488,8 @@ class AnchorConfirmedBiCovV2:
             + (1.0 - alpha) * global_variance_full[None, None, :]
         )
 
-        absence_mean_full, absence_variance_full, _ = _pseudo_absence_statistics(
-            contextual, saliency, self.config
+        absence_mean_full, absence_variance_full, _ = (
+            _pseudo_absence_statistics(contextual, saliency, self.config)
         )
         absence_variance_full = (
             alpha * absence_variance_full
@@ -588,15 +607,17 @@ class AnchorConfirmedBiCovV2:
         position_reference: np.ndarray,
         absence_reference: np.ndarray,
     ) -> np.ndarray:
-        position_ratio = np.asarray(position_maps, dtype=np.float32) / np.maximum(
-            position_reference[None, ...], self.config.epsilon
-        )
+        position_ratio = np.asarray(
+            position_maps, dtype=np.float32
+        ) / np.maximum(position_reference[None, ...], self.config.epsilon)
         absence_ratio = np.asarray(absence_maps, dtype=np.float32) / np.maximum(
             absence_reference[None, ...], self.config.epsilon
         )
         joint = np.minimum(position_ratio, absence_ratio)
         local_support = _box_mean(joint, self.config.coherence_size)
-        return np.sqrt(np.maximum(joint * local_support, 0.0)).astype(np.float32)
+        return np.sqrt(np.maximum(joint * local_support, 0.0)).astype(
+            np.float32
+        )
 
     def _score_anchor(self, query_tokens: np.ndarray) -> AnchorConfirmedResult:
         self._require_fitted()
@@ -613,7 +634,9 @@ class AnchorConfirmedBiCovV2:
         query = np.asarray(query_tokens, dtype=np.float32)
         expected = (self.grid_height, self.grid_width, self.feature_dim)
         if query.shape != expected:
-            raise ValueError(f"query_tokens shape must be {expected}, got {query.shape}")
+            raise ValueError(
+                f"query_tokens shape must be {expected}, got {query.shape}"
+            )
         projected = _apply_context(
             self._project(query[None, ...]), self.config.context_size
         )
@@ -673,12 +696,9 @@ class AnchorConfirmedBiCovV2:
         global_ratio = max(float(global_ratio), 0.0)
         reverse_excess = max(float(reverse_ratio) - 1.0, 0.0)
         anchor_excess = max(float(anchor_excess), 0.0)
-        v1_gate = float(
-            np.exp(-global_ratio / self.config.v1_gate_temperature)
-        )
+        v1_gate = float(np.exp(-global_ratio / self.config.v1_gate_temperature))
         base_v1_score = float(
-            global_ratio
-            + self.config.rescue_gain * v1_gate * reverse_excess
+            global_ratio + self.config.rescue_gain * v1_gate * reverse_excess
         )
         anchor_confidence = float(anchor_excess / (1.0 + anchor_excess))
         agreement_product = float(anchor_confidence * reverse_excess)
@@ -703,12 +723,17 @@ class AnchorConfirmedBiCovV2:
         result = self._score_anchor(query_tokens)
         if reverse_ratio is None and global_score is None:
             return result
-        if reverse_ratio is None or global_score is None or global_reference is None:
+        if (
+            reverse_ratio is None
+            or global_score is None
+            or global_reference is None
+        ):
             raise ValueError(
                 "reverse_ratio, global_score and global_reference must be supplied together"
             )
         global_ratio = max(
-            float(global_score) / max(float(global_reference), self.config.epsilon),
+            float(global_score)
+            / max(float(global_reference), self.config.epsilon),
             0.0,
         )
         (
@@ -718,7 +743,9 @@ class AnchorConfirmedBiCovV2:
             confirmed_rescue,
             base_v1_score,
             fused_score,
-        ) = self.fuse_evidence(global_ratio, reverse_ratio, result.anchor_excess)
+        ) = self.fuse_evidence(
+            global_ratio, reverse_ratio, result.anchor_excess
+        )
         result.global_ratio = float(global_ratio)
         result.reverse_ratio = float(reverse_ratio)
         result.reverse_excess = float(reverse_excess)
@@ -740,9 +767,15 @@ class AnchorConfirmedBiCovV2:
         if reverse_ratios is None and global_scores is None:
             return [self.score(query) for query in queries]
         if reverse_ratios is None or global_scores is None:
-            raise ValueError("reverse_ratios and global_scores must be supplied together")
-        if len(reverse_ratios) != len(queries) or len(global_scores) != len(queries):
-            raise ValueError("score array lengths must equal query batch length")
+            raise ValueError(
+                "reverse_ratios and global_scores must be supplied together"
+            )
+        if len(reverse_ratios) != len(queries) or len(global_scores) != len(
+            queries
+        ):
+            raise ValueError(
+                "score array lengths must equal query batch length"
+            )
         return [
             self.score(query, reverse_ratio, global_score, global_reference)
             for query, reverse_ratio, global_score in zip(
@@ -787,7 +820,9 @@ class AnchorConfirmedBiCovV2:
         np.savez_compressed(
             output,
             version=np.asarray(self.ARTIFACT_VERSION),
-            config_json=np.asarray(json.dumps(self.config.to_dict(), sort_keys=True)),
+            config_json=np.asarray(
+                json.dumps(self.config.to_dict(), sort_keys=True)
+            ),
             channel_indices=self.channel_indices.astype(np.int32),
             present_mean=self.present_mean.astype(np.float32),
             present_variance=self.present_variance.astype(np.float32),
@@ -819,12 +854,20 @@ class AnchorConfirmedBiCovV2:
             model = cls(config)
             model.channel_indices = arrays["channel_indices"].astype(np.int32)
             model.present_mean = arrays["present_mean"].astype(np.float32)
-            model.present_variance = arrays["present_variance"].astype(np.float32)
+            model.present_variance = arrays["present_variance"].astype(
+                np.float32
+            )
             model.absence_mean = arrays["absence_mean"].astype(np.float32)
-            model.absence_variance = arrays["absence_variance"].astype(np.float32)
+            model.absence_variance = arrays["absence_variance"].astype(
+                np.float32
+            )
             model.requiredness = arrays["requiredness"].astype(np.float32)
-            model.position_reference = arrays["position_reference"].astype(np.float32)
-            model.absence_reference = arrays["absence_reference"].astype(np.float32)
+            model.position_reference = arrays["position_reference"].astype(
+                np.float32
+            )
+            model.absence_reference = arrays["absence_reference"].astype(
+                np.float32
+            )
             model.confirmation_reference = float(
                 np.asarray(arrays["confirmation_reference"]).item()
             )
@@ -946,13 +989,14 @@ def fuse_anchor_confirmed_map(
         + config.rescue_gain * float(result.v1_gate) * reverse_residual
     ).astype(np.float32)
 
-    anchor_ratio_map = (
-        np.asarray(confirmation_map, dtype=np.float32)
-        / max(float(confirmation_reference), config.epsilon)
+    anchor_ratio_map = np.asarray(confirmation_map, dtype=np.float32) / max(
+        float(confirmation_reference), config.epsilon
     )
     anchor_excess_map = np.maximum(anchor_ratio_map - 1.0, 0.0)
     agreement_weight = float(np.clip(result.confirmed_rescue, 0.0, 1.0))
-    if agreement_weight <= config.epsilon or not np.any(anchor_excess_map > 0.0):
+    if agreement_weight <= config.epsilon or not np.any(
+        anchor_excess_map > 0.0
+    ):
         return base_v1_map
 
     confirmed_anchor_map = 1.0 + agreement_weight * anchor_excess_map
@@ -994,14 +1038,23 @@ def _synthetic_self_test() -> None:
         missing, reverse_ratio=2.0, global_score=1.2, global_reference=1.0
     )
     if missing_result.anchor_ratio <= good_result.anchor_ratio:
-        raise AssertionError("synthetic missing part did not increase anchor ratio")
+        raise AssertionError(
+            "synthetic missing part did not increase anchor ratio"
+        )
     _, _, _, _, base, fallback = model.fuse_evidence(1.3, 1.7, 0.0)
     if not np.isclose(base, fallback, atol=1.0e-12, rtol=0.0):
-        raise AssertionError("zero confirmation does not exactly recover BiCov v1")
+        raise AssertionError(
+            "zero confirmation does not exactly recover BiCov v1"
+        )
     _, _, _, _, base, fallback = model.fuse_evidence(1.3, 1.0, 9.0)
     if not np.isclose(base, fallback, atol=1.0e-12, rtol=0.0):
-        raise AssertionError("zero reverse excess does not exactly recover BiCov v1")
-    if missing_result.fused_score is None or missing_result.base_v1_score is None:
+        raise AssertionError(
+            "zero reverse excess does not exactly recover BiCov v1"
+        )
+    if (
+        missing_result.fused_score is None
+        or missing_result.base_v1_score is None
+    ):
         raise AssertionError("missing fused scores were not populated")
     if missing_result.fused_score <= missing_result.base_v1_score:
         raise AssertionError("confirmed missing evidence did not add rescue")

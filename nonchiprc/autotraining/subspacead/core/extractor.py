@@ -87,7 +87,9 @@ class FeatureExtractor:
             ]
             saliency_mask = reg_attn_to_patches.mean(dim=(1, 2))
         else:
-            logging.info("No register tokens found. Using CLS token for saliency mask.")
+            logging.info(
+                "No register tokens found. Using CLS token for saliency mask."
+            )
             cls_attn_to_patches = attn_map[
                 :, :, 0, drop_front : drop_front + n_expected
             ]
@@ -122,10 +124,13 @@ class FeatureExtractor:
                 list(set(idx for group in grouped_layers for idx in group))
             )
             layer_tensors = {
-                li: _spatial_converter(hidden_states[li]) for li in all_layer_indices
+                li: _spatial_converter(hidden_states[li])
+                for li in all_layer_indices
             }
             fused_groups = [
-                torch.stack([layer_tensors[li] for li in group], dim=0).mean(dim=0)
+                torch.stack([layer_tensors[li] for li in group], dim=0).mean(
+                    dim=0
+                )
                 for group in grouped_layers
             ]
             fused = torch.cat(fused_groups, dim=-1)
@@ -198,24 +203,39 @@ class FeatureExtractor:
         if stop_at_last_feature_layer and not return_saliency:
             original_layers = self.model.encoder.layer
             hidden_count = len(original_layers) + 1
+
             def absolute_index(index):
                 if not -hidden_count <= index < hidden_count:
-                    raise IndexError(f'Feature layer index out of range: {index}')
+                    raise IndexError(
+                        f"Feature layer index out of range: {index}"
+                    )
                 return index % hidden_count
+
             aggregate_layers = [absolute_index(index) for index in layers]
-            aggregate_groups = [[absolute_index(index) for index in group] for group in grouped_layers]
-            used = [index for group in aggregate_groups for index in group] if agg_method == 'group' else aggregate_layers
+            aggregate_groups = [
+                [absolute_index(index) for index in group]
+                for group in grouped_layers
+            ]
+            used = (
+                [index for group in aggregate_groups for index in group]
+                if agg_method == "group"
+                else aggregate_layers
+            )
             last_required = max(used)
             if last_required < len(original_layers):
                 previous_layers = original_layers
-                self.model.encoder.layer = torch.nn.ModuleList(list(original_layers)[:last_required])
+                self.model.encoder.layer = torch.nn.ModuleList(
+                    list(original_layers)[:last_required]
+                )
         previous_attention = None
         if not return_saliency:
             previous_attention = self.model.config._attn_implementation
             self.model.config._attn_implementation = "eager"
         try:
             outputs = self.model(
-                **inputs, output_hidden_states=True, output_attentions=return_saliency
+                **inputs,
+                output_hidden_states=True,
+                output_attentions=return_saliency,
             )
         finally:
             if not return_saliency:

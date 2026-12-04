@@ -25,7 +25,6 @@ from subspacead.post_process.scoring import (
     post_process_map,
 )
 
-
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 
 
@@ -40,19 +39,28 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             raise TypeError("training config must be a JSON object")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=known.config)
-    parser.add_argument("--train-dir", type=Path, default=None, help="OK images only")
+    parser.add_argument(
+        "--train-dir", type=Path, default=None, help="OK images only"
+    )
     parser.add_argument("--backbone", type=Path, default=None)
-    parser.add_argument("--output", type=Path, default=None, help="Training output directory")
+    parser.add_argument(
+        "--output", type=Path, default=None, help="Training output directory"
+    )
     parser.add_argument("--model-name", default="bicov_v2_3.bicov")
     parser.add_argument("--category", default="default")
-    parser.add_argument("--training-backend", choices=("bicov_v2_3", "subspacead"),
-                        default="bicov_v2_3")
+    parser.add_argument(
+        "--training-backend",
+        choices=("bicov_v2_3", "subspacead"),
+        default="bicov_v2_3",
+    )
     parser.add_argument("--shots", type=int, default=None)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--image-res", type=int, default=448)
     parser.add_argument("--layers", default="-5,-4,-3")
-    parser.add_argument("--agg-method", choices=("mean", "concat", "group"), default="mean")
+    parser.add_argument(
+        "--agg-method", choices=("mean", "concat", "group"), default="mean"
+    )
     parser.add_argument(
         "--grouped-layers",
         default=None,
@@ -98,13 +106,23 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--initial-threshold-split", type=int, default=8)
     parser.add_argument("--initial-threshold-min-support", type=int, default=1)
-    parser.add_argument("--initial-threshold-loo-max-count", type=int, default=30)
+    parser.add_argument(
+        "--initial-threshold-loo-max-count", type=int, default=30
+    )
     parser.add_argument("--initial-threshold-oof-folds", type=int, default=5)
-    parser.add_argument("--initial-threshold-quantile", type=float, default=0.995)
+    parser.add_argument(
+        "--initial-threshold-quantile", type=float, default=0.995
+    )
     parser.add_argument("--initial-threshold-robust-k", type=float, default=5.0)
-    parser.add_argument("--initial-threshold-gap-search-quantile", type=float, default=0.5)
-    parser.add_argument("--initial-threshold-gap-min-ratio", type=float, default=3.0)
-    parser.add_argument("--initial-threshold-gap-min-sigma", type=float, default=2.0)
+    parser.add_argument(
+        "--initial-threshold-gap-search-quantile", type=float, default=0.5
+    )
+    parser.add_argument(
+        "--initial-threshold-gap-min-ratio", type=float, default=3.0
+    )
+    parser.add_argument(
+        "--initial-threshold-gap-min-sigma", type=float, default=2.0
+    )
     parser.add_argument("--pseudo-count", type=int, default=32)
     parser.add_argument("--pseudo-brightness-delta", type=float, default=0.05)
     parser.add_argument("--pseudo-contrast-delta", type=float, default=0.05)
@@ -116,7 +134,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         raise KeyError(f"unknown training config keys: {unknown}")
     parser.set_defaults(**defaults)
     args = parser.parse_args(argv)
-    missing = [name for name in ("train_dir", "backbone", "output") if getattr(args, name) is None]
+    missing = [
+        name
+        for name in ("train_dir", "backbone", "output")
+        if getattr(args, name) is None
+    ]
     if missing:
         raise ValueError(
             "missing required training settings: " + ", ".join(missing)
@@ -145,13 +167,17 @@ def list_images(root: Path) -> list[Path]:
     )
 
 
-def select_supports(paths: list[Path], shots: int | None, seed: int) -> list[Path]:
+def select_supports(
+    paths: list[Path], shots: int | None, seed: int
+) -> list[Path]:
     if shots is None:
         return paths
     if shots <= 0:
         raise ValueError("--shots must be positive")
     if shots > len(paths):
-        raise ValueError(f"requested {shots} shots but only {len(paths)} images exist")
+        raise ValueError(
+            f"requested {shots} shots but only {len(paths)} images exist"
+        )
     rng = random.Random(seed)
     selected = rng.sample(paths, shots)
     return sorted(selected, key=lambda path: str(path).lower())
@@ -198,8 +224,13 @@ def extract_support_features(
         finally:
             for image in images:
                 image.close()
-        print(f"features {min(start + args.batch_size, len(paths))}/{len(paths)}", flush=True)
-    return np.concatenate(token_parts, axis=0), np.concatenate(saliency_parts, axis=0)
+        print(
+            f"features {min(start + args.batch_size, len(paths))}/{len(paths)}",
+            flush=True,
+        )
+    return np.concatenate(token_parts, axis=0), np.concatenate(
+        saliency_parts, axis=0
+    )
 
 
 def fit_global_pca(
@@ -210,7 +241,9 @@ def fit_global_pca(
 
     def feature_generator():
         for start in range(0, count, args.batch_size):
-            yield tokens[start : start + args.batch_size].reshape(-1, feature_dim)
+            yield tokens[start : start + args.batch_size].reshape(
+                -1, feature_dim
+            )
 
     model = PCAModel(k=args.pca_dim, ev=args.pca_ev, whiten=args.whiten)
     return model.fit(
@@ -254,7 +287,10 @@ def top_fraction_mean(value: np.ndarray, fraction: float = 0.01) -> float:
 def reverse_map_reference(model: BiCovSubspaceAD, tokens: np.ndarray) -> float:
     count = min(len(tokens), model.config.calibration_image_budget)
     indices = np.unique(np.linspace(0, len(tokens) - 1, count, dtype=np.int64))
-    values = [top_fraction_mean(model.score(tokens[index]).anomaly_map) for index in indices]
+    values = [
+        top_fraction_mean(model.score(tokens[index]).anomaly_map)
+        for index in indices
+    ]
     reference = float(np.quantile(values, model.config.normal_quantile))
     return max(reference, model.config.epsilon)
 
@@ -348,7 +384,8 @@ def compute_oof_decision_scores(
             tokens[held_out], pca, global_reference, reverse, anchor, args
         )
         global_ratios[held_out] = (
-            compute_global_scores(tokens[held_out], pca, args) / global_reference
+            compute_global_scores(tokens[held_out], pca, args)
+            / global_reference
         )
     return scores, global_ratios, method, len(splits)
 
@@ -376,7 +413,9 @@ def compute_oof_global_ratio_scores(
         reference = max(
             float(np.quantile(train_scores, reference_quantile)), 1.0e-6
         )
-        ratios[held_out] = compute_global_scores(tokens[held_out], pca, args) / reference
+        ratios[held_out] = (
+            compute_global_scores(tokens[held_out], pca, args) / reference
+        )
     return ratios, method, len(splits)
 
 
@@ -399,7 +438,9 @@ def gap_aware_initial_threshold(
     median, mad, robust_sigma = robust_score_stats(scores)
     probability = args.initial_threshold_quantile
     quantile_score = float(np.quantile(scores, probability))
-    robust_score = float(median + args.initial_threshold_robust_k * robust_sigma)
+    robust_score = float(
+        median + args.initial_threshold_robust_k * robust_sigma
+    )
     raw_threshold = min(quantile_score, robust_score)
     strategy = "min_quantile_robust"
     gap_details: dict[str, object] = {"detected": False}
@@ -407,7 +448,11 @@ def gap_aware_initial_threshold(
         gaps = np.diff(scores)
         start = min(
             max(
-                int(math.floor(len(gaps) * args.initial_threshold_gap_search_quantile)),
+                int(
+                    math.floor(
+                        len(gaps) * args.initial_threshold_gap_search_quantile
+                    )
+                ),
                 0,
             ),
             len(gaps) - 1,
@@ -419,7 +464,9 @@ def gap_aware_initial_threshold(
         ratio_ok = gap_size >= args.initial_threshold_gap_min_ratio * max(
             median_gap, np.finfo(np.float64).eps
         )
-        sigma_ok = gap_size >= args.initial_threshold_gap_min_sigma * robust_sigma
+        sigma_ok = (
+            gap_size >= args.initial_threshold_gap_min_sigma * robust_sigma
+        )
         detected = bool(ratio_ok and sigma_ok)
         gap_details = {
             "detected": detected,
@@ -436,28 +483,34 @@ def gap_aware_initial_threshold(
         gap_details["applied"] = False
         gap_details["policy"] = "v5_gap_interpolation_disabled"
     train_max = (
-        float(np.max(train_self_scores)) if np.asarray(train_self_scores).size else None
+        float(np.max(train_self_scores))
+        if np.asarray(train_self_scores).size
+        else None
     )
     threshold = raw_threshold
     if train_max is not None:
         threshold = max(threshold, train_max)
     threshold = min(threshold, float(scores[-1]))
-    return float(threshold), strategy, {
-        "score_count": int(scores.size),
-        "score_min": float(scores[0]),
-        "score_max": float(scores[-1]),
-        "score_median": median,
-        "score_mad": mad,
-        "score_robust_sigma": robust_sigma,
-        "quantile": probability,
-        "quantile_score": quantile_score,
-        "robust_k": args.initial_threshold_robust_k,
-        "robust_score": robust_score,
-        "raw_threshold": raw_threshold,
-        "train_self_max": train_max,
-        "gap": gap_details,
-        "scores": [float(value) for value in scores],
-    }
+    return (
+        float(threshold),
+        strategy,
+        {
+            "score_count": int(scores.size),
+            "score_min": float(scores[0]),
+            "score_max": float(scores[-1]),
+            "score_median": median,
+            "score_mad": mad,
+            "score_robust_sigma": robust_sigma,
+            "quantile": probability,
+            "quantile_score": quantile_score,
+            "robust_k": args.initial_threshold_robust_k,
+            "robust_score": robust_score,
+            "raw_threshold": raw_threshold,
+            "train_self_max": train_max,
+            "gap": gap_details,
+            "scores": [float(value) for value in scores],
+        },
+    )
 
 
 def generate_pseudo_ok_images(
@@ -483,7 +536,9 @@ def generate_pseudo_ok_images(
             array += np_rng.normal(
                 0.0, args.pseudo_noise_sigma, size=array.shape
             ).astype(np.float32)
-        image = Image.fromarray(np.clip(array, 0.0, 255.0).astype(np.uint8), "RGB")
+        image = Image.fromarray(
+            np.clip(array, 0.0, 255.0).astype(np.uint8), "RGB"
+        )
         if args.pseudo_blur_prob > 0.0 and rng.random() < args.pseudo_blur_prob:
             image = image.filter(ImageFilter.GaussianBlur(radius=0.35))
         images.append(image)
@@ -491,7 +546,9 @@ def generate_pseudo_ok_images(
 
 
 def extract_pseudo_tokens(
-    images: list[Image.Image], extractor: FeatureExtractor, args: argparse.Namespace
+    images: list[Image.Image],
+    extractor: FeatureExtractor,
+    args: argparse.Namespace,
 ) -> np.ndarray:
     token_parts: list[np.ndarray] = []
     layers = parse_layers(args.layers)
@@ -534,11 +591,16 @@ def production_initial_threshold(
         "minimum_support": args.initial_threshold_min_support,
     }
     if support_count < args.initial_threshold_min_support:
-        return 1.0, "production_insufficient_support_fallback_1.0", "insufficient", {
-            **common,
-            "method": "fixed_one_fallback",
-            "reason": "support_count_below_minimum",
-        }
+        return (
+            1.0,
+            "production_insufficient_support_fallback_1.0",
+            "insufficient",
+            {
+                **common,
+                "method": "fixed_one_fallback",
+                "reason": "support_count_below_minimum",
+            },
+        )
     if support_count >= args.initial_threshold_split:
         scores, global_ratios, method, fold_count = compute_oof_decision_scores(
             tokens, saliency, args, reference_quantile
@@ -546,23 +608,32 @@ def production_initial_threshold(
         threshold, strategy, details = gap_aware_initial_threshold(
             scores, train_self_scores, args
         )
-        return threshold, f"production_{method}_{strategy}", "oof_calibrated", {
-            **common,
-            "method": method,
-            "fold_count": fold_count,
-            "threshold_strategy": strategy,
-            "global_ratio_calibration": {
+        return (
+            threshold,
+            f"production_{method}_{strategy}",
+            "oof_calibrated",
+            {
+                **common,
                 "method": method,
                 "fold_count": fold_count,
-                "scores": [float(value) for value in np.sort(global_ratios)],
+                "threshold_strategy": strategy,
+                "global_ratio_calibration": {
+                    "method": method,
+                    "fold_count": fold_count,
+                    "scores": [
+                        float(value) for value in np.sort(global_ratios)
+                    ],
+                },
+                **details,
             },
-            **details,
-        }
+        )
 
     if pseudo_tokens is None:
         pseudo_images = generate_pseudo_ok_images(support_paths, args)
         try:
-            pseudo_tokens = extract_pseudo_tokens(pseudo_images, extractor, args)
+            pseudo_tokens = extract_pseudo_tokens(
+                pseudo_images, extractor, args
+            )
         finally:
             for image in pseudo_images:
                 image.close()
@@ -578,23 +649,28 @@ def production_initial_threshold(
     pseudo_quantile = float(np.quantile(pseudo_scores, probability))
     train_max = float(np.max(train_self_scores))
     threshold = max(pseudo_quantile, train_max)
-    return threshold, f"production_pseudo_ok_q{probability:.4f}", "provisional", {
-        **common,
-        "method": "pseudo_ok",
-        "pseudo_count": len(pseudo_scores),
-        "pseudo_quantile": probability,
-        "pseudo_quantile_score": pseudo_quantile,
-        "pseudo_score_min": float(np.min(pseudo_scores)),
-        "pseudo_score_max": float(np.max(pseudo_scores)),
-        "train_self_max": train_max,
-        "augmentation": {
-            "brightness_delta": args.pseudo_brightness_delta,
-            "contrast_delta": args.pseudo_contrast_delta,
-            "noise_sigma": args.pseudo_noise_sigma,
-            "blur_probability": args.pseudo_blur_prob,
+    return (
+        threshold,
+        f"production_pseudo_ok_q{probability:.4f}",
+        "provisional",
+        {
+            **common,
+            "method": "pseudo_ok",
+            "pseudo_count": len(pseudo_scores),
+            "pseudo_quantile": probability,
+            "pseudo_quantile_score": pseudo_quantile,
+            "pseudo_score_min": float(np.min(pseudo_scores)),
+            "pseudo_score_max": float(np.max(pseudo_scores)),
+            "train_self_max": train_max,
+            "augmentation": {
+                "brightness_delta": args.pseudo_brightness_delta,
+                "contrast_delta": args.pseudo_contrast_delta,
+                "noise_sigma": args.pseudo_noise_sigma,
+                "blur_probability": args.pseudo_blur_prob,
+            },
+            "scores": [float(value) for value in np.sort(pseudo_scores)],
         },
-        "scores": [float(value) for value in np.sort(pseudo_scores)],
-    }
+    )
 
 
 def production_subspacead_threshold(
@@ -620,11 +696,16 @@ def production_subspacead_threshold(
         "minimum_support": args.initial_threshold_min_support,
     }
     if support_count < args.initial_threshold_min_support:
-        return 1.0, "subspacead_insufficient_support_fallback_1.0", "insufficient", {
-            **common,
-            "method": "fixed_one_fallback",
-            "reason": "support_count_below_minimum",
-        }
+        return (
+            1.0,
+            "subspacead_insufficient_support_fallback_1.0",
+            "insufficient",
+            {
+                **common,
+                "method": "fixed_one_fallback",
+                "reason": "support_count_below_minimum",
+            },
+        )
     if support_count >= args.initial_threshold_split:
         if oof_calibration is None:
             ratios, method, fold_count = compute_oof_global_ratio_scores(
@@ -655,7 +736,9 @@ def production_subspacead_threshold(
     if owns_pseudo_images:
         pseudo_images = generate_pseudo_ok_images(support_paths, args)
         try:
-            pseudo_tokens = extract_pseudo_tokens(pseudo_images, extractor, args)
+            pseudo_tokens = extract_pseudo_tokens(
+                pseudo_images, extractor, args
+            )
         finally:
             for image in pseudo_images:
                 image.close()
@@ -696,84 +779,142 @@ def train_subspace_only(
     protocol: str,
 ) -> Path:
     """Keep the existing PCA, fold splits and global-ratio threshold rules."""
-    train_ratios = np.asarray(global_scores, dtype=np.float64) / global_reference
+    train_ratios = (
+        np.asarray(global_scores, dtype=np.float64) / global_reference
+    )
     if args.threshold_policy == "production_count_aware":
-        threshold, source, confidence, details = production_subspacead_threshold(
-            support_paths, tokens, extractor, pca_params, global_reference,
-            train_ratios, quantile, args,
+        threshold, source, confidence, details = (
+            production_subspacead_threshold(
+                support_paths,
+                tokens,
+                extractor,
+                pca_params,
+                global_reference,
+                train_ratios,
+                quantile,
+                args,
+            )
         )
     else:
         # This is the existing SubspaceAD policy for both non-production modes.
         threshold, source, confidence = (
-            1.0, "normalized_global_ratio_1.0", "research_baseline"
+            1.0,
+            "normalized_global_ratio_1.0",
+            "research_baseline",
         )
-        details = {"policy": "normalized_global_ratio", "score_field": "global_ratio",
-                   "support_count": len(support_paths)}
+        details = {
+            "policy": "normalized_global_ratio",
+            "score_field": "global_ratio",
+            "support_count": len(support_paths),
+        }
     if not np.isfinite(threshold) or threshold <= 0.0:
         raise ValueError(f"invalid SubspaceAD threshold: {threshold}")
     _, height, width, feature_dim = tokens.shape
     global_config = {
-        "model_ckpt": str(args.backbone.resolve()), "image_res": args.image_res,
-        "patch_size": None, "patch_overlap": 0.0, "agg_method": args.agg_method,
+        "model_ckpt": str(args.backbone.resolve()),
+        "image_res": args.image_res,
+        "patch_size": None,
+        "patch_overlap": 0.0,
+        "agg_method": args.agg_method,
         "layers": args.layers,
-        "grouped_layers": parse_grouped_layers(args.grouped_layers) if args.agg_method == "group" else None,
-        "docrop": args.docrop, "use_clahe": args.use_clahe,
-        "dino_saliency_layer": args.dino_saliency_layer, "bg_mask_method": None,
-        "mask_threshold_method": "percentile", "percentile_threshold": 0.15,
-        "score_method": args.score_method, "drop_k": args.drop_k,
-        "img_score_agg": args.image_score_aggregation, "use_specular_filter": False,
-        "specular_tau": 0.6, "pca_dim": args.pca_dim, "pca_ev": args.pca_ev,
-        "whiten": args.whiten, "k_shot": args.shots, "seed": args.seed,
+        "grouped_layers": parse_grouped_layers(args.grouped_layers)
+        if args.agg_method == "group"
+        else None,
+        "docrop": args.docrop,
+        "use_clahe": args.use_clahe,
+        "dino_saliency_layer": args.dino_saliency_layer,
+        "bg_mask_method": None,
+        "mask_threshold_method": "percentile",
+        "percentile_threshold": 0.15,
+        "score_method": args.score_method,
+        "drop_k": args.drop_k,
+        "img_score_agg": args.image_score_aggregation,
+        "use_specular_filter": False,
+        "specular_tau": 0.6,
+        "pca_dim": args.pca_dim,
+        "pca_ev": args.pca_ev,
+        "whiten": args.whiten,
+        "k_shot": args.shots,
+        "seed": args.seed,
         "threshold_policy": args.threshold_policy,
         "initial_threshold_split": args.initial_threshold_split,
         "initial_threshold_min_support": args.initial_threshold_min_support,
     }
     global_metadata = {
-        "feature_dim": feature_dim, "h_p": height, "w_p": width,
-        "train_count": len(support_paths), "train_paths": [str(p) for p in support_paths],
+        "feature_dim": feature_dim,
+        "h_p": height,
+        "w_p": width,
+        "train_count": len(support_paths),
+        "train_paths": [str(p) for p in support_paths],
         "threshold": global_reference,
         "threshold_source": f"normal_only_quantile_q{quantile:.4f}",
-        "threshold_stats": {"score_min": float(np.min(global_scores)),
-                            "score_mean": float(np.mean(global_scores)),
-                            "score_max": float(np.max(global_scores)),
-                            "score_count": int(global_scores.size)},
+        "threshold_stats": {
+            "score_min": float(np.min(global_scores)),
+            "score_mean": float(np.mean(global_scores)),
+            "score_max": float(np.max(global_scores)),
+            "score_count": int(global_scores.size),
+        },
     }
     output_root = args.output.resolve()
     global_path = save_artifact(
-        create_artifact(args.category, pca_params, global_config, global_metadata),
+        create_artifact(
+            args.category, pca_params, global_config, global_metadata
+        ),
         output_root / "artifacts" / "subspacead.pkl",
     )
     model_path = output_root / args.model_name
     if model_path.suffix.lower() != ".bicov":
         raise ValueError("--model-name must end with .bicov")
     pack_subspace_bundle(
-        global_path, model_path, subspacead_threshold=float(threshold),
-        threshold_source=source, threshold_metadata={"confidence": confidence, **details},
+        global_path,
+        model_path,
+        subspacead_threshold=float(threshold),
+        threshold_source=source,
+        threshold_metadata={"confidence": confidence, **details},
         protocol=protocol,
     )
     manifest = {
-        "release": "Global SubspaceAD / BiCov v2.3 PCA", "training_backend": "subspacead",
-        "skipped_heads": ["reverse", "anchor"], "protocol": protocol,
-        "normal_only_training": True, "train_root": str(args.train_dir.resolve()),
+        "release": "Global SubspaceAD / BiCov v2.3 PCA",
+        "training_backend": "subspacead",
+        "skipped_heads": ["reverse", "anchor"],
+        "protocol": protocol,
+        "normal_only_training": True,
+        "train_root": str(args.train_dir.resolve()),
         "support_count": len(support_paths),
-        "support_images": [{"path": str(p), "sha256": sha256(p)} for p in support_paths],
-        "backbone": str(args.backbone.resolve()), "grid_shape": [height, width],
-        "feature_dim": feature_dim, "global_reference": global_reference,
-        "reverse_map_reference": None, "decision_threshold": float(threshold),
-        "threshold_source": source, "threshold_confidence": confidence,
-        "initial_threshold": details, "subspacead_threshold": float(threshold),
-        "subspacead_threshold_source": source, "subspacead_threshold_confidence": confidence,
+        "support_images": [
+            {"path": str(p), "sha256": sha256(p)} for p in support_paths
+        ],
+        "backbone": str(args.backbone.resolve()),
+        "grid_shape": [height, width],
+        "feature_dim": feature_dim,
+        "global_reference": global_reference,
+        "reverse_map_reference": None,
+        "decision_threshold": float(threshold),
+        "threshold_source": source,
+        "threshold_confidence": confidence,
+        "initial_threshold": details,
+        "subspacead_threshold": float(threshold),
+        "subspacead_threshold_source": source,
+        "subspacead_threshold_confidence": confidence,
         "subspacead_initial_threshold": details,
-        "normal_quantile_threshold_diagnostic": float(np.quantile(train_ratios, quantile)),
-        "model": str(model_path), "model_sha256": sha256(model_path),
-        "arguments": {key: str(value) if isinstance(value, Path) else value
-                      for key, value in vars(args).items()},
+        "normal_quantile_threshold_diagnostic": float(
+            np.quantile(train_ratios, quantile)
+        ),
+        "model": str(model_path),
+        "model_sha256": sha256(model_path),
+        "arguments": {
+            key: str(value) if isinstance(value, Path) else value
+            for key, value in vars(args).items()
+        },
     }
     (output_root / "training_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print(f"saved SubspaceAD-only model: {model_path}", flush=True)
-    print(f"SubspaceAD global_ratio threshold: {threshold:.8f} ({source}; confidence={confidence})", flush=True)
+    print(
+        f"SubspaceAD global_ratio threshold: {threshold:.8f} ({source}; confidence={confidence})",
+        flush=True,
+    )
     return model_path
 
 
@@ -837,10 +978,20 @@ def train_with_args(
     global_reference = max(float(np.quantile(global_scores, quantile)), 1.0e-6)
 
     if getattr(args, "training_backend", "bicov_v2_3") == "subspacead":
-        print("SubspaceAD-only training: PCA/global_ratio; skipping Reverse/Anchor heads", flush=True)
+        print(
+            "SubspaceAD-only training: PCA/global_ratio; skipping Reverse/Anchor heads",
+            flush=True,
+        )
         return train_subspace_only(
-            args, support_paths, tokens, extractor, pca_params, global_scores,
-            global_reference, quantile, protocol,
+            args,
+            support_paths,
+            tokens,
+            extractor,
+            pca_params,
+            global_scores,
+            global_reference,
+            quantile,
+            protocol,
         )
 
     print("fitting Reverse Coverage", flush=True)
@@ -849,7 +1000,9 @@ def train_with_args(
     map_reference = reverse_map_reference(reverse_model, tokens)
 
     print("fitting Anchor Confirmation", flush=True)
-    anchor_model = AnchorConfirmedBiCovV2(AnchorConfirmedConfig()).fit(tokens, saliency)
+    anchor_model = AnchorConfirmedBiCovV2(AnchorConfirmedConfig()).fit(
+        tokens, saliency
+    )
 
     normal_decision_scores = score_decision_tokens(
         tokens,
@@ -863,12 +1016,15 @@ def train_with_args(
     shared_pseudo_tokens: np.ndarray | None = None
     if (
         args.threshold_policy == "production_count_aware"
-        and args.initial_threshold_min_support <= len(support_paths)
+        and args.initial_threshold_min_support
+        <= len(support_paths)
         < args.initial_threshold_split
     ):
         pseudo_images = generate_pseudo_ok_images(support_paths, args)
         try:
-            shared_pseudo_tokens = extract_pseudo_tokens(pseudo_images, extractor, args)
+            shared_pseudo_tokens = extract_pseudo_tokens(
+                pseudo_images, extractor, args
+            )
         finally:
             for image in pseudo_images:
                 image.close()
@@ -921,7 +1077,9 @@ def train_with_args(
     if not np.isfinite(decision_threshold) or decision_threshold <= 0.0:
         raise ValueError(f"invalid decision threshold: {decision_threshold}")
 
-    train_global_ratios = np.asarray(global_scores, dtype=np.float64) / global_reference
+    train_global_ratios = (
+        np.asarray(global_scores, dtype=np.float64) / global_reference
+    )
     if args.threshold_policy == "production_count_aware":
         (
             subspacead_threshold,
@@ -950,7 +1108,9 @@ def train_with_args(
             "support_count": len(support_paths),
         }
     if not np.isfinite(subspacead_threshold) or subspacead_threshold <= 0.0:
-        raise ValueError(f"invalid SubspaceAD threshold: {subspacead_threshold}")
+        raise ValueError(
+            f"invalid SubspaceAD threshold: {subspacead_threshold}"
+        )
 
     global_config = {
         "model_ckpt": str(backbone),
@@ -1002,7 +1162,9 @@ def train_with_args(
     global_artifact = create_artifact(
         args.category, pca_params, global_config, global_metadata
     )
-    global_path = save_artifact(global_artifact, artifact_root / "subspacead.pkl")
+    global_path = save_artifact(
+        global_artifact, artifact_root / "subspacead.pkl"
+    )
     reverse_path = artifact_root / "reverse_coverage.npz"
     reverse_model.save(reverse_path)
     anchor_path = artifact_root / "anchor_confirmation.npz"
@@ -1016,7 +1178,8 @@ def train_with_args(
         "support_count": len(support_paths),
     }
     anchor_metadata_path.write_text(
-        json.dumps(anchor_metadata, indent=2, ensure_ascii=False), encoding="utf-8"
+        json.dumps(anchor_metadata, indent=2, ensure_ascii=False),
+        encoding="utf-8",
     )
 
     model_path = output_root / args.model_name
@@ -1049,7 +1212,8 @@ def train_with_args(
         "train_root": str(train_root),
         "support_count": len(support_paths),
         "support_images": [
-            {"path": str(path), "sha256": sha256(path)} for path in support_paths
+            {"path": str(path), "sha256": sha256(path)}
+            for path in support_paths
         ],
         "backbone": str(backbone),
         "grid_shape": [grid_height, grid_width],

@@ -19,7 +19,6 @@ from production_ingest import (
     safe_part,
 )
 
-
 DATE_PATTERNS = ("%Y%m%d", "%Y-%m-%d")
 UUID_RE = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
@@ -51,14 +50,18 @@ def product_config_generation_settings(
         ("generate_integration_config", generate_integration),
     ):
         if not isinstance(value, bool):
-            raise TypeError(f"product_config_generation.{field} must be true or false")
+            raise TypeError(
+                f"product_config_generation.{field} must be true or false"
+            )
     base = config_path.resolve().parent
     return {
         "enabled": enabled,
         "overwrite_existing": overwrite,
         "generate_integration_config": generate_integration,
         "workspace_root": _configured_path(
-            config_path, section.get("workspace_root"), base / "product_workspaces"
+            config_path,
+            section.get("workspace_root"),
+            base / "product_workspaces",
         ),
         "config_root": _configured_path(
             config_path, section.get("config_root"), base / "configs"
@@ -75,8 +78,6 @@ def generated_product_config(
     *,
     product: str,
     workspace: Path,
-    config_path: Path,
-    integration_config_path: Path | None,
     capture_channels: tuple[str, ...],
     cad_files: list[Path],
     source_template: Path,
@@ -93,7 +94,9 @@ def generated_product_config(
         raise TypeError("paths must be a JSON object")
     runtime = workspace / "runtime"
     if generated.get("ng_monitor", {}).get("enabled"):
-        generated["ng_monitor"]["output_root"] = str((runtime / "ng_monitor").resolve())
+        generated["ng_monitor"]["output_root"] = str(
+            (runtime / "ng_monitor").resolve()
+        )
     paths.update(
         {
             "train_root": str(workspace / "train"),
@@ -118,6 +121,7 @@ def generated_product_config(
     if not isinstance(integration, dict):
         raise TypeError("integration must be a JSON object")
     from standalone_mode import disable_autofinetune
+
     disable_autofinetune(generated)
     generated["_generated_product_config"] = {
         "source_template": str(source_template.resolve()),
@@ -152,9 +156,7 @@ def generated_integration_config(
     return generated
 
 
-def load_integration_template(
-    source_config: Path, raw: dict[str, Any]
-) -> dict[str, Any] | None:
+def load_integration_template() -> dict[str, Any] | None:
     # No AutoFinetune filesystem dependency in standalone v8.
     return None
 
@@ -169,7 +171,8 @@ def materialize_json(
         return "planned_overwrite" if existed else "planned_create"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
     )
     return "overwritten" if existed else "created"
 
@@ -189,7 +192,9 @@ def discover_date_roots(input_root: Path) -> list[tuple[str, Path]]:
         return [(direct, input_root.resolve())]
     dates = [
         (date, path.resolve())
-        for path in sorted(item for item in input_root.iterdir() if item.is_dir())
+        for path in sorted(
+            item for item in input_root.iterdir() if item.is_dir()
+        )
         for date in [normalized_date(path.name)]
         if date
     ]
@@ -202,9 +207,13 @@ def discover_date_roots(input_root: Path) -> list[tuple[str, Path]]:
 
 def panel_directories(product_root: Path) -> list[Path]:
     panels: list[Path] = []
-    for path in sorted(item for item in product_root.iterdir() if item.is_dir()):
+    for path in sorted(
+        item for item in product_root.iterdir() if item.is_dir()
+    ):
         has_direct_xml = any(item.is_file() for item in path.glob("*.xml"))
-        if contains_images(path) and (has_direct_xml or UUID_RE.fullmatch(path.name)):
+        if contains_images(path) and (
+            has_direct_xml or UUID_RE.fullmatch(path.name)
+        ):
             panels.append(path.resolve())
     return panels
 
@@ -220,7 +229,9 @@ def discover_product_roots(
             return
         panels = panel_directories(path)
         if panels:
-            products.append((path.name, path.resolve(), len(panels), trusted_ok))
+            products.append(
+                (path.name, path.resolve(), len(panels), trusted_ok)
+            )
 
     for path in sorted(item for item in date_root.iterdir() if item.is_dir()):
         if path.name.casefold() in {"ok", "pass", "good", "normal"}:
@@ -234,12 +245,16 @@ def discover_product_roots(
         add_product(path, False)
     if not products:
         suffix = f" matching {product_filter!r}" if product_filter else ""
-        raise RuntimeError(f"no product/Panel image folders found under {date_root}{suffix}")
+        raise RuntimeError(
+            f"no product/Panel image folders found under {date_root}{suffix}"
+        )
     return products
 
 
 def cad_board_name(path: Path) -> str:
-    for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines()[:20]:
+    for line in path.read_text(
+        encoding="utf-8-sig", errors="replace"
+    ).splitlines()[:20]:
         match = BOARD_NAME_RE.match(line)
         if match:
             return match.group(1).strip()
@@ -248,7 +263,10 @@ def cad_board_name(path: Path) -> str:
 
 def cad_candidates(input_root: Path, configured: list[str]) -> list[Path]:
     candidates: list[Path] = []
-    for path in [*(Path(value) for value in configured), *input_root.rglob("*.hlcad")]:
+    for path in [
+        *(Path(value) for value in configured),
+        *input_root.rglob("*.hlcad"),
+    ]:
         resolved = path.resolve()
         if resolved.is_file() and resolved not in candidates:
             candidates.append(resolved)
@@ -269,7 +287,9 @@ def select_product_cad(
         or path.stem.casefold() == product.casefold()
     ]
     if len(matches) > 1:
-        raise RuntimeError(f"multiple CAD files match product {product!r}: {matches}")
+        raise RuntimeError(
+            f"multiple CAD files match product {product!r}: {matches}"
+        )
     if not matches and len(candidates) == 1 and (required or prefer_single):
         return [candidates[0].resolve()]
     if not matches and required:
@@ -290,7 +310,9 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="prepared training root; defaults to paths.train_root",
     )
-    parser.add_argument("--product", default="", help="optional exact product folder filter")
+    parser.add_argument(
+        "--product", default="", help="optional exact product folder filter"
+    )
     parser.add_argument("--component", action="append")
     parser.add_argument(
         "--cad",
@@ -307,10 +329,12 @@ def main() -> None:
     args = parse_args()
     production = load_production_config(args.config)
     source_template = args.config.resolve()
-    generation = product_config_generation_settings(source_template, production.raw)
+    generation = product_config_generation_settings(
+        source_template, production.raw
+    )
     if generation["enabled"] and args.output is not None:
         generation["workspace_root"] = args.output.resolve()
-    integration_template = load_integration_template(source_template, production.raw)
+    integration_template = load_integration_template()
     if (
         generation["enabled"]
         and generation["generate_integration_config"]
@@ -345,9 +369,12 @@ def main() -> None:
     batches: list[dict[str, Any]] = []
     prepared_products: dict[str, dict[str, Any]] = {}
     for date, date_root in discover_date_roots(input_root):
-        for product, product_root, panel_count, trusted_ok in discover_product_roots(
-            date_root, args.product
-        ):
+        for (
+            product,
+            product_root,
+            panel_count,
+            trusted_ok,
+        ) in discover_product_roots(date_root, args.product):
             trusted_ok = trusted_ok or bool(
                 import_settings.get("assume_input_is_ok", False)
             )
@@ -358,10 +385,7 @@ def main() -> None:
                 prefer_single=product_name_source == "cad",
             )
             canonical_product = product
-            if (
-                product_name_source == "cad"
-                and selected_cad
-            ):
+            if product_name_source == "cad" and selected_cad:
                 canonical_product = cad_board_name(selected_cad[0]) or product
             batch_output_root = (
                 product_workspace(generation, canonical_product) / "train"
@@ -429,7 +453,9 @@ def main() -> None:
                     "excluded_known_non_ok": result.summary.get(
                         "excluded_known_non_ok", {}
                     ),
-                    "unresolved_images": result.summary.get("unresolved_images", 0),
+                    "unresolved_images": result.summary.get(
+                        "unresolved_images", 0
+                    ),
                     "trusted_ok_batch": trusted_ok,
                     "training_layout": result.summary.get(
                         "training_layout", "component_source_date_v2"
@@ -464,8 +490,6 @@ def main() -> None:
                 production.raw,
                 product=product,
                 workspace=workspace,
-                config_path=config_path,
-                integration_config_path=integration_path,
                 capture_channels=details["capture_channels"],
                 cad_files=details["cad_files"],
                 source_template=source_template,
@@ -477,7 +501,10 @@ def main() -> None:
                 dry_run=args.dry_run,
             )
             integration_status = "disabled"
-            if integration_path is not None and integration_template is not None:
+            if (
+                integration_path is not None
+                and integration_template is not None
+            ):
                 integration_payload = generated_integration_config(
                     integration_template,
                     workspace=workspace,
@@ -511,8 +538,12 @@ def main() -> None:
         "output_root": str(output_root),
         "batch_count": len(batches),
         "total_components": sum(int(row["components"]) for row in batches),
-        "total_training_images": sum(int(row["training_images"]) for row in batches),
-        "manifests": [row["manifest_path"] for row in batches if row["manifest_path"]],
+        "total_training_images": sum(
+            int(row["training_images"]) for row in batches
+        ),
+        "manifests": [
+            row["manifest_path"] for row in batches if row["manifest_path"]
+        ],
         "product_config_generation_enabled": bool(generation["enabled"]),
         "generated_product_configs": generated_configs,
         "batches": batches,
@@ -525,7 +556,11 @@ def main() -> None:
             else output_root
         )
         summary_root.mkdir(parents=True, exist_ok=True)
-        run_id = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:8]
+        run_id = (
+            datetime.now().strftime("%Y%m%d_%H%M%S")
+            + "_"
+            + uuid.uuid4().hex[:8]
+        )
         summary_path = summary_root / f"training_package_summary_{run_id}.json"
         summary_path.write_text(
             json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"

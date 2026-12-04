@@ -14,7 +14,9 @@ from bicov_subspacead.io_utils import load_token_npz
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Fit BiCov-SubspaceAD normal bank")
+    parser = argparse.ArgumentParser(
+        description="Fit BiCov-SubspaceAD normal bank"
+    )
     parser.add_argument("--support-npz", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
@@ -33,4 +35,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

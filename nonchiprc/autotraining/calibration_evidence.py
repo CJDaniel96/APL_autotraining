@@ -1,12 +1,18 @@
 """Shared calibration eligibility without model or GPU imports."""
+
 from __future__ import annotations
 import json
 import math
 from pathlib import Path
 from typing import Any
 
+
 def held_out_rows(
-    rows: list[dict[str, Any]], version: dict[str, Any], registry: Path, *, exclude_training: bool = True,
+    rows: list[dict[str, Any]],
+    version: dict[str, Any],
+    registry: Path,
+    *,
+    exclude_training: bool = True,
 ) -> tuple[list[dict[str, Any]], int, str]:
     """Exclude training hashes, duplicate copies and conflicting labels.
 
@@ -56,4 +62,3 @@ def held_out_rows(
             return [], excluded, "same_model_image_score_conflict"
         retained.append(copies[0])
     return retained, excluded, ""
-

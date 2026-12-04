@@ -15,7 +15,6 @@ from PIL import Image
 from patchcore_runtime import PatchCoreRuntime
 from production_registry import sha256_file
 
-
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 
 
@@ -34,7 +33,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--heatmap-alpha-max", type=float, default=0.75)
     parser.add_argument("--heatmap-show-threshold", type=float, default=0.75)
     parser.add_argument("--no-recursive", action="store_true")
-    parser.add_argument("--trust-registry-model", action="store_true", required=True)
+    parser.add_argument(
+        "--trust-registry-model", action="store_true", required=True
+    )
     parser.add_argument(
         "--save-inference-visuals",
         action=argparse.BooleanOptionalAction,
@@ -46,7 +47,9 @@ def parse_args() -> argparse.Namespace:
 
 def list_images(path: Path, recursive: bool) -> list[Path]:
     if path.is_file():
-        return [path.resolve()] if path.suffix.lower() in IMAGE_EXTENSIONS else []
+        return (
+            [path.resolve()] if path.suffix.lower() in IMAGE_EXTENSIONS else []
+        )
     iterator = path.rglob("*") if recursive else path.glob("*")
     return sorted(
         item.resolve()
@@ -108,7 +111,9 @@ def main() -> None:
     args = parse_args()
     if args.threshold <= 0.0 or not np.isfinite(args.threshold):
         raise ValueError("--threshold must be finite and positive")
-    image_paths = list_images(args.input.resolve(), recursive=not args.no_recursive)
+    image_paths = list_images(
+        args.input.resolve(), recursive=not args.no_recursive
+    )
     if not image_paths:
         raise RuntimeError(f"no images found: {args.input}")
     output = args.output.resolve()
@@ -148,7 +153,9 @@ def main() -> None:
                 "decision_threshold": args.threshold,
                 "decision": decision,
                 "is_anomaly": decision == "NG",
-                "raw_map_path": str(raw_map_path) if args.save_inference_visuals else "",
+                "raw_map_path": str(raw_map_path)
+                if args.save_inference_visuals
+                else "",
                 "heatmap_path": "",
                 "overlay_path": "",
             }

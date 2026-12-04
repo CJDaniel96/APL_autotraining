@@ -28,7 +28,6 @@ from production_registry import (
     safe_name,
 )
 
-
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 
 
@@ -49,7 +48,9 @@ def _selected(value: str, filters: list[str] | None) -> bool:
         return True
     selected = {item.casefold() for item in filters}
     value_key = value.casefold()
-    physical_component = value_key.rsplit("__", 1)[0] if "__" in value_key else value_key
+    physical_component = (
+        value_key.rsplit("__", 1)[0] if "__" in value_key else value_key
+    )
     return value_key in selected or physical_component in selected
 
 
@@ -67,7 +68,9 @@ def filter_units_by_capture_channels(
             kept.append(unit)
             continue
         component_key = unit.component.casefold()
-        channel = component_key.rsplit("__", 1)[-1] if "__" in component_key else ""
+        channel = (
+            component_key.rsplit("__", 1)[-1] if "__" in component_key else ""
+        )
         if channel in channels:
             kept.append(unit)
             continue
@@ -119,7 +122,9 @@ def discover_units(
             return
         image_count = count_images(ok_dir)
         if image_count == 0:
-            warnings.append(f"{component_dir.name}: OK folder contains no images")
+            warnings.append(
+                f"{component_dir.name}: OK folder contains no images"
+            )
             return
         units.append(
             TrainingUnit(
@@ -176,9 +181,13 @@ def parse_args() -> argparse.Namespace:
         help="LOO/OOF starts at this image count (JSON training value, default: 8)",
     )
     parser.add_argument("--initial-threshold-min-support", type=int, default=1)
-    parser.add_argument("--initial-threshold-loo-max-count", type=int, default=30)
+    parser.add_argument(
+        "--initial-threshold-loo-max-count", type=int, default=30
+    )
     parser.add_argument("--initial-threshold-oof-folds", type=int, default=5)
-    parser.add_argument("--initial-threshold-quantile", type=float, default=0.995)
+    parser.add_argument(
+        "--initial-threshold-quantile", type=float, default=0.995
+    )
     parser.add_argument("--pseudo-count", type=int, default=32)
     parser.add_argument("--continue-on-error", action="store_true")
     parser.add_argument(
@@ -215,7 +224,9 @@ def resolve_inputs(args: argparse.Namespace):
         output = production.model_root
         backbone = production.backbone
         product = production.product
-        backend_override = single_component_backend_override(args.backend, args.component)
+        backend_override = single_component_backend_override(
+            args.backend, args.component
+        )
         backend_for = (
             (lambda _component: backend_override)
             if backend_override is not None
@@ -229,7 +240,8 @@ def resolve_inputs(args: argparse.Namespace):
         ]
         if missing:
             raise ValueError(
-                "pass --config or provide: " + ", ".join(f"--{name}" for name in missing)
+                "pass --config or provide: "
+                + ", ".join(f"--{name}" for name in missing)
             )
         source = args.source.resolve()
         output = args.output.resolve()
@@ -237,7 +249,13 @@ def resolve_inputs(args: argparse.Namespace):
         product = str(args.product).strip()
         selected_backend = canonical_backend(args.backend or "bicov_v2_3")
         backend_for = lambda _component: selected_backend
-    return source.resolve(), output.resolve(), backbone.resolve(), product, backend_for
+    return (
+        source.resolve(),
+        output.resolve(),
+        backbone.resolve(),
+        product,
+        backend_for,
+    )
 
 
 def resolve_initial_threshold_split(args: argparse.Namespace) -> int:
@@ -245,7 +263,11 @@ def resolve_initial_threshold_split(args: argparse.Namespace) -> int:
         split = args.initial_threshold_split
     elif args.config is not None:
         production = load_production_config(args.config)
-        split = int((production.raw.get("training") or {}).get("initial_threshold_split", 8))
+        split = int(
+            (production.raw.get("training") or {}).get(
+                "initial_threshold_split", 8
+            )
+        )
     else:
         split = 8
     if split < 2:
@@ -258,9 +280,13 @@ def main() -> None:
     args.initial_threshold_split = resolve_initial_threshold_split(args)
     release_root = Path(__file__).resolve().parent
     source, output, backbone, product, backend_for = resolve_inputs(args)
-    production = load_production_config(args.config) if args.config is not None else None
+    production = (
+        load_production_config(args.config) if args.config is not None else None
+    )
     keep_training_artifacts = (
-        production.storage["keep_training_artifacts"] if production is not None else True
+        production.storage["keep_training_artifacts"]
+        if production is not None
+        else True
     )
     if not source.is_dir():
         raise NotADirectoryError(source)
@@ -275,8 +301,13 @@ def main() -> None:
     for warning in warnings:
         print(f"WARNING: {warning}", flush=True)
     if not units:
-        raise RuntimeError("no model units found; expected train/component/OK/images")
-    if any(unit.backend != "patchcore" for unit in units) and not backbone.exists():
+        raise RuntimeError(
+            "no model units found; expected train/component/OK/images"
+        )
+    if (
+        any(unit.backend != "patchcore" for unit in units)
+        and not backbone.exists()
+    ):
         raise FileNotFoundError(backbone)
 
     plan = [
@@ -286,14 +317,26 @@ def main() -> None:
             "ok_dir": str(unit.ok_dir),
             "ok_count": count_images(unit.ok_dir),
             "adapter_status": (
-                "ready" if unit.backend in EXECUTABLE_TRAINING_BACKENDS else "not_implemented"
+                "ready"
+                if unit.backend in EXECUTABLE_TRAINING_BACKENDS
+                else "not_implemented"
             ),
         }
         for unit in units
     ]
-    print(json.dumps({"training_plan": plan, "warnings": warnings}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {"training_plan": plan, "warnings": warnings},
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     unsupported = sorted(
-        {unit.backend for unit in units if unit.backend not in EXECUTABLE_TRAINING_BACKENDS}
+        {
+            unit.backend
+            for unit in units
+            if unit.backend not in EXECUTABLE_TRAINING_BACKENDS
+        }
     )
     if unsupported and not args.dry_run:
         raise RuntimeError(
@@ -312,7 +355,9 @@ def main() -> None:
 
     output.mkdir(parents=True, exist_ok=True)
     (output / "training_plan.json").write_text(
-        json.dumps({"product": product, "units": plan}, ensure_ascii=False, indent=2),
+        json.dumps(
+            {"product": product, "units": plan}, ensure_ascii=False, indent=2
+        ),
         encoding="utf-8",
     )
     registry_path = output / "model_registry.json"
@@ -372,7 +417,9 @@ def main() -> None:
         try:
             subprocess.run(command, cwd=release_root, check=True)
             if is_patchcore:
-                manifest = json.loads(training_manifest.read_text(encoding="utf-8"))
+                manifest = json.loads(
+                    training_manifest.read_text(encoding="utf-8")
+                )
                 register_patchcore_model(
                     registry_path,
                     model_path,
@@ -405,11 +452,17 @@ def main() -> None:
                         flush=True,
                     )
         except Exception as exc:
-            failure = f"{identity} / {unit.backend}: {type(exc).__name__}: {exc}"
+            failure = (
+                f"{identity} / {unit.backend}: {type(exc).__name__}: {exc}"
+            )
             failures.append(failure)
             (run_root / "FAILED.json").write_text(
                 json.dumps(
-                    {"identity": identity, "backend": unit.backend, "error": failure},
+                    {
+                        "identity": identity,
+                        "backend": unit.backend,
+                        "error": failure,
+                    },
                     ensure_ascii=False,
                     indent=2,
                 ),

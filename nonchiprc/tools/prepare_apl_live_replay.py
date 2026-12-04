@@ -1,4 +1,5 @@
 """Prepare XML + original MAP images for manual live-style delivery; no model work."""
+
 from collections import defaultdict
 import csv
 import json
@@ -38,7 +39,9 @@ def prepare():
     output.mkdir(parents=True, exist_ok=True)
     cutoff = load(ROOT / 'config/apl_test.json')['holdout_start']
     schedule = load(base / 'replay/schedule.json')['records']
-    with (base / 'manifests/replay.csv').open(encoding='utf-8-sig', newline='') as stream:
+    with (base / 'manifests/replay.csv').open(
+        encoding='utf-8-sig', newline=''
+    ) as stream:
         rows = list(csv.DictReader(stream))
     groups = defaultdict(list)
     for row in rows:
@@ -53,7 +56,9 @@ def prepare():
         if token in captures:
             raise ValueError('Duplicate original capture token')
         captures[token] = items
-    days = defaultdict(lambda: dict(aoi_xml=0, raw_images=0, raw_bytes=0, rs_xml=0))
+    days = defaultdict(
+        lambda: dict(aoi_xml=0, raw_images=0, raw_bytes=0, rs_xml=0)
+    )
     image_manifest = []
     new_schedule = []
     withheld = []
@@ -77,16 +82,29 @@ def prepare():
                 light = relative.stem.rsplit('_', 1)[-1].lower()
                 key = (comp.attrib['CompName'], light)
                 if key not in lookup:
-                    raise ValueError('Unexpected image entered the selected replay scope')
+                    raise ValueError(
+                        'Unexpected image entered the selected replay scope'
+                    )
                 row = lookup[key]
                 original = Path(row['source_image'])
                 if image_key(original) != relative:
-                    raise ValueError('Original image does not match its XML MAP path')
+                    raise ValueError(
+                        'Original image does not match its XML MAP path'
+                    )
                 target = package / 'MAP' / relative
                 checksum = verified_copy(original, target)
-                image_manifest.append(dict(product=row['product'], component=row['component'],
-                    light=light, capture_time=row['capture_time'], source=str(original),
-                    path=str(target), sha256=checksum, frozen_crop=row['prepared_image']))
+                image_manifest.append(
+                    dict(
+                        product=row['product'],
+                        component=row['component'],
+                        light=light,
+                        capture_time=row['capture_time'],
+                        source=str(original),
+                        path=str(target),
+                        sha256=checksum,
+                        frozen_crop=row['prepared_image'],
+                    )
+                )
                 referenced.add(key)
                 days[day]['raw_images'] += 1
                 days[day]['raw_bytes'] += original.stat().st_size
@@ -99,12 +117,15 @@ def prepare():
                 node.attrib.pop(key, None)
         destination = package / 'XML' / (token + '.xml')
         destination.parent.mkdir(parents=True, exist_ok=True)
-        payload = ET.tostring(tree.getroot(), encoding='utf-8', xml_declaration=True)
+        payload = ET.tostring(
+            tree.getroot(), encoding='utf-8', xml_declaration=True
+        )
         if destination.exists() and destination.read_bytes() != payload:
             raise ValueError('Existing live XML differs; refusing to overwrite')
         if not destination.exists():
             temporary = destination.with_suffix('.xml.tmp')
-            temporary.write_bytes(payload); temporary.replace(destination)
+            temporary.write_bytes(payload)
+            temporary.replace(destination)
         days[day]['aoi_xml'] += 1
         review_day = event['confirm_time'][:10]
         review = None
@@ -113,23 +134,56 @@ def prepare():
             verified_copy(event['rs'], review, event['rs_sha256'])
             days[review_day]['rs_xml'] += 1
         else:
-            withheld.append(dict(capture=token, confirm_time=event['confirm_time'], reason='CONFIRMED_AFTER_FREEZE'))
-        new_schedule.append(dict(event, aoi=str(destination), aoi_sha256=sha(destination),
-                                 package=str(package), rs=str(review) if review else None,
-                                 rs_sha256=sha(review) if review else None))
+            withheld.append(
+                dict(
+                    capture=token,
+                    confirm_time=event['confirm_time'],
+                    reason='CONFIRMED_AFTER_FREEZE',
+                )
+            )
+        new_schedule.append(
+            dict(
+                event,
+                aoi=str(destination),
+                aoi_sha256=sha(destination),
+                package=str(package),
+                rs=str(review) if review else None,
+                rs_sha256=sha(review) if review else None,
+            )
+        )
         if index % 500 == 0 or index == len(schedule):
-            print(f'LIVE DATA {index}/{len(schedule)} XML; {len(image_manifest)} original images', flush=True)
+            print(
+                f'LIVE DATA {index}/{len(schedule)} XML; {len(image_manifest)} original images',
+                flush=True,
+            )
     atomic(output / 'images.json', dict(images=image_manifest))
     atomic(output / 'schedule.json', dict(records=new_schedule))
-    result = dict(status='READY', image_mode='raw', source_fingerprint=prepared['fingerprint'],
-                  original_images=len(image_manifest), aoi_xml=len(new_schedule),
-                  rs_xml=sum(r['rs_xml'] for r in days.values()), withheld_reviews=withheld,
-                  days=dict(sorted(days.items())), root=str(output),
-                  note='Copy original MAP images before capture XML; no training/inference/update was run.')
+    result = dict(
+        status='READY',
+        image_mode='raw',
+        source_fingerprint=prepared['fingerprint'],
+        original_images=len(image_manifest),
+        aoi_xml=len(new_schedule),
+        rs_xml=sum(r['rs_xml'] for r in days.values()),
+        withheld_reviews=withheld,
+        days=dict(sorted(days.items())),
+        root=str(output),
+        note='Copy original MAP images before capture XML; no training/inference/update was run.',
+    )
     atomic(output / 'READY.json', result)
     return result
 
 
 if __name__ == '__main__':
     result = prepare()
-    print(json.dumps({k: v for k, v in result.items() if k not in {'days', 'withheld_reviews'}}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {
+                k: v
+                for k, v in result.items()
+                if k not in {'days', 'withheld_reviews'}
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )

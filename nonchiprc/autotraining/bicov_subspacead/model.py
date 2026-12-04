@@ -47,9 +47,13 @@ class BiCovSubspaceAD:
     ) -> "BiCovSubspaceAD":
         self.bank = fit_prototype_bank(normal_tokens, self.config)
         if normal_global_scores is not None:
-            scores = np.asarray(normal_global_scores, dtype=np.float32).reshape(-1)
+            scores = np.asarray(normal_global_scores, dtype=np.float32).reshape(
+                -1
+            )
             if scores.size == 0 or not np.all(np.isfinite(scores)):
-                raise ValueError("normal_global_scores must be finite and non-empty")
+                raise ValueError(
+                    "normal_global_scores must be finite and non-empty"
+                )
             self.global_reference = max(
                 float(np.quantile(scores, self.config.normal_quantile)),
                 self.config.epsilon,
@@ -71,7 +75,9 @@ class BiCovSubspaceAD:
         global_ratio = max(float(global_ratio), 0.0)
         reverse_excess = max(float(reverse_ratio) - 1.0, 0.0)
         gate = np.exp(-global_ratio / self.config.rescue_gate_temperature)
-        return float(global_ratio + self.config.rescue_gain * gate * reverse_excess)
+        return float(
+            global_ratio + self.config.rescue_gain * gate * reverse_excess
+        )
 
     def score(
         self,
@@ -134,4 +140,3 @@ class BiCovSubspaceAD:
         from .artifact import load_model
 
         return load_model(path)
-

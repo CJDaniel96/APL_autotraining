@@ -60,10 +60,11 @@ def main() -> None:
         maps = np.stack([result.anomaly_map for result in results], axis=0)
         output_maps = Path(args.output_maps)
         output_maps.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(output_maps, maps=maps, paths=np.asarray(paths, dtype=np.str_))
+        np.savez_compressed(
+            output_maps, maps=maps, paths=np.asarray(paths, dtype=np.str_)
+        )
     print(f"wrote {len(results)} results to {destination}")
 
 
 if __name__ == "__main__":
     main()
-

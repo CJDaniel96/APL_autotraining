@@ -8,7 +8,9 @@ import numpy as np
 
 try:
     from scipy.optimize import linear_sum_assignment
-except ImportError as exc:  # pragma: no cover - exercised only on incomplete envs
+except (
+    ImportError
+) as exc:  # pragma: no cover - exercised only on incomplete envs
     linear_sum_assignment = None
     _SCIPY_IMPORT_ERROR = exc
 else:
@@ -46,10 +48,10 @@ def build_cost_matrix(
     query_tokens = l2_normalize(query_tokens)
     feature_cost = np.clip(1.0 - prototypes @ query_tokens.T, 0.0, 2.0)
 
-    delta = (
-        prototype_positions[:, None, :] - query_positions[None, :, :]
+    delta = prototype_positions[:, None, :] - query_positions[None, :, :]
+    denominator = (
+        prototype_position_variances[:, None, :] + position_variance_floor
     )
-    denominator = prototype_position_variances[:, None, :] + position_variance_floor
     spatial_cost = np.mean(np.square(delta) / denominator, axis=-1)
     spatial_cost = np.clip(spatial_cost, 0.0, max_spatial_cost)
     return (feature_cost + position_weight * spatial_cost).astype(np.float32)
@@ -76,7 +78,9 @@ def one_to_one_match(
     if weights.shape[0] != cost.shape[0]:
         raise ValueError("requiredness length must equal K")
     if cost.shape[0] > cost.shape[1]:
-        raise ValueError("query must contain at least as many tokens as prototypes")
+        raise ValueError(
+            "query must contain at least as many tokens as prototypes"
+        )
 
     # All prototypes are assigned. Weighting only resolves competition for the
     # same query patch in favour of prototypes that recur across normal images.
@@ -97,11 +101,14 @@ def scatter_expected_evidence(
     """Scatter missing evidence onto the expected component locations."""
     output = np.zeros((height, width), dtype=np.float32)
     counts = np.zeros((height, width), dtype=np.float32)
-    y = np.rint((prototype_positions[:, 0] + 1.0) * 0.5 * (height - 1)).astype(int)
-    x = np.rint((prototype_positions[:, 1] + 1.0) * 0.5 * (width - 1)).astype(int)
+    y = np.rint((prototype_positions[:, 0] + 1.0) * 0.5 * (height - 1)).astype(
+        int
+    )
+    x = np.rint((prototype_positions[:, 1] + 1.0) * 0.5 * (width - 1)).astype(
+        int
+    )
     y = np.clip(y, 0, height - 1)
     x = np.clip(x, 0, width - 1)
     np.add.at(output, (y, x), np.asarray(evidence, dtype=np.float32))
     np.add.at(counts, (y, x), 1.0)
     return output / np.maximum(counts, 1.0)
-

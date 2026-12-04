@@ -86,7 +86,9 @@ def _prepare_tensor(
         tensor = tensor.unsqueeze(1)
 
     if tensor.dim() != 4:
-        raise ValueError(f"Could not convert input with shape {original_shape} to 4D.")
+        raise ValueError(
+            f"Could not convert input with shape {original_shape} to 4D."
+        )
 
     return tensor, original_shape
 
@@ -124,7 +126,9 @@ def filter_specular_anomalies(
     anomaly_map_non_spec_avg = sum_weighted_anomalies / (sum_weights + EPS)
 
     # Compute the "context score"
-    context_score = (anomaly_map_non_spec_avg / (anomaly_map_4d + EPS)).clamp(0.0, 1.0)
+    context_score = (anomaly_map_non_spec_avg / (anomaly_map_4d + EPS)).clamp(
+        0.0, 1.0
+    )
 
     # Linearly interpolate the suppression multiplier
     suppression_multiplier = torch.lerp(

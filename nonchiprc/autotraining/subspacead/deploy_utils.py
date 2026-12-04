@@ -23,12 +23,19 @@ from subspacead.post_process.specular import (
 )
 from subspacead.utils.common import min_max_norm, topk_mean
 
-
 ARTIFACT_FORMAT = "subspacead_pca_artifact"
 ARTIFACT_VERSION = 1
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 NORMAL_DIR_NAMES = {"good", "normal", "ok", "pass"}
-ANOMALY_DIR_NAMES = {"ng", "bad", "defect", "defects", "damage", "crack", "anomaly"}
+ANOMALY_DIR_NAMES = {
+    "ng",
+    "bad",
+    "defect",
+    "defects",
+    "damage",
+    "crack",
+    "anomaly",
+}
 
 
 def set_seed(seed: int):
@@ -86,7 +93,9 @@ def apply_runtime_defaults(args):
 def get_layers(args):
     layers = parse_layer_indices(args.layers)
     grouped_layers = (
-        parse_grouped_layers(args.grouped_layers) if args.agg_method == "group" else []
+        parse_grouped_layers(args.grouped_layers)
+        if args.agg_method == "group"
+        else []
     )
     return layers, grouped_layers
 
@@ -154,7 +163,15 @@ def discover_categories(dataset_path):
     root = Path(dataset_path)
     if not root.exists():
         return []
-    excluded = {"split_csv", "result", "results", "train", "test", "train_jpg", "test_jpg"}
+    excluded = {
+        "split_csv",
+        "result",
+        "results",
+        "train",
+        "test",
+        "train_jpg",
+        "test_jpg",
+    }
     categories = []
     for child in root.iterdir():
         if child.is_dir() and child.name not in excluded:
@@ -238,14 +255,18 @@ def _pca_normality_background_mask(tokens, anomaly_maps, h_p, w_p):
                 mask = -first_pc > threshold
                 mask_2d = mask.reshape(grid_size)
 
-            mask_processed = cv2.dilate(mask_2d.astype(np.uint8), kernel).astype(bool)
+            mask_processed = cv2.dilate(
+                mask_2d.astype(np.uint8), kernel
+            ).astype(bool)
             mask_processed = cv2.morphologyEx(
                 mask_processed.astype(np.uint8), cv2.MORPH_CLOSE, kernel
             ).astype(bool)
             background_mask[j] = ~mask_processed
             mask_for_viz[j] = mask_processed.astype(np.float32)
         except Exception as exc:
-            logging.warning("PCA normality mask failed for image %s: %s", j, exc)
+            logging.warning(
+                "PCA normality mask failed for image %s: %s", j, exc
+            )
 
     return background_mask, mask_for_viz
 
@@ -263,7 +284,9 @@ def _apply_specular_filter(pil_img, anomaly_map, args, device):
     return filter_specular_anomalies(anomaly_map, conf_map).cpu().numpy()
 
 
-def process_batch(pil_imgs, extractor, pca_params, args, h_p, w_p, feature_dim, device):
+def process_batch(
+    pil_imgs, extractor, pca_params, args, h_p, w_p, feature_dim, device
+):
     args = apply_runtime_defaults(args)
 
     if args.patch_size:
@@ -318,7 +341,9 @@ def process_batch(pil_imgs, extractor, pca_params, args, h_p, w_p, feature_dim, 
     return final_maps, mask_for_viz
 
 
-def score_paths(paths, extractor, pca_params, args, h_p, w_p, feature_dim, device):
+def score_paths(
+    paths, extractor, pca_params, args, h_p, w_p, feature_dim, device
+):
     rows = []
     for start in range(0, len(paths), args.batch_size):
         batch_paths = paths[start : start + args.batch_size]
@@ -382,7 +407,9 @@ def calibrate_threshold(rows, mode, target_fpr):
         return threshold, "calib_pr", {"calib_f1": f1}
 
     if all(labeled):
-        threshold = quantile_threshold_from_negatives(labels, scores, target_fpr)
+        threshold = quantile_threshold_from_negatives(
+            labels, scores, target_fpr
+        )
     else:
         threshold = quantile_threshold_from_negatives(None, scores, target_fpr)
 
@@ -432,11 +459,15 @@ def load_artifact(path):
     with open(path, "rb") as f:
         artifact = pickle.load(f)
     if artifact.get("format") != ARTIFACT_FORMAT:
-        raise ValueError(f"Unsupported artifact format: {artifact.get('format')}")
+        raise ValueError(
+            f"Unsupported artifact format: {artifact.get('format')}"
+        )
     return artifact
 
 
-def save_anomaly_outputs(path, pil_img, anomaly_map, outdir, index, save_overlay=True):
+def save_anomaly_outputs(
+    path, pil_img, anomaly_map, outdir, index, save_overlay=True
+):
     outdir = Path(outdir)
     map_dir = outdir / "anomaly_maps"
     map_dir.mkdir(parents=True, exist_ok=True)
@@ -451,7 +482,9 @@ def save_anomaly_outputs(path, pil_img, anomaly_map, outdir, index, save_overlay
     if save_overlay:
         overlay_dir = outdir / "overlays"
         overlay_dir.mkdir(parents=True, exist_ok=True)
-        img_np = np.array(pil_img.resize((anomaly_norm.shape[1], anomaly_norm.shape[0])))
+        img_np = np.array(
+            pil_img.resize((anomaly_norm.shape[1], anomaly_norm.shape[0]))
+        )
         if img_np.ndim == 2:
             img_np = cv2.cvtColor(img_np, cv2.COLOR_GRAY2RGB)
         heatmap = cv2.applyColorMap(map_u8, cv2.COLORMAP_JET)

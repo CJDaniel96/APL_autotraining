@@ -9,7 +9,6 @@ import cv2
 import numpy as np
 from PIL import Image
 
-
 FEATURE_GRID_SIDE = 32.0
 RAW_WEIGHT = 0.25
 LOCAL_WEIGHT = 0.75
@@ -40,7 +39,9 @@ def region_coherent_map(value: np.ndarray) -> tuple[np.ndarray, float]:
 
     raw = np.asarray(value, dtype=np.float32)
     if raw.ndim != 2:
-        raise ValueError(f"anomaly map must be two-dimensional, got {raw.shape}")
+        raise ValueError(
+            f"anomaly map must be two-dimensional, got {raw.shape}"
+        )
     sigma = max(1.0, min(raw.shape) / FEATURE_GRID_SIDE)
     local_mean = cv2.GaussianBlur(
         raw,

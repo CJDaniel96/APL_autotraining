@@ -11,7 +11,6 @@ import numpy as np
 from .config import BiCovConfig
 from .prototype_bank import PrototypeBank
 
-
 ARTIFACT_VERSION = 1
 
 
@@ -25,10 +24,13 @@ def save_model(model, path: Path | str) -> None:
         {
             "artifact_version": np.asarray(ARTIFACT_VERSION, dtype=np.int32),
             "config_json": np.asarray(
-                json.dumps(model.config.to_dict(), sort_keys=True), dtype=np.str_
+                json.dumps(model.config.to_dict(), sort_keys=True),
+                dtype=np.str_,
             ),
             "global_reference": np.asarray(
-                np.nan if model.global_reference is None else model.global_reference,
+                np.nan
+                if model.global_reference is None
+                else model.global_reference,
                 dtype=np.float32,
             ),
         }
@@ -65,6 +67,7 @@ def load_model(path: Path | str):
 
     model = BiCovSubspaceAD(config)
     model.bank = PrototypeBank.from_arrays(bank_arrays)
-    model.global_reference = None if np.isnan(global_reference) else global_reference
+    model.global_reference = (
+        None if np.isnan(global_reference) else global_reference
+    )
     return model
-

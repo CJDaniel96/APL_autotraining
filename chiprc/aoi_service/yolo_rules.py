@@ -28,13 +28,11 @@ OBB runs also save per-image JSON measurements, including all pairwise gaps.
 
 from __future__ import annotations
 
-import argparse
 import json
 import logging
 import math
 import re
 import shutil
-import sys
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, fields
 from itertools import combinations
@@ -98,11 +96,14 @@ class ObbRules:
     @property
     def enabled(self) -> bool:
         """Return whether any additional NG limit is enabled."""
-        return any(value is not None for value in (
-            self.angle_tolerance_deg,
-            self.max_center_distance_px,
-            self.min_edge_distance_px,
-        ))
+        return any(
+            value is not None
+            for value in (
+                self.angle_tolerance_deg,
+                self.max_center_distance_px,
+                self.min_edge_distance_px,
+            )
+        )
 
 
 @dataclass(frozen=True)
@@ -236,9 +237,7 @@ def detection_is_contained(inner: Detection, outer: Detection) -> bool:
 
     polygon = outer.polygon
     edges = tuple(zip(polygon, polygon[1:] + polygon[:1]))
-    signed_area = sum(
-        x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in edges
-    )
+    signed_area = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in edges)
     if abs(signed_area) <= 1e-12:
         return False
     direction = 1 if signed_area > 0 else -1
@@ -274,9 +273,8 @@ def detection_iou(first: Detection, second: Detection) -> float:
         bx1, by1, bx2, by2 = second.bbox
         first_area = max(0.0, ax2 - ax1) * max(0.0, ay2 - ay1)
         second_area = max(0.0, bx2 - bx1) * max(0.0, by2 - by1)
-        intersection = (
-            max(0.0, min(ax2, bx2) - max(ax1, bx1))
-            * max(0.0, min(ay2, by2) - max(ay1, by1))
+        intersection = max(0.0, min(ax2, bx2) - max(ax1, bx1)) * max(
+            0.0, min(ay2, by2) - max(ay1, by1)
         )
     else:
         # OpenCV and NumPy are included with Ultralytics. Keep regular-box
@@ -296,7 +294,9 @@ def detection_iou(first: Detection, second: Detection) -> float:
         if first_area <= 0.0 or second_area <= 0.0:
             return 0.0
         intersection, _ = cv2.intersectConvexConvex(
-            polygons[0], polygons[1], handleNested=True,
+            polygons[0],
+            polygons[1],
+            handleNested=True,
         )
 
     if first_area <= 0.0 or second_area <= 0.0:
@@ -321,7 +321,9 @@ def deduplicate_ok_detections(
 
     groups: list[list[tuple[int, Detection]]] = []
     for indexed in sorted(
-        enumerate(detections), key=lambda item: item[1].confidence, reverse=True,
+        enumerate(detections),
+        key=lambda item: item[1].confidence,
+        reverse=True,
     ):
         _, detection = indexed
         for group in groups:
@@ -335,8 +337,10 @@ def deduplicate_ok_detections(
             groups.append([indexed])
 
     return [
-        detection for _, detection in sorted(
-            (group[0] for group in groups), key=lambda item: item[0],
+        detection
+        for _, detection in sorted(
+            (group[0] for group in groups),
+            key=lambda item: item[0],
         )
     ]
 
@@ -370,8 +374,11 @@ def obb_angle_degrees(detection: Detection) -> float:
     if longest <= 0:
         raise ValueError("Cannot measure an OBB with zero-length edges")
     return min(
-        (angle for length, angle in candidates
-         if math.isclose(length, longest, rel_tol=1e-6)),
+        (
+            angle
+            for length, angle in candidates
+            if math.isclose(length, longest, rel_tol=1e-6)
+        ),
         key=lambda angle: (abs(angle), angle),
     )
 
@@ -404,12 +411,12 @@ def detection_edge_distance(first: Detection, second: Detection) -> float:
     opposing segment (including its endpoints).
     """
     first_corners, second_corners = map(detection_corners, (first, second))
-    first_edges = tuple(zip(
-        first_corners, first_corners[1:] + first_corners[:1]
-    ))
-    second_edges = tuple(zip(
-        second_corners, second_corners[1:] + second_corners[:1]
-    ))
+    first_edges = tuple(
+        zip(first_corners, first_corners[1:] + first_corners[:1])
+    )
+    second_edges = tuple(
+        zip(second_corners, second_corners[1:] + second_corners[:1])
+    )
     axes = [(1.0, 0.0), (0.0, 1.0)]
     axes.extend(
         (-(end[1] - start[1]), end[0] - start[0])
@@ -418,10 +425,9 @@ def detection_edge_distance(first: Detection, second: Detection) -> float:
     for nx, ny in axes:
         first_projection = [nx * x + ny * y for x, y in first_corners]
         second_projection = [nx * x + ny * y for x, y in second_corners]
-        if (
-            max(first_projection) < min(second_projection)
-            or max(second_projection) < min(first_projection)
-        ):
+        if max(first_projection) < min(second_projection) or max(
+            second_projection
+        ) < min(first_projection):
             break
     else:
         return 0.0
@@ -429,7 +435,8 @@ def detection_edge_distance(first: Detection, second: Detection) -> float:
     return min(
         _point_segment_distance(point, start, end)
         for points, edges in (
-            (first_corners, second_edges), (second_corners, first_edges)
+            (first_corners, second_edges),
+            (second_corners, first_edges),
         )
         for point in points
         for start, end in edges
@@ -452,22 +459,23 @@ def measure_ok_objects(
         dx, dy = center_x - width / 2, center_y - height / 2
         angle = obb_angle_degrees(detection)
         deviation = abs((angle - rules.angle_target_deg + 90) % 180 - 90)
-        objects.append(OkObjectMeasurement(
-            index=index,
-            confidence=detection.confidence,
-            corners_px=corners,
-            angle_deg=angle,
-            angle_deviation_deg=deviation,
-            center_x_px=center_x,
-            center_y_px=center_y,
-            offset_x_px=dx,
-            offset_y_px=dy,
-            center_distance_px=math.hypot(dx, dy),
-        ))
+        objects.append(
+            OkObjectMeasurement(
+                index=index,
+                confidence=detection.confidence,
+                corners_px=corners,
+                angle_deg=angle,
+                angle_deviation_deg=deviation,
+                center_x_px=center_x,
+                center_y_px=center_y,
+                offset_x_px=dx,
+                offset_y_px=dy,
+                center_distance_px=math.hypot(dx, dy),
+            )
+        )
     pairs = tuple(
         OkPairMeasurement(i, j, detection_edge_distance(first, second))
-        for (i, first), (j, second)
-        in combinations(enumerate(detections, 1), 2)
+        for (i, first), (j, second) in combinations(enumerate(detections, 1), 2)
     )
     return ObbMeasurements(
         image_size=image_size,
@@ -641,9 +649,7 @@ def classify_detections(
             )
 
     if qualifying_ng:
-        labels = ", ".join(
-            f"{d.label}(id={d.class_id})" for d in qualifying_ng
-        )
+        labels = ", ".join(f"{d.label}(id={d.class_id})" for d in qualifying_ng)
         return _ng_decision(
             f"NG bbox contained by OK bbox: {labels}{overlap_note}",
             qualifying_ng,
@@ -697,9 +703,7 @@ def normalize_names(names: Mapping[int, str] | Sequence[str]) -> dict[int, str]:
 
 def resolve_ok_class_id(names: Mapping[int, str], ok_label: str) -> int:
     """Resolve an exact class name to its id, raising a helpful error."""
-    matches = [
-        class_id for class_id, name in names.items() if name == ok_label
-    ]
+    matches = [class_id for class_id, name in names.items() if name == ok_label]
     if not matches:
         available = ", ".join(
             f"{class_id}:{name}" for class_id, name in sorted(names.items())
@@ -736,11 +740,13 @@ def detections_from_result(
             bbox=tuple(float(value) for value in bbox),
             polygon=(
                 tuple((float(x), float(y)) for x, y in polygon)
-                if polygon is not None else None
+                if polygon is not None
+                else None
             ),
         )
-        for class_id, confidence, bbox, polygon
-        in zip(class_ids, confidences, coordinates, polygons, strict=True)
+        for class_id, confidence, bbox, polygon in zip(
+            class_ids, confidences, coordinates, polygons, strict=True
+        )
     ]
 
 
@@ -773,13 +779,15 @@ def output_targets(
     return OutputTargets(
         inference=category_dir / _INFERENCE_DIR / filename,
         original=category_dir / _ORIGINAL_DIR / filename,
-        annotation=category_dir / _ORIGINAL_DIR / Path(filename).with_suffix(
-            ".xml"
-        ).name,
+        annotation=category_dir
+        / _ORIGINAL_DIR
+        / Path(filename).with_suffix(".xml").name,
         measurements=(
-            category_dir / "measurements" / Path(filename).with_suffix(
-                ".json"
-            ).name if include_measurements else None
+            category_dir
+            / "measurements"
+            / Path(filename).with_suffix(".json").name
+            if include_measurements
+            else None
         ),
     )
 
@@ -803,9 +811,7 @@ def unique_output_targets(
     index = 1
     while True:
         source_name = Path(filename)
-        candidate_name = (
-            f"{source_name.stem}_{index}{source_name.suffix}"
-        )
+        candidate_name = f"{source_name.stem}_{index}{source_name.suffix}"
         candidate = output_targets(
             category_dir, candidate_name, include_measurements
         )

@@ -4,18 +4,19 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import Iterable, List, Sequence, Tuple
+from typing import Iterable, List, Sequence
 
 import numpy as np
 
 from .io_utils import save_token_npz
 
-
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
 
 
 def list_images(input_dir: Path, recursive: bool = True) -> List[Path]:
-    iterator: Iterable[Path] = input_dir.rglob("*") if recursive else input_dir.iterdir()
+    iterator: Iterable[Path] = (
+        input_dir.rglob("*") if recursive else input_dir.iterdir()
+    )
     return sorted(
         path
         for path in iterator
@@ -92,7 +93,10 @@ def extract_patch_tokens(
         batch = torch.stack(images, dim=0).to(device)
         with torch.inference_mode():
             features = model.forward_features(batch)
-            if not isinstance(features, dict) or "x_norm_patchtokens" not in features:
+            if (
+                not isinstance(features, dict)
+                or "x_norm_patchtokens" not in features
+            ):
                 raise RuntimeError(
                     "DINOv2 forward_features did not return x_norm_patchtokens"
                 )
@@ -116,7 +120,9 @@ def extract_patch_tokens(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Extract DINOv2 patch tokens for BiCov")
+    parser = argparse.ArgumentParser(
+        description="Extract DINOv2 patch tokens for BiCov"
+    )
     parser.add_argument("--input-dir", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--repo", default="facebookresearch/dinov2")
@@ -142,11 +148,14 @@ def main() -> None:
         local_repo=args.local_repo,
         weights_path=args.weights_path,
     )
-    tokens = extract_patch_tokens(paths, model, device, args.image_size, args.batch_size)
+    tokens = extract_patch_tokens(
+        paths, model, device, args.image_size, args.batch_size
+    )
     save_token_npz(args.output, tokens, [str(path) for path in paths])
-    print(f"saved {tokens.shape[0]} images with token shape {tokens.shape[1:]} to {args.output}")
+    print(
+        f"saved {tokens.shape[0]} images with token shape {tokens.shape[1:]} to {args.output}"
+    )
 
 
 if __name__ == "__main__":
     main()
-

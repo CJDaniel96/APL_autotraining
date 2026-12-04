@@ -86,3 +86,13 @@ uv run --locked python -B -X utf8 tools/check_environment.py --load-models
 | [`tools/`](tools/) | 站點設定、環境檢查、輸出與歸檔狀態工具。 |
 
 首次安裝時，nonCHIPRC 需依現場已確認的 OK 樣本建立模型。模型、人工覆判、推論結果與執行狀態會存入 `data_root`，其中 `data_root/engine/` 是由啟動流程同步的執行目錄。更新程式時請先停止常駐服務，再保留既有 `data_root` 重新部署。
+
+## 開發檢查
+
+在專案根目錄使用下列指令檢查第一方 Python 程式。回歸測試使用暫存目錄與替代的 CHIPRC 推論後端，可在未載入實際模型的情況下檢查 XML 發布和歸檔行為。
+
+```powershell
+uvx pyink@26.5.1 --check tools nonchiprc chiprc/aoi_service tests
+uvx ruff@0.17.6 check tools nonchiprc chiprc/aoi_service tests
+uv run --locked python -B -m unittest discover -s tests -v
+```

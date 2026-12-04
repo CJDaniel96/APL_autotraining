@@ -25,7 +25,6 @@ from xml.etree import ElementTree
 from production_config import ProductionConfig, load_production_config
 from production_registry import load_registry
 
-
 IMAGE_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 UUID_RE = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
@@ -97,7 +96,8 @@ def _selected_component(
     selected_lookup: set[str],
 ) -> bool:
     return not selected_lookup or bool(
-        {physical_component.casefold(), effective_component.casefold()} & selected_lookup
+        {physical_component.casefold(), effective_component.casefold()}
+        & selected_lookup
     )
 
 
@@ -111,10 +111,16 @@ def _expanded_selected(
         value = str(component).strip()
         if not value:
             continue
-        if any(value.casefold().endswith(f"__{channel}") for channel in capture_channels):
+        if any(
+            value.casefold().endswith(f"__{channel}")
+            for channel in capture_channels
+        ):
             expanded.append(value)
         else:
-            expanded.extend(_effective_component(value, channel) for channel in capture_channels)
+            expanded.extend(
+                _effective_component(value, channel)
+                for channel in capture_channels
+            )
     return expanded
 
 
@@ -146,18 +152,29 @@ def batch_fingerprint(root: Path) -> str:
     for path in image_files(root):
         stat = path.stat()
         rows.append(
-            [path.relative_to(root).as_posix(), int(stat.st_size), int(stat.st_mtime_ns)]
+            [
+                path.relative_to(root).as_posix(),
+                int(stat.st_size),
+                int(stat.st_mtime_ns),
+            ]
         )
     for path in sorted(
         candidate
         for candidate in root.rglob("*")
-        if candidate.is_file() and candidate.suffix.casefold() in {".xml", ".hlcad"}
+        if candidate.is_file()
+        and candidate.suffix.casefold() in {".xml", ".hlcad"}
     ):
         stat = path.stat()
         rows.append(
-            [path.relative_to(root).as_posix(), int(stat.st_size), int(stat.st_mtime_ns)]
+            [
+                path.relative_to(root).as_posix(),
+                int(stat.st_size),
+                int(stat.st_mtime_ns),
+            ]
         )
-    encoded = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    encoded = json.dumps(
+        rows, ensure_ascii=False, separators=(",", ":")
+    ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
 
@@ -173,7 +190,10 @@ def discover_normalized_components(
         if not selected_lookup or component.casefold() in selected_lookup
     }
     found: dict[str, Path] = {}
-    for path in [root, *(candidate for candidate in root.rglob("*") if candidate.is_dir())]:
+    for path in [
+        root,
+        *(candidate for candidate in root.rglob("*") if candidate.is_dir()),
+    ]:
         component = lookup.get(path.name.casefold())
         if component is None or not contains_images(path):
             continue
@@ -186,18 +206,26 @@ def discover_normalized_components(
     return dict(sorted(found.items(), key=lambda item: item[0].casefold()))
 
 
-def _format_component(raw: str, board_index: str, settings: dict[str, Any]) -> str:
+def _format_component(
+    raw: str, board_index: str, settings: dict[str, Any]
+) -> str:
     component = str(raw or "").strip()
     board = str(board_index or "").strip()
     if not component:
         return ""
-    template = str(settings.get("component_key_format", "{component}_{board_index}"))
+    template = str(
+        settings.get("component_key_format", "{component}_{board_index}")
+    )
     if not board:
         return component
     try:
-        return template.format(component=component, base=component, board_index=board).strip()
+        return template.format(
+            component=component, base=component, board_index=board
+        ).strip()
     except (KeyError, ValueError) as exc:
-        raise ValueError(f"invalid ingestion.component_key_format: {template!r}") from exc
+        raise ValueError(
+            f"invalid ingestion.component_key_format: {template!r}"
+        ) from exc
 
 
 def _aoi_label(raw: str) -> str:
@@ -272,12 +300,17 @@ def route_xml_images(
         try:
             root = ElementTree.parse(xml_path).getroot()
         except (ElementTree.ParseError, OSError) as exc:
-            unresolved.append(UnresolvedImage(xml_path, f"xml_parse_error:{exc}"))
+            unresolved.append(
+                UnresolvedImage(xml_path, f"xml_parse_error:{exc}")
+            )
             continue
         panel = str(root.attrib.get(str(config["panel_attribute"]), "")).strip()
         panel = panel or _panel_from_path(xml_path, input_root)
         for board in root.iter():
-            if local_name(board.tag).casefold() != str(config["board_tag"]).casefold():
+            if (
+                local_name(board.tag).casefold()
+                != str(config["board_tag"]).casefold()
+            ):
                 continue
             board_index = str(
                 board.attrib.get(str(config["board_index_attribute"]), "")
@@ -289,17 +322,25 @@ def route_xml_images(
                 ):
                     continue
                 raw_component = str(
-                    component_node.attrib.get(str(config["component_attribute"]), "")
+                    component_node.attrib.get(
+                        str(config["component_attribute"]), ""
+                    )
                 ).strip()
                 if bool(config.get("component_includes_board_index", True)):
                     component = raw_component
                 else:
-                    component = _format_component(raw_component, board_index, settings)
+                    component = _format_component(
+                        raw_component, board_index, settings
+                    )
                 if not component:
-                    unresolved.append(UnresolvedImage(xml_path, "xml_component_missing"))
+                    unresolved.append(
+                        UnresolvedImage(xml_path, "xml_component_missing")
+                    )
                     continue
                 defect = str(
-                    component_node.attrib.get(str(config["defect_attribute"]), "")
+                    component_node.attrib.get(
+                        str(config["defect_attribute"]), ""
+                    )
                 ).strip()
                 label = _aoi_label(defect or "OK")
                 image_node = next(
@@ -312,7 +353,9 @@ def route_xml_images(
                     None,
                 )
                 if image_node is None:
-                    unresolved.append(UnresolvedImage(xml_path, "xml_component_image_missing"))
+                    unresolved.append(
+                        UnresolvedImage(xml_path, "xml_component_image_missing")
+                    )
                     continue
                 for attribute, view in config["image_attributes"].items():
                     source, reason = _candidate_from_xml_path(
@@ -336,8 +379,12 @@ def route_xml_images(
     return routed, unresolved
 
 
-def _compiled_filename_patterns(settings: dict[str, Any]) -> list[re.Pattern[str]]:
-    raw_patterns = settings.get("filename_patterns") or DEFAULT_FILENAME_PATTERNS
+def _compiled_filename_patterns(
+    settings: dict[str, Any],
+) -> list[re.Pattern[str]]:
+    raw_patterns = (
+        settings.get("filename_patterns") or DEFAULT_FILENAME_PATTERNS
+    )
     return [re.compile(str(pattern), re.IGNORECASE) for pattern in raw_patterns]
 
 
@@ -354,7 +401,9 @@ def route_filename_images(
             if match is not None:
                 break
         if match is None:
-            unresolved.append(UnresolvedImage(path, "filename_pattern_no_match"))
+            unresolved.append(
+                UnresolvedImage(path, "filename_pattern_no_match")
+            )
             continue
         groups = match.groupdict()
         component = str(groups.get("component") or "").strip()
@@ -365,7 +414,9 @@ def route_filename_images(
                 settings,
             )
         if not component:
-            unresolved.append(UnresolvedImage(path, "filename_component_missing"))
+            unresolved.append(
+                UnresolvedImage(path, "filename_component_missing")
+            )
             continue
         routed.append(
             RoutedImage(
@@ -389,17 +440,25 @@ def read_cad_components(
         return set(), []
     configured = [Path(str(item)) for item in settings.get("cad_files") or []]
     cad_paths = [path for path in configured if path.is_file()]
-    cad_paths.extend(path for path in input_root.rglob("*.hlcad") if path not in cad_paths)
+    cad_paths.extend(
+        path for path in input_root.rglob("*.hlcad") if path not in cad_paths
+    )
     if validation == "required" and not cad_paths:
         raise RuntimeError("ingestion requires a CAD file but none was found")
     components: set[str] = set()
     for path in cad_paths:
-        for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+        for line in path.read_text(
+            encoding="utf-8-sig", errors="replace"
+        ).splitlines():
             match = re.match(r"^\s*\d+\s*,\s*([^,]+?)\s*,\s*([^,]+?)\s*,", line)
             if match:
-                components.add(_format_component(match.group(1), match.group(2), settings))
+                components.add(
+                    _format_component(match.group(1), match.group(2), settings)
+                )
     if validation == "required" and not components:
-        raise RuntimeError("CAD file was found but no component rows could be parsed")
+        raise RuntimeError(
+            "CAD file was found but no component rows could be parsed"
+        )
     return components, cad_paths
 
 
@@ -420,7 +479,9 @@ def route_raw_batch(
     xml_routed: list[RoutedImage] = []
     xml_unresolved: list[UnresolvedImage] = []
     if mode == "xml_panel" and not xml_paths:
-        raise RuntimeError("ingestion.mode=xml_panel but the batch contains no XML")
+        raise RuntimeError(
+            "ingestion.mode=xml_panel but the batch contains no XML"
+        )
     filename_routed: list[RoutedImage] = []
     filename_unresolved: list[UnresolvedImage] = []
     if mode == "xml_panel":
@@ -437,9 +498,13 @@ def route_raw_batch(
         ]
     claimed: set[Path] = set()
     for method in methods:
-        remaining = [path for path in all_images if path.resolve() not in claimed]
+        remaining = [
+            path for path in all_images if path.resolve() not in claimed
+        ]
         if method == "xml" and xml_paths:
-            current, current_unresolved = route_xml_images(input_root, settings, indexed)
+            current, current_unresolved = route_xml_images(
+                input_root, settings, indexed
+            )
             current = [item for item in current if item.source not in claimed]
             xml_routed.extend(current)
             xml_unresolved.extend(current_unresolved)
@@ -468,8 +533,12 @@ def route_raw_batch(
         component.casefold(): component for component in registered_components
     }
     cad_components, cad_paths = read_cad_components(input_root, settings)
-    cad_lookup = {component.casefold(): component for component in cad_components}
-    cad_validation = str(settings.get("cad_validation", "optional")).strip().lower()
+    cad_lookup = {
+        component.casefold(): component for component in cad_components
+    }
+    cad_validation = (
+        str(settings.get("cad_validation", "optional")).strip().lower()
+    )
 
     routed_by_source: dict[Path, RoutedImage] = {}
     rejected: list[UnresolvedImage] = []
@@ -482,19 +551,29 @@ def route_raw_batch(
         if capture_channels != ("mixed",):
             capture_channel = item.view.strip().casefold()
             if not capture_channel:
-                rejected.append(UnresolvedImage(item.source, "capture_channel_missing"))
+                rejected.append(
+                    UnresolvedImage(item.source, "capture_channel_missing")
+                )
                 continue
             if capture_channel not in capture_channels:
                 ignored_capture_channels += 1
                 continue
-            component = _effective_component(physical_component, capture_channel)
+            component = _effective_component(
+                physical_component, capture_channel
+            )
         canonical = registered_lookup.get(component.casefold())
         if registered_components and canonical is None:
-            rejected.append(UnresolvedImage(item.source, f"unregistered_component:{component}"))
+            rejected.append(
+                UnresolvedImage(
+                    item.source, f"unregistered_component:{component}"
+                )
+            )
             continue
         if canonical:
             component = canonical
-        if not _selected_component(physical_component, component, selected_lookup):
+        if not _selected_component(
+            physical_component, component, selected_lookup
+        ):
             unselected += 1
             continue
         if cad_components and physical_component.casefold() not in cad_lookup:
@@ -515,7 +594,9 @@ def route_raw_batch(
         previous = routed_by_source.get(item.source)
         if previous and previous.component.casefold() != component.casefold():
             rejected.append(
-                UnresolvedImage(item.source, "conflicting_xml_or_filename_component")
+                UnresolvedImage(
+                    item.source, "conflicting_xml_or_filename_component"
+                )
             )
             routed_by_source.pop(item.source, None)
             continue
@@ -528,7 +609,11 @@ def route_raw_batch(
         or item.reason.startswith("xml_parse_error")
     ]
     # XML-routed files are resolved even if their filename does not match a fallback regex.
-    unresolved = [item for item in unresolved if item.source.resolve() not in routed_by_source]
+    unresolved = [
+        item
+        for item in unresolved
+        if item.source.resolve() not in routed_by_source
+    ]
     details = {
         "xml_files": len(xml_paths),
         "cad_files": [str(path) for path in cad_paths],
@@ -585,8 +670,13 @@ def materialize_inference_batch(
 ) -> IngestionResult:
     settings = production.ingestion
     batch_id = fingerprint[:12]
-    final_root = production.normalized_input_root / safe_part(product) / date / batch_id
-    if final_root.is_dir() and (final_root / "ingestion_summary.json").is_file():
+    final_root = (
+        production.normalized_input_root / safe_part(product) / date / batch_id
+    )
+    if (
+        final_root.is_dir()
+        and (final_root / "ingestion_summary.json").is_file()
+    ):
         components = discover_normalized_components(
             final_root, {item.component for item in routed}
         )
@@ -602,14 +692,22 @@ def materialize_inference_batch(
     try:
         action = str(settings.get("file_action", "copy")).strip().lower()
         for item in routed:
-            label = item.aoi_label if item.aoi_label != "UNKNOWN" else "AOI_UNKNOWN"
-            base = staging / safe_part(item.component) / safe_part(item.panel) / label
+            label = (
+                item.aoi_label if item.aoi_label != "UNKNOWN" else "AOI_UNKNOWN"
+            )
+            base = (
+                staging
+                / safe_part(item.component)
+                / safe_part(item.panel)
+                / label
+            )
             destination = _unique_destination(base, item.source)
             _copy_or_link(item.source, destination, action)
             manifest_rows.append(
                 {
                     "component": item.component,
-                    "physical_component": item.physical_component or item.component,
+                    "physical_component": item.physical_component
+                    or item.component,
                     "capture_channel": item.capture_channel,
                     "panel": item.panel,
                     "view": item.view,
@@ -621,7 +719,11 @@ def materialize_inference_batch(
             )
 
         quarantine_copied = 0
-        if unresolved and str(settings.get("unresolved_action", "quarantine")).lower() == "quarantine":
+        if (
+            unresolved
+            and str(settings.get("unresolved_action", "quarantine")).lower()
+            == "quarantine"
+        ):
             quarantine_root = (
                 production.ingestion_quarantine_root
                 / safe_part(product)
@@ -631,7 +733,9 @@ def materialize_inference_batch(
             for item in unresolved:
                 if not item.source.is_file():
                     continue
-                reason_root = quarantine_root / safe_part(item.reason.split(":", 1)[0])
+                reason_root = quarantine_root / safe_part(
+                    item.reason.split(":", 1)[0]
+                )
                 destination = _unique_destination(reason_root, item.source)
                 _copy_or_link(item.source, destination, action)
                 quarantine_copied += 1
@@ -661,7 +765,22 @@ def materialize_inference_batch(
         with (staging / "ingestion_manifest.csv").open(
             "w", newline="", encoding="utf-8-sig"
         ) as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(manifest_rows[0]) if manifest_rows else ["component", "physical_component", "capture_channel", "panel", "view", "aoi_label", "method", "source", "destination"])
+            writer = csv.DictWriter(
+                handle,
+                fieldnames=list(manifest_rows[0])
+                if manifest_rows
+                else [
+                    "component",
+                    "physical_component",
+                    "capture_channel",
+                    "panel",
+                    "view",
+                    "aoi_label",
+                    "method",
+                    "source",
+                    "destination",
+                ],
+            )
             writer.writeheader()
             writer.writerows(manifest_rows)
         (staging / "ingestion_summary.json").write_text(
@@ -708,11 +827,14 @@ def prepare_inference_batch(
     mode = str(settings.get("mode", "auto")).strip().lower()
     capture_channels = production.channels_for(product)
     normalized = discover_normalized_components(
-        root, registered_components, _expanded_selected(selected, capture_channels)
+        root,
+        registered_components,
+        _expanded_selected(selected, capture_channels),
     )
     priority = settings.get("metadata_priority", ["xml", "folder", "filename"])
     if normalized and (
-        mode == "already_normalized" or (mode == "auto" and "folder" in priority)
+        mode == "already_normalized"
+        or (mode == "auto" and "folder" in priority)
     ):
         return IngestionResult(
             root,
@@ -726,7 +848,9 @@ def prepare_inference_batch(
                 "source_root": str(root),
                 "normalized_root": str(root),
                 "components": len(normalized),
-                "images_routed": sum(len(image_files(path)) for path in normalized.values()),
+                "images_routed": sum(
+                    len(image_files(path)) for path in normalized.values()
+                ),
                 "unresolved_images": 0,
                 "reused": True,
                 "capture_channels": list(capture_channels),
@@ -741,10 +865,18 @@ def prepare_inference_batch(
         root, settings, registered_components, selected, capture_channels
     )
     if not routed:
-        raise RuntimeError("ingestion could not route any image to a registered component")
-    if unresolved and str(settings.get("unresolved_action", "quarantine")).lower() == "error":
+        raise RuntimeError(
+            "ingestion could not route any image to a registered component"
+        )
+    if (
+        unresolved
+        and str(settings.get("unresolved_action", "quarantine")).lower()
+        == "error"
+    ):
         reasons = Counter(item.reason for item in unresolved)
-        raise RuntimeError(f"ingestion has {len(unresolved)} unresolved images: {dict(reasons)}")
+        raise RuntimeError(
+            f"ingestion has {len(unresolved)} unresolved images: {dict(reasons)}"
+        )
     fingerprint = batch_fingerprint(root)
     if dry_run:
         grouped = sorted({item.component for item in routed})
@@ -759,7 +891,9 @@ def prepare_inference_batch(
             "components": len(grouped),
             "images_routed": len(routed),
             "unresolved_images": len(unresolved),
-            "unresolved_reasons": dict(Counter(item.reason for item in unresolved)),
+            "unresolved_reasons": dict(
+                Counter(item.reason for item in unresolved)
+            ),
             **details,
         }
         return IngestionResult(root, placeholders, summary)
@@ -785,7 +919,9 @@ def discover_training_folders(root: Path, product: str) -> dict[str, Path]:
         relative = ok_dir.relative_to(root).parts
         if len(relative) == 2:
             component_dir = ok_dir.parent
-        elif len(relative) == 3 and relative[0].casefold() == product.casefold():
+        elif (
+            len(relative) == 3 and relative[0].casefold() == product.casefold()
+        ):
             component_dir = ok_dir.parent
         else:
             continue
@@ -793,7 +929,9 @@ def discover_training_folders(root: Path, product: str) -> dict[str, Path]:
             continue
         component = component_dir.name
         if component in found and found[component] != component_dir.resolve():
-            raise ValueError(f"multiple training folders found for component {component!r}")
+            raise ValueError(
+                f"multiple training folders found for component {component!r}"
+            )
         found[component] = component_dir.resolve()
     return dict(sorted(found.items(), key=lambda item: item[0].casefold()))
 
@@ -814,14 +952,19 @@ def prepare_training_batch(
 
     root = input_root.resolve()
     target_train_root = (
-        output_root.resolve() if output_root is not None else production.train_root
+        output_root.resolve()
+        if output_root is not None
+        else production.train_root
     )
     existing = discover_training_folders(root, product)
     capture_channels = production.channels_for(product)
     if capture_channels != ("mixed",) and existing:
         channel_suffixes = tuple(f"__{channel}" for channel in capture_channels)
-        existing = {component:folder for component,folder in existing.items()
-                    if component.casefold().endswith(channel_suffixes)}
+        existing = {
+            component: folder
+            for component, folder in existing.items()
+            if component.casefold().endswith(channel_suffixes)
+        }
     had_normalized_training = bool(existing)
     if selected:
         selected_lookup = {
@@ -862,9 +1005,15 @@ def prepare_training_batch(
     routed, unresolved, details = route_raw_batch(
         root, settings, set(), selected, capture_channels
     )
-    if unresolved and str(settings.get("unresolved_action", "quarantine")).lower() == "error":
+    if (
+        unresolved
+        and str(settings.get("unresolved_action", "quarantine")).lower()
+        == "error"
+    ):
         reasons = Counter(item.reason for item in unresolved)
-        raise RuntimeError(f"training ingestion has unresolved images: {dict(reasons)}")
+        raise RuntimeError(
+            f"training ingestion has unresolved images: {dict(reasons)}"
+        )
     assumed_ok = 0
     if trusted_ok_batch or bool(
         import_settings.get("xml_unlisted_images_are_ok", False)
@@ -881,8 +1030,10 @@ def prepare_training_batch(
             item.panel for item in routed if item.aoi_label == "UNKNOWN"
         }
         missing_xml_panels = sorted(unknown_panels - valid_xml_panels)
-        if not trusted_ok_batch and missing_xml_panels and bool(
-            import_settings.get("require_xml_for_every_panel", False)
+        if (
+            not trusted_ok_batch
+            and missing_xml_panels
+            and bool(import_settings.get("require_xml_for_every_panel", False))
         ):
             preview = ", ".join(missing_xml_panels[:5])
             raise RuntimeError(
@@ -915,12 +1066,16 @@ def prepare_training_batch(
         item.aoi_label for item in routed if item.aoi_label != "AOI_OK"
     )
     if not training:
-        raise RuntimeError("training ingestion found no reliably labelled OK images")
+        raise RuntimeError(
+            "training ingestion found no reliably labelled OK images"
+        )
     fingerprint = batch_fingerprint(root)
     marker_root = (
         production.normalized_input_root
         / "_training_imports_v2"
-        / hashlib.sha256(str(target_train_root).casefold().encode("utf-8")).hexdigest()[:8]
+        / hashlib.sha256(
+            str(target_train_root).casefold().encode("utf-8")
+        ).hexdigest()[:8]
         / safe_part(product)
         / date
     )
@@ -937,7 +1092,9 @@ def prepare_training_batch(
         summary = json.loads(marker.read_text(encoding="utf-8"))
         summary["reused"] = True
         components = {
-            component: target_train_root / safe_part(product) / safe_part(component)
+            component: target_train_root
+            / safe_part(product)
+            / safe_part(component)
             for component in sorted({item.component for item in training})
         }
         return IngestionResult(target_train_root, components, summary)
@@ -984,7 +1141,9 @@ def prepare_training_batch(
             / "initial"
             / date
         )
-        source_token = hashlib.sha256(str(item.source).encode("utf-8")).hexdigest()[:12]
+        source_token = hashlib.sha256(
+            str(item.source).encode("utf-8")
+        ).hexdigest()[:12]
         destination = base / f"{source_token}__{item.source.name}"
         if destination.is_file():
             status = "already_present"
@@ -1006,13 +1165,19 @@ def prepare_training_batch(
                 "aoi_label": item.aoi_label,
                 "method": item.method,
                 "source_path": str(item.source),
-                "destination_path": str(destination.relative_to(target_train_root)),
+                "destination_path": str(
+                    destination.relative_to(target_train_root)
+                ),
                 "source_path_sha256": source_token,
                 "materialization_status": status,
             }
         )
     quarantine_copied = 0
-    if unresolved and str(settings.get("unresolved_action", "quarantine")).lower() == "quarantine":
+    if (
+        unresolved
+        and str(settings.get("unresolved_action", "quarantine")).lower()
+        == "quarantine"
+    ):
         quarantine_root = (
             production.ingestion_quarantine_root
             / safe_part(product)
@@ -1023,7 +1188,9 @@ def prepare_training_batch(
         for item in unresolved:
             if not item.source.is_file():
                 continue
-            reason_root = quarantine_root / safe_part(item.reason.split(":", 1)[0])
+            reason_root = quarantine_root / safe_part(
+                item.reason.split(":", 1)[0]
+            )
             destination = _unique_destination(reason_root, item.source)
             _copy_or_link(item.source, destination, action)
             quarantine_copied += 1
@@ -1034,16 +1201,22 @@ def prepare_training_batch(
     _atomic_write_csv(manifest_path, manifest_rows, TRAINING_MANIFEST_FIELDS)
     marker_root.mkdir(parents=True, exist_ok=True)
     temporary = marker.with_name(f".{marker.name}.{uuid.uuid4().hex}.tmp")
-    temporary.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     os.replace(temporary, marker)
     return IngestionResult(target_train_root, components, summary)
 
 
-def registered_components(production: ProductionConfig, product: str) -> set[str]:
+def registered_components(
+    production: ProductionConfig, product: str
+) -> set[str]:
     if not production.registry_path.is_file():
         return set()
     result: set[str] = set()
-    for unit in load_registry(production.registry_path).get("models", {}).values():
+    for unit in (
+        load_registry(production.registry_path).get("models", {}).values()
+    ):
         identity = unit.get("identity") or {}
         if str(identity.get("product") or "").casefold() == product.casefold():
             component = str(identity.get("component") or "").strip()
@@ -1059,7 +1232,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--product", default="")
     parser.add_argument("--production-date", default="")
     parser.add_argument("--component", action="append")
-    parser.add_argument("--purpose", choices=("inference", "train"), default="inference")
+    parser.add_argument(
+        "--purpose", choices=("inference", "train"), default="inference"
+    )
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
 
@@ -1068,7 +1243,10 @@ def main() -> None:
     args = parse_args()
     production = load_production_config(args.config)
     product = args.product.strip() or production.product
-    date = args.production_date.strip() or datetime.now().astimezone().date().isoformat()
+    date = (
+        args.production_date.strip()
+        or datetime.now().astimezone().date().isoformat()
+    )
     if args.purpose == "train":
         result = prepare_training_batch(
             production,

@@ -23,7 +23,13 @@ def main() -> None:
     digest = hashlib.sha256(model.read_bytes()).hexdigest()
     with np.load(model, allow_pickle=False) as archive:
         manifest = json.loads(str(np.asarray(archive["manifest_json"]).item()))
-    print(json.dumps({"path": str(model), "sha256": digest, **manifest}, indent=2, ensure_ascii=False))
+    print(
+        json.dumps(
+            {"path": str(model), "sha256": digest, **manifest},
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
 
 
 if __name__ == "__main__":

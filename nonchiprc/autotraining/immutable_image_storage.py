@@ -1,4 +1,5 @@
 """Share verified, immutable internal acquisitions; never link a live AOI source."""
+
 import hashlib
 import os
 from pathlib import Path
@@ -26,7 +27,10 @@ def enabled(production, source):
     if source == trusted or not source.is_relative_to(trusted):
         return False
     relative = source.relative_to(trusted)
-    return len(relative.parts) >= 3 and (trusted/relative.parts[0]/'manifest.json').is_file()
+    return (
+        len(relative.parts) >= 3
+        and (trusted / relative.parts[0] / 'manifest.json').is_file()
+    )
 
 
 def store(source, destination, expected_sha256):
@@ -47,7 +51,10 @@ def store(source, destination, expected_sha256):
             shutil.copy2(source, temporary)
         after = source.stat()
         signature = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns)
-        if signature(before) != signature(after) or checksum(temporary) != expected_sha256:
+        if (
+            signature(before) != signature(after)
+            or checksum(temporary) != expected_sha256
+        ):
             raise ValueError('Immutable review image changed while storing')
         os.replace(temporary, destination)
     finally:

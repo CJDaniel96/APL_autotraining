@@ -1,8 +1,10 @@
 """Bounded read-only detector cache; thresholds are supplied separately per batch."""
+
 from collections import OrderedDict
 from pathlib import Path
 import numpy as np
 from memory_budget import available_bytes
+
 
 def array_bytes(value, seen=None):
     seen = set() if seen is None else seen
@@ -10,8 +12,8 @@ def array_bytes(value, seen=None):
         return 0
     seen.add(id(value))
     if isinstance(value, np.ndarray):
-        if isinstance(value.base,np.ndarray):
-            return array_bytes(value.base,seen)
+        if isinstance(value.base, np.ndarray):
+            return array_bytes(value.base, seen)
         return value.nbytes
     if isinstance(value, dict):
         return sum(array_bytes(x, seen) for x in value.values())
@@ -21,8 +23,15 @@ def array_bytes(value, seen=None):
         return array_bytes(vars(value), seen)
     return 0
 
+
 class DetectorCache:
-    def __init__(self, max_bytes=256*1024*1024, loader=None, reserve_bytes=4*1024**3):
+
+    def __init__(
+        self,
+        max_bytes=256 * 1024 * 1024,
+        loader=None,
+        reserve_bytes=4 * 1024**3,
+    ):
         self.max_bytes = max(0, int(max_bytes))
         self.entries = OrderedDict()
         self.bytes = self.hits = self.misses = 0
@@ -30,12 +39,13 @@ class DetectorCache:
         self.reserve_bytes = reserve_bytes
 
     def trim_pressure(self):
-        changed=False
-        while self.entries and available_bytes()<self.reserve_bytes:
-            self.bytes-=self.entries.popitem(last=False)[1][1]
-            changed=True
+        changed = False
+        while self.entries and available_bytes() < self.reserve_bytes:
+            self.bytes -= self.entries.popitem(last=False)[1][1]
+            changed = True
         if changed:
             import gc
+
             gc.collect()
 
     def get(self, path):
@@ -50,6 +60,7 @@ class DetectorCache:
         self.misses += 1
         if self.loader is None:
             from bicov_v23.runtime import BiCovDeploymentModel
+
             model = BiCovDeploymentModel(path)
         else:
             model = self.loader(path)
@@ -58,8 +69,12 @@ class DetectorCache:
         for old in list(self.entries):
             if old[0] == str(path):
                 self.bytes -= self.entries.pop(old)[1]
-        if self.max_bytes and size <= self.max_bytes and available_bytes()>=self.reserve_bytes:
-            while self.entries and self.bytes+size > self.max_bytes:
+        if (
+            self.max_bytes
+            and size <= self.max_bytes
+            and available_bytes() >= self.reserve_bytes
+        ):
+            while self.entries and self.bytes + size > self.max_bytes:
                 self.bytes -= self.entries.popitem(last=False)[1][1]
             self.entries[key] = (model, size)
             self.bytes += size

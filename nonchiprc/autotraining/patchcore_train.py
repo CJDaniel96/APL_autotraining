@@ -18,7 +18,6 @@ from PIL import Image, ImageEnhance, ImageFilter
 
 from patchcore_runtime import PatchCoreRuntime
 
-
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 
 
@@ -44,7 +43,9 @@ def link_or_copy(source: Path, destination: Path) -> None:
         shutil.copy2(source, destination)
 
 
-def pseudo_ok(paths: list[Path], output: Path, count: int, seed: int) -> list[Path]:
+def pseudo_ok(
+    paths: list[Path], output: Path, count: int, seed: int
+) -> list[Path]:
     rng = random.Random(seed + 100003)
     np_rng = np.random.default_rng(seed + 100003)
     output.mkdir(parents=True, exist_ok=True)
@@ -53,11 +54,17 @@ def pseudo_ok(paths: list[Path], output: Path, count: int, seed: int) -> list[Pa
         source = paths[index % len(paths)]
         with Image.open(source) as opened:
             image = opened.convert("RGB")
-        image = ImageEnhance.Brightness(image).enhance(1.0 + rng.uniform(-0.08, 0.08))
-        image = ImageEnhance.Contrast(image).enhance(1.0 + rng.uniform(-0.08, 0.08))
+        image = ImageEnhance.Brightness(image).enhance(
+            1.0 + rng.uniform(-0.08, 0.08)
+        )
+        image = ImageEnhance.Contrast(image).enhance(
+            1.0 + rng.uniform(-0.08, 0.08)
+        )
         array = np.asarray(image, dtype=np.float32)
         array += np_rng.normal(0.0, 1.5, size=array.shape).astype(np.float32)
-        image = Image.fromarray(np.clip(array, 0.0, 255.0).astype(np.uint8), "RGB")
+        image = Image.fromarray(
+            np.clip(array, 0.0, 255.0).astype(np.uint8), "RGB"
+        )
         if rng.random() < 0.25:
             image = image.filter(ImageFilter.GaussianBlur(radius=0.35))
         destination = output / f"pseudo_{index:04d}.png"
@@ -151,7 +158,9 @@ def main() -> None:
         pre_trained=True,
         coreset_sampling_ratio=float(config.get("coreset_sampling_ratio", 0.1)),
         num_neighbors=int(config.get("num_neighbors", 9)),
-        pre_processor=PreProcessor(transform=AspectRatioPadNormalize(image_size)),
+        pre_processor=PreProcessor(
+            transform=AspectRatioPadNormalize(image_size)
+        ),
     )
     engine = Engine(
         max_epochs=1,
@@ -178,9 +187,15 @@ def main() -> None:
         shutil.copy2(exported_path, model_path)
 
     runtime = PatchCoreRuntime(model_path, device="auto", trust=True)
-    validation_scores = [runtime.predict(path).score for path in threshold_images]
-    if not validation_scores or not all(math.isfinite(value) for value in validation_scores):
-        raise RuntimeError("PatchCore initial calibration produced no finite scores")
+    validation_scores = [
+        runtime.predict(path).score for path in threshold_images
+    ]
+    if not validation_scores or not all(
+        math.isfinite(value) for value in validation_scores
+    ):
+        raise RuntimeError(
+            "PatchCore initial calibration produced no finite scores"
+        )
     decision_threshold = float(np.nextafter(max(validation_scores), math.inf))
     manifest = {
         "format": "aoi.patchcore.training_manifest",
@@ -191,15 +206,24 @@ def main() -> None:
         "method": "PatchCore",
         "support_count": len(images),
         "support_images": [
-            {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+            {
+                "path": str(path),
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            }
             for path in images
         ],
         "training_count": len(training_images),
         "calibration_count": len(threshold_images),
-        "patchcore_backbone": str(config.get("patchcore_backbone", "wide_resnet50_2")),
-        "patchcore_layers": list(config.get("patchcore_layers", ["layer2", "layer3"])),
+        "patchcore_backbone": str(
+            config.get("patchcore_backbone", "wide_resnet50_2")
+        ),
+        "patchcore_layers": list(
+            config.get("patchcore_layers", ["layer2", "layer3"])
+        ),
         "image_size": image_size,
-        "coreset_sampling_ratio": float(config.get("coreset_sampling_ratio", 0.1)),
+        "coreset_sampling_ratio": float(
+            config.get("coreset_sampling_ratio", 0.1)
+        ),
         "num_neighbors": int(config.get("num_neighbors", 9)),
         "decision_threshold": decision_threshold,
         "decision_threshold_source": threshold_policy,

@@ -1,4 +1,5 @@
 """Durable route checkpoints for one immutable resident XML acquisition."""
+
 from contextlib import contextmanager
 from functools import wraps
 import hashlib
@@ -36,9 +37,11 @@ def transaction_lock(path):
         stream.seek(0)
         if os.name == 'nt':
             import msvcrt
+
             msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
         else:
             import fcntl
+
             fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
         try:
             yield
@@ -61,23 +64,37 @@ def recoverable_batch(function):
         root = Path(kwargs['output_root']).resolve()
         with transaction_lock(root / 'inference_recovery.lock'):
             path = root / 'inference_recovery.json'
-            identity = dict(key=key, product=kwargs['product'], date=kwargs['date'],
-                            input=str(Path(kwargs['input_root']).resolve()),
-                            config_sha256=checksum(args.config),
-                            registry_sha256=checksum(production.registry_path),
-                            batch_size=args.batch_size, map_version=args.map_version,
-                            device=args.device)
-            state = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+            identity = dict(
+                key=key,
+                product=kwargs['product'],
+                date=kwargs['date'],
+                input=str(Path(kwargs['input_root']).resolve()),
+                config_sha256=checksum(args.config),
+                registry_sha256=checksum(production.registry_path),
+                batch_size=args.batch_size,
+                map_version=args.map_version,
+                device=args.device,
+            )
+            state = (
+                json.loads(path.read_text(encoding='utf-8'))
+                if path.exists()
+                else {}
+            )
             if state and state.get('identity') != identity:
-                raise ValueError('Inference recovery inputs/model/configuration changed')
+                raise ValueError(
+                    'Inference recovery inputs/model/configuration changed'
+                )
             if not state:
-                state = dict(schema_version=1, identity=identity, completed_routes=[])
+                state = dict(
+                    schema_version=1, identity=identity, completed_routes=[]
+                )
                 atomic_json(path, state)
             args._recovery_state, args._recovery_path = state, path
             try:
                 return function(args, production, **kwargs)
             finally:
                 args._recovery_state = None
+
     return wrapped
 
 
@@ -96,13 +113,18 @@ def routes(args):
         output.relative_to(args._recovery_path.parent.resolve())
         for name, expected in record['files'].items():
             if checksum(output / name) != expected:
-                raise ValueError('Completed inference checkpoint changed: ' + str(output / name))
+                raise ValueError(
+                    'Completed inference checkpoint changed: '
+                    + str(output / name)
+                )
         saved[record['key']] = record['result']
     return saved
 
 
 def route_key(item):
-    return '|'.join(str(item[k]) for k in ('product', 'component', 'backend', 'model_role'))
+    return '|'.join(
+        str(item[k]) for k in ('product', 'component', 'backend', 'model_role')
+    )
 
 
 def complete_route(args, item, result):
@@ -110,6 +132,12 @@ def complete_route(args, item, result):
     if state is None:
         return
     output = Path(result['output'])
-    record = dict(key=route_key(item), result=result,
-                  files={name: checksum(output / name) for name in ('predictions.csv', 'summary.json')})
+    record = dict(
+        key=route_key(item),
+        result=result,
+        files={
+            name: checksum(output / name)
+            for name in ('predictions.csv', 'summary.json')
+        },
+    )
     save(args, completed_routes=state['completed_routes'] + [record])

@@ -132,7 +132,9 @@ def generate_run_name(args: argparse.Namespace) -> str:
     if args.use_specular_filter:
         run_name += "_spec-filt"
     if args.bg_mask_method:
-        run_name += f"_mask-{args.bg_mask_method}_thr-{args.mask_threshold_method}"
+        run_name += (
+            f"_mask-{args.bg_mask_method}_thr-{args.mask_threshold_method}"
+        )
         if args.mask_threshold_method == "percentile":
             run_name += f"{args.percentile_threshold}"
         if args.bg_mask_method == "dino_saliency":
@@ -145,7 +147,9 @@ def generate_run_name(args: argparse.Namespace) -> str:
 
     # PCA params
     pca_str = (
-        f"pca_ev{args.pca_ev}" if args.pca_ev is not None else f"_pca_dim{args.pca_dim}"
+        f"pca_ev{args.pca_ev}"
+        if args.pca_ev is not None
+        else f"_pca_dim{args.pca_dim}"
     )
     run_name += f"_{pca_str}"
     run_name += f"_i-score{args.img_score_agg}"
@@ -158,6 +162,6 @@ def generate_run_name(args: argparse.Namespace) -> str:
             run_name += f"_aug{args.aug_count}x{aug_str}"
 
     if args.save_intro_overlays:
-        run_name += f"_intro-overlays"
+        run_name += "_intro-overlays"
 
     return run_name

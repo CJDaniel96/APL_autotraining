@@ -1,4 +1,5 @@
 """Enforce AutoTraining-only operation, including configurations copied from V7."""
+
 from __future__ import annotations
 
 from typing import Any

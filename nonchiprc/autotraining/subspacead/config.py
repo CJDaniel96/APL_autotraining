@@ -15,14 +15,22 @@ def parse_grouped_layers(arg_str: str):
 
 def get_args():
     """Parses and returns command-line arguments."""
-    parser = argparse.ArgumentParser(description="Unified Anomaly Detection Benchmark Framework")
+    parser = argparse.ArgumentParser(
+        description="Unified Anomaly Detection Benchmark Framework"
+    )
     data_group = parser.add_argument_group("Dataset Arguments")
-    model_group = parser.add_argument_group("Model & Feature Extraction Arguments")
+    model_group = parser.add_argument_group(
+        "Model & Feature Extraction Arguments"
+    )
     aug_group = parser.add_argument_group("Augmentation Arguments (for k-shot)")
     pca_group = parser.add_argument_group("Anomaly Detection (PCA) Arguments")
     score_group = parser.add_argument_group("Scoring & Evaluation Arguments")
-    mask_group = parser.add_argument_group("Background Removal (Saliency) Arguments")
-    specular_group = parser.add_argument_group("Specular Reflection Filter Arguments")
+    mask_group = parser.add_argument_group(
+        "Background Removal (Saliency) Arguments"
+    )
+    specular_group = parser.add_argument_group(
+        "Specular Reflection Filter Arguments"
+    )
     log_group = parser.add_argument_group("Logistics")
 
     data_group.add_argument(
@@ -32,10 +40,12 @@ def get_args():
         choices=["mvtec_ad", "mvtec_loco", "mvtec_ad2", "visa"],
         help="Name of the dataset to use.",
     )
-    data_group.add_argument("--dataset_path",
-                            type=str,
-                            required=True,
-                            help="Root path to the dataset.")
+    data_group.add_argument(
+        "--dataset_path",
+        type=str,
+        required=True,
+        help="Root path to the dataset.",
+    )
     data_group.add_argument(
         "--categories",
         type=str,
@@ -49,10 +59,12 @@ def get_args():
         default="facebook/dinov2-with-registers-large",
         help="HuggingFace model checkpoint for feature extraction.",
     )
-    model_group.add_argument("--image_res",
-                             type=int,
-                             default=256,
-                             help="Image resolution for the model.")
+    model_group.add_argument(
+        "--image_res",
+        type=int,
+        default=256,
+        help="Image resolution for the model.",
+    )
     model_group.add_argument(
         "--patch_size",
         type=int,
@@ -65,10 +77,12 @@ def get_args():
         default=0.0,
         help="Overlap ratio between patches.",
     )
-    model_group.add_argument("--batch_size",
-                             type=int,
-                             default=1,
-                             help="Batch size for feature extraction.")
+    model_group.add_argument(
+        "--batch_size",
+        type=int,
+        default=1,
+        help="Batch size for feature extraction.",
+    )
     model_group.add_argument(
         "--k_shot",
         type=int,
@@ -109,8 +123,7 @@ def get_args():
         "--aug_count",
         type=int,
         default=0,
-        help=
-        "Number of augmented samples to generate per k-shot image. Only active if --k_shot is set.",
+        help="Number of augmented samples to generate per k-shot image. Only active if --k_shot is set.",
     )
     aug_group.add_argument(
         "--aug_list",
@@ -139,7 +152,9 @@ def get_args():
         default=0.99,
         help="Explained variance to retain for PCA. Used if --pca_dim is None.",
     )
-    pca_group.add_argument("--whiten", action="store_true", help="Apply whitening in PCA.")
+    pca_group.add_argument(
+        "--whiten", action="store_true", help="Apply whitening in PCA."
+    )
     pca_group.add_argument(
         "--use_kernel_pca",
         action="store_true",
@@ -162,8 +177,10 @@ def get_args():
         "--kernel_pca_max_samples",
         type=int,
         default=2048,
-        help=("Maximum uniformly sampled training tokens used to fit Kernel PCA. "
-              "Kernel PCA scales quadratically with this value."),
+        help=(
+            "Maximum uniformly sampled training tokens used to fit Kernel PCA. "
+            "Kernel PCA scales quadratically with this value."
+        ),
     )
     pca_group.add_argument(
         "--kernel_pca_eigen_solver",

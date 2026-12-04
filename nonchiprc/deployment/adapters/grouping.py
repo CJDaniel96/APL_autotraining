@@ -1,4 +1,5 @@
 """Build an opaque model key at the line boundary; keep the light suffix last."""
+
 from __future__ import annotations
 
 import re

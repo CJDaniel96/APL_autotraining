@@ -20,7 +20,6 @@ from common import Context, singleton  # noqa: E402
 from light_policy import selected  # noqa: E402
 from line_adapter import load as line_adapter  # noqa: E402
 
-
 MARKER_DIR = "production_cutovers"
 LEGACY_MARKER = "production_cutover.json"
 LEGACY_FLAG = "production_cutover_complete.flag"
@@ -29,7 +28,9 @@ LEGACY_FLAG = "production_cutover_complete.flag"
 def _atomic_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + ".tmp")
-    temp.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp.write_text(
+        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     os.replace(temp, path)
 
 
@@ -61,7 +62,9 @@ def _first_use_choice(source, input_fn):
         try:
             answer = input_fn("請選 1、2 或 Q：").strip().casefold()
         except EOFError as exc:
-            raise RuntimeError("首次使用新 AOI 資料夾需要在互動視窗選擇 1 或 2") from exc
+            raise RuntimeError(
+                "首次使用新 AOI 資料夾需要在互動視窗選擇 1 或 2"
+            ) from exc
         if answer == "1":
             return "include_existing"
         if answer == "2":
@@ -81,7 +84,8 @@ def _activate_source(queue, source, source_id):
             return
         for table in ("receive_directories", "receive_events"):
             exists = db.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                (table,),
             ).fetchone()
             if exists:
                 db.execute(f"DELETE FROM {table}")
@@ -110,12 +114,10 @@ def _retire_reused_path(queue, source, source_id):
             old_source = previous[0]
         if old_source.casefold() != str(source).casefold():
             return 0
-        db.execute(
-            """CREATE TABLE IF NOT EXISTS retired_deliveries(
+        db.execute("""CREATE TABLE IF NOT EXISTS retired_deliveries(
                 source_id TEXT NOT NULL, path TEXT NOT NULL, payload TEXT NOT NULL,
                 pending INTEGER NOT NULL, status TEXT NOT NULL, retry_at REAL NOT NULL,
-                retired_at REAL NOT NULL, PRIMARY KEY(source_id,path))"""
-        )
+                retired_at REAL NOT NULL, PRIMARY KEY(source_id,path))""")
         rows = db.execute(
             "SELECT path,payload,pending,status,retry_at FROM deliveries"
         ).fetchall()
@@ -126,8 +128,14 @@ def _retire_reused_path(queue, source, source_id):
                 "INSERT OR IGNORE INTO retired_deliveries VALUES(?,?,?,?,?,?,?)",
                 [(previous[0], *row, timestamp) for row in prior],
             )
-            db.executemany("DELETE FROM deliveries WHERE path=?", [(row[0],) for row in prior])
-        print(f"同一路徑已換實體資料夾：封存 {len(prior)} 筆舊收件紀錄", flush=True)
+            db.executemany(
+                "DELETE FROM deliveries WHERE path=?",
+                [(row[0],) for row in prior],
+            )
+        print(
+            f"同一路徑已換實體資料夾：封存 {len(prior)} 筆舊收件紀錄",
+            flush=True,
+        )
         return len(prior)
 
 
@@ -135,16 +143,21 @@ def _legacy_for_source(context, source, new_path):
     """Carry forward the earlier single-source candidate's completed decision."""
     old = _read_marker(context.state / LEGACY_MARKER)
     if old and old.get("aoi_source", "").casefold() == str(source).casefold():
-        if old.get("status") == "COMPLETE" and not (context.state / LEGACY_FLAG).is_file():
+        if (
+            old.get("status") == "COMPLETE"
+            and not (context.state / LEGACY_FLAG).is_file()
+        ):
             return None
         _atomic_json(new_path, old)
         return old
     return None
 
 
-def seed_existing(root, queue, cutoff_ns, views, *, chunk_size=500, adapter=None):
+def seed_existing(
+    root, queue, cutoff_ns, views, *, chunk_size=500, adapter=None
+):
     """Store terminal receipts only for XML already present at the cutover time."""
-    adapter = adapter or line_adapter({'line_adapter': 'ks'})
+    adapter = adapter or line_adapter({"line_adapter": "ks"})
     added = scanned = 0
     batch = []
     for folder, _dirs, files in os.walk(root):
@@ -172,14 +185,16 @@ def seed_existing(root, queue, cutoff_ns, views, *, chunk_size=500, adapter=None
                 with queue.connect() as db:
                     added += db.executemany(
                         "INSERT OR IGNORE INTO deliveries(path,payload,pending,status,retry_at) "
-                        "VALUES(?,?,?,?,?)", batch
+                        "VALUES(?,?,?,?,?)",
+                        batch,
                     ).rowcount
                 batch.clear()
     if batch:
         with queue.connect() as db:
             added += db.executemany(
                 "INSERT OR IGNORE INTO deliveries(path,payload,pending,status,retry_at) "
-                "VALUES(?,?,?,?,?)", batch
+                "VALUES(?,?,?,?,?)",
+                batch,
             ).rowcount
     return scanned, added
 
@@ -187,6 +202,7 @@ def seed_existing(root, queue, cutoff_ns, views, *, chunk_size=500, adapter=None
 def run(root=ROOT, *, check=False, mode=None, input_fn=input):
     context = Context(root)
     from line_adapter import document_source
+
     source = document_source(context).resolve()
     if not source.is_dir():
         raise FileNotFoundError(f"AOI source is unavailable: {source}")
@@ -195,15 +211,22 @@ def run(root=ROOT, *, check=False, mode=None, input_fn=input):
     if mode not in (None, "include_existing", "skip_existing"):
         raise ValueError(f"Unknown source mode: {mode}")
     with singleton(context.state / "receiver.process.lock"):
-        marker = _read_marker(marker_path) or _legacy_for_source(context, source, marker_path)
+        marker = _read_marker(marker_path) or _legacy_for_source(
+            context, source, marker_path
+        )
         if check:
             if not marker or marker.get("status") != "COMPLETE":
-                raise RuntimeError("AOI 來源尚未選擇；在視窗啟動 10 並選 1 或 2")
+                raise RuntimeError(
+                    "AOI 來源尚未選擇；在視窗啟動 10 並選 1 或 2"
+                )
             print(f"AOI 來源已記錄：{marker['mode']}；{source}", flush=True)
             return marker
         if marker and marker.get("status") == "COMPLETE":
             _activate_source(context.queue, source, source_id)
-            print(f"AOI 來源已記錄：{marker['mode']}；接續收件：{source}", flush=True)
+            print(
+                f"AOI 來源已記錄：{marker['mode']}；接續收件：{source}",
+                flush=True,
+            )
             return marker
         if marker:
             if mode and mode != marker.get("mode"):
@@ -226,15 +249,21 @@ def run(root=ROOT, *, check=False, mode=None, input_fn=input):
             scanned = added = 0
         else:
             scanned, added = seed_existing(
-                source, context.queue, marker["cutoff_ns"], marker["selected_views"],
-                adapter=line_adapter(context)
+                source,
+                context.queue,
+                marker["cutoff_ns"],
+                marker["selected_views"],
+                adapter=line_adapter(context),
             )
-        marker.update(status="COMPLETE", scanned_xml=scanned, skipped_old_xml=added)
+        marker.update(
+            status="COMPLETE", scanned_xml=scanned, skipped_old_xml=added
+        )
         _atomic_json(marker_path, marker)
         _activate_source(context.queue, source, source_id)
         print(
             f"AOI 來源設定完成：{mode}；檢查 {scanned} 份 XML；"
-            f"略過 {added} 份舊 XML；{source}", flush=True
+            f"略過 {added} 份舊 XML；{source}",
+            flush=True,
         )
         return marker
 
@@ -249,7 +278,13 @@ def main():
     if args.check and (args.include_existing or args.skip_existing):
         parser.error("--check cannot be combined with a first-use decision")
     try:
-        mode = "include_existing" if args.include_existing else "skip_existing" if args.skip_existing else None
+        mode = (
+            "include_existing"
+            if args.include_existing
+            else "skip_existing"
+            if args.skip_existing
+            else None
+        )
         run(check=args.check, mode=mode)
     except Exception as exc:
         print(f"Cutover failed: {type(exc).__name__}: {exc}", file=sys.stderr)

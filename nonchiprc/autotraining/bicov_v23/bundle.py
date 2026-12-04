@@ -18,7 +18,6 @@ from typing import Any
 
 import numpy as np
 
-
 BUNDLE_FORMAT = "bicov_deployment_bundle"
 BUNDLE_VERSION = 1
 RELEASE_VERSION = "2.3-region-coherent"
@@ -175,7 +174,9 @@ def pack_bundle(
         np.savez_compressed(stream, **arrays)
 
     with np.load(output_path, allow_pickle=False) as check:
-        saved_manifest = json.loads(str(np.asarray(check["manifest_json"]).item()))
+        saved_manifest = json.loads(
+            str(np.asarray(check["manifest_json"]).item())
+        )
         if saved_manifest.get("format") != BUNDLE_FORMAT:
             raise RuntimeError("bundle verification failed")
     return output_path
@@ -212,17 +213,23 @@ def pack_subspace_bundle(
             raise TypeError(f"global PCA value {key!r} is not pickle-free")
         arrays[f"global_pca__{key}"] = encoded
     manifest = {
-        "format": BUNDLE_FORMAT, "version": BUNDLE_VERSION,
+        "format": BUNDLE_FORMAT,
+        "version": BUNDLE_VERSION,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "method": "Global SubspaceAD PCA / global_ratio",
-        "release_version": RELEASE_VERSION, "training_backend": "subspacead",
-        "score_fields": ["global_ratio"], "global_ratio_epsilon": 1.0e-6,
-        "category": artifact.get("category", "default"), "protocol": protocol,
+        "release_version": RELEASE_VERSION,
+        "training_backend": "subspacead",
+        "score_fields": ["global_ratio"],
+        "global_ratio_epsilon": 1.0e-6,
+        "category": artifact.get("category", "default"),
+        "protocol": protocol,
         "support_count": int(metadata["train_count"]),
         "feature_dim": int(metadata["feature_dim"]),
         "grid_shape": [int(metadata["h_p"]), int(metadata["w_p"])],
-        "preprocessing": preprocessing, "backbone_hint": config.get("model_ckpt"),
-        "global_reference": reference, "reverse_map_reference": None,
+        "preprocessing": preprocessing,
+        "backbone_hint": config.get("model_ckpt"),
+        "global_reference": reference,
+        "reverse_map_reference": None,
         "decision_threshold": subspacead_threshold,
         "decision_threshold_source": threshold_source,
         "decision_threshold_metadata": threshold_metadata,
@@ -230,7 +237,8 @@ def pack_subspace_bundle(
         "subspacead_threshold_source": threshold_source,
         "subspacead_threshold_metadata": threshold_metadata,
         "global_pca_keys": list(artifact["pca_params"]),
-        "reverse_keys": [], "anchor_keys": [],
+        "reverse_keys": [],
+        "anchor_keys": [],
         "source_sha256": {"subspacead": _sha256(global_artifact_path)},
         "privacy": "raw support paths and support images are not stored",
     }
@@ -242,7 +250,11 @@ def pack_subspace_bundle(
         np.savez_compressed(stream, **arrays)
     with np.load(output_path, allow_pickle=False) as check:
         saved = json.loads(str(np.asarray(check["manifest_json"]).item()))
-        if saved.get("training_backend") != "subspacead" or saved["anchor_keys"] or saved["reverse_keys"]:
+        if (
+            saved.get("training_backend") != "subspacead"
+            or saved["anchor_keys"]
+            or saved["reverse_keys"]
+        ):
             raise RuntimeError("SubspaceAD bundle verification failed")
     return output_path
 
@@ -265,7 +277,9 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    metadata_path = args.anchor_metadata or args.anchor_artifact.with_suffix(".json")
+    metadata_path = args.anchor_metadata or args.anchor_artifact.with_suffix(
+        ".json"
+    )
     output = pack_bundle(
         args.global_artifact.resolve(),
         args.reverse_artifact.resolve(),

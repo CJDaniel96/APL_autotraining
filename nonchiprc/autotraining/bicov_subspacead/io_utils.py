@@ -39,4 +39,3 @@ def save_token_npz(
         tokens=np.asarray(tokens, dtype=np.float32),
         paths=np.asarray(list(image_paths), dtype=np.str_),
     )
-

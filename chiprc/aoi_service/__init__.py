@@ -1,4 +1,5 @@
 """Use this bundle's YOLO26 package without replacing shared environment packages."""
+
 from pathlib import Path
 import sys
 

@@ -24,7 +24,6 @@ from subspacead.post_process.scoring import (
     post_process_map,
 )
 
-
 BUNDLE_FORMAT = "bicov_deployment_bundle"
 BUNDLE_VERSION = 1
 
@@ -73,6 +72,7 @@ class ReverseResult:
 
 
 class ReverseCoverageRuntime:
+
     def __init__(self, arrays: dict[str, np.ndarray]) -> None:
         self.config = json.loads(str(_scalar(arrays["config_json"])))
         self.prototypes = np.asarray(arrays["prototypes"], dtype=np.float32)
@@ -84,7 +84,9 @@ class ReverseCoverageRuntime:
         self.normal_cost_reference = np.asarray(
             arrays["normal_cost_reference"], dtype=np.float32
         )
-        self.image_score_reference = float(_scalar(arrays["image_score_reference"]))
+        self.image_score_reference = float(
+            _scalar(arrays["image_score_reference"])
+        )
         self.grid_height = int(_scalar(arrays["grid_height"]))
         self.grid_width = int(_scalar(arrays["grid_width"]))
 
@@ -98,15 +100,16 @@ class ReverseCoverageRuntime:
         )
         query = np.asarray(query_tokens, dtype=np.float32)
         if query.shape != expected:
-            raise ValueError(f"token shape mismatch: expected {expected}, got {query.shape}")
+            raise ValueError(
+                f"token shape mismatch: expected {expected}, got {query.shape}"
+            )
         query = _l2_normalize(query.reshape(-1, expected[-1]), epsilon)
         prototypes = _l2_normalize(self.prototypes, epsilon)
         feature_cost = np.clip(1.0 - prototypes @ query.T, 0.0, 2.0)
         query_positions = _grid_coordinates(self.grid_height, self.grid_width)
         delta = self.positions[:, None, :] - query_positions[None, :, :]
-        denominator = (
-            self.position_variances[:, None, :]
-            + float(config["position_variance_floor"])
+        denominator = self.position_variances[:, None, :] + float(
+            config["position_variance_floor"]
         )
         spatial_cost = np.mean(np.square(delta) / denominator, axis=-1)
         spatial_cost = np.clip(
@@ -166,12 +169,18 @@ class BiCovDeploymentModel:
         self.preprocessing = dict(self.manifest["preprocessing"])
         self._validate_preprocessing()
         self.global_reference = float(self.manifest["global_reference"])
-        self.subspace_only = self.manifest.get("training_backend") == "subspacead"
+        self.subspace_only = (
+            self.manifest.get("training_backend") == "subspacead"
+        )
         self.reverse_map_reference = (
-            None if self.subspace_only else float(self.manifest["reverse_map_reference"])
+            None
+            if self.subspace_only
+            else float(self.manifest["reverse_map_reference"])
         )
         threshold = self.manifest.get("decision_threshold")
-        self.decision_threshold = None if threshold is None else float(threshold)
+        self.decision_threshold = (
+            None if threshold is None else float(threshold)
+        )
 
         self.pca_params = {
             key: arrays[f"global_pca__{key}"]
@@ -182,12 +191,19 @@ class BiCovDeploymentModel:
                 self.pca_params[key] = _scalar(value)
 
         if self.subspace_only:
-            if self.manifest.get("reverse_keys") or self.manifest.get("anchor_keys"):
+            if self.manifest.get("reverse_keys") or self.manifest.get(
+                "anchor_keys"
+            ):
                 raise ValueError("PCA-only bundle must not declare BiCov heads")
             if self.manifest.get("score_fields") != ["global_ratio"]:
                 raise ValueError("PCA-only bundle has invalid score fields")
-            self.global_ratio_epsilon = float(self.manifest["global_ratio_epsilon"])
-            if not np.isfinite(self.global_ratio_epsilon) or self.global_ratio_epsilon <= 0:
+            self.global_ratio_epsilon = float(
+                self.manifest["global_ratio_epsilon"]
+            )
+            if (
+                not np.isfinite(self.global_ratio_epsilon)
+                or self.global_ratio_epsilon <= 0
+            ):
                 raise ValueError("invalid global_ratio epsilon")
             self.reverse_model = None
             self.anchor_model = None
@@ -207,7 +223,11 @@ class BiCovDeploymentModel:
 
     def global_ratio(self, global_score: float) -> float:
         """The same ratio formula for old complete and new PCA-only artifacts."""
-        return max(float(global_score) / max(float(self.global_reference), self.global_ratio_epsilon), 0.0)
+        return max(
+            float(global_score)
+            / max(float(self.global_reference), self.global_ratio_epsilon),
+            0.0,
+        )
 
     def _validate_preprocessing(self) -> None:
         config = self.preprocessing
@@ -216,7 +236,9 @@ class BiCovDeploymentModel:
         if config.get("bg_mask_method") not in (None, "none"):
             raise ValueError("this runtime does not support a background mask")
         if bool(config.get("use_specular_filter", False)):
-            raise ValueError("this runtime does not support the specular filter")
+            raise ValueError(
+                "this runtime does not support the specular filter"
+            )
 
     @staticmethod
     def _load_anchor(arrays: dict[str, np.ndarray]) -> AnchorConfirmedBiCovV2:
@@ -236,7 +258,9 @@ class BiCovDeploymentModel:
         model.absence_mean = arrays["absence_mean"].astype(np.float32)
         model.absence_variance = arrays["absence_variance"].astype(np.float32)
         model.requiredness = arrays["requiredness"].astype(np.float32)
-        model.position_reference = arrays["position_reference"].astype(np.float32)
+        model.position_reference = arrays["position_reference"].astype(
+            np.float32
+        )
         model.absence_reference = arrays["absence_reference"].astype(np.float32)
         model.confirmation_reference = float(
             _scalar(arrays["confirmation_reference"])
@@ -290,7 +314,9 @@ class BiCovDeploymentModel:
         raise ValueError(f"unsupported image score aggregation: {method}")
 
     @staticmethod
-    def _resize_branch_map(value: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    def _resize_branch_map(
+        value: np.ndarray, shape: tuple[int, int]
+    ) -> np.ndarray:
         height, width = int(shape[0]), int(shape[1])
         resized = cv2.resize(
             np.asarray(value, dtype=np.float32),
@@ -308,7 +334,9 @@ class BiCovDeploymentModel:
         decision_threshold: float | None = None,
     ) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
         if self.subspace_only:
-            raise ValueError("SubspaceAD-only bundle cannot provide BiCov decision_score; use global_ratio")
+            raise ValueError(
+                "SubspaceAD-only bundle cannot provide BiCov decision_score; use global_ratio"
+            )
         reverse = self.reverse_model.score(query_tokens)
         result = self.anchor_model.score(
             query_tokens,
@@ -316,12 +344,18 @@ class BiCovDeploymentModel:
             global_score=global_score,
             global_reference=self.global_reference,
         )
-        reverse_map = self._resize_branch_map(reverse.anomaly_map, global_map.shape)
+        reverse_map = self._resize_branch_map(
+            reverse.anomaly_map, global_map.shape
+        )
         confirmation_map = self._resize_branch_map(
             result.confirmation_map, global_map.shape
         )
-        position_map = self._resize_branch_map(result.position_map, global_map.shape)
-        absence_map = self._resize_branch_map(result.absence_map, global_map.shape)
+        position_map = self._resize_branch_map(
+            result.position_map, global_map.shape
+        )
+        absence_map = self._resize_branch_map(
+            result.absence_map, global_map.shape
+        )
         fusion = (
             fuse_anchor_confirmed_map
             if map_version == "v2.3"
@@ -342,7 +376,9 @@ class BiCovDeploymentModel:
             if decision_threshold is None
             else float(decision_threshold)
         )
-        decision = None if threshold is None else bool(result.fused_score >= threshold)
+        decision = (
+            None if threshold is None else bool(result.fused_score >= threshold)
+        )
         row = {
             "global_score": float(global_score),
             "global_ratio": float(result.global_ratio),
@@ -357,7 +393,9 @@ class BiCovDeploymentModel:
             "decision_score": float(result.fused_score),
             "decision_threshold": threshold,
             "is_anomaly": decision,
-            "decision": None if decision is None else ("NG" if decision else "OK"),
+            "decision": None
+            if decision is None
+            else ("NG" if decision else "OK"),
             "map_version": map_version,
         }
         maps = {

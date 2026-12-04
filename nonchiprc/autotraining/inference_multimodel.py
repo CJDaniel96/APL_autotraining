@@ -9,8 +9,7 @@ import json
 import re
 import subprocess
 import sys
-import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree
@@ -22,7 +21,6 @@ from production_registry import (
     load_registry,
     resolve_version,
 )
-
 
 IMAGE_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 METADATA_ALIASES = {
@@ -77,7 +75,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--batch-size", type=int, default=4)
-    parser.add_argument("--map-version", choices=("v2.3", "v2.2"), default="v2.3")
+    parser.add_argument(
+        "--map-version", choices=("v2.3", "v2.2"), default="v2.3"
+    )
     parser.add_argument("--save-components", action="store_true")
     parser.add_argument(
         "--save-inference-visuals",
@@ -118,7 +118,9 @@ def production_date(value: str) -> str:
 
 def date_in_text(value: object) -> str:
     text = str(value or "")
-    for match in re.finditer(r"(?<!\d)(20\d{2})[-_/]?(\d{2})[-_/]?(\d{2})(?!\d)", text):
+    for match in re.finditer(
+        r"(?<!\d)(20\d{2})[-_/]?(\d{2})[-_/]?(\d{2})(?!\d)", text
+    ):
         normalized = production_date("".join(match.groups()))
         if normalized:
             return normalized
@@ -129,12 +131,16 @@ def normalized_metadata_key(value: object) -> str:
     return re.sub(r"[^a-z0-9]", "", str(value or "").casefold())
 
 
-def _collect_mapping_values(value: object, output: dict[str, list[str]]) -> None:
+def _collect_mapping_values(
+    value: object, output: dict[str, list[str]]
+) -> None:
     if isinstance(value, dict):
         for key, child in value.items():
             normalized = normalized_metadata_key(key)
             for field, aliases in METADATA_ALIASES.items():
-                if normalized in aliases and not isinstance(child, (dict, list)):
+                if normalized in aliases and not isinstance(
+                    child, (dict, list)
+                ):
                     text = str(child or "").strip()
                     if text:
                         output[field].append(text)
@@ -150,7 +156,9 @@ def read_metadata(path: Path) -> dict[str, str]:
     values: dict[str, list[str]] = {field: [] for field in METADATA_ALIASES}
     suffix = path.suffix.casefold()
     if suffix == ".json":
-        _collect_mapping_values(json.loads(path.read_text(encoding="utf-8-sig")), values)
+        _collect_mapping_values(
+            json.loads(path.read_text(encoding="utf-8-sig")), values
+        )
     elif suffix == ".xml":
         root = ElementTree.parse(path).getroot()
         for element in root.iter():
@@ -170,7 +178,9 @@ def read_metadata(path: Path) -> dict[str, str]:
     resolved: dict[str, str] = {}
     for field, candidates in values.items():
         normalized_candidates = {
-            date_in_text(candidate) if field == "production_date" else candidate.strip()
+            date_in_text(candidate)
+            if field == "production_date"
+            else candidate.strip()
             for candidate in candidates
         }
         normalized_candidates.discard("")
@@ -208,7 +218,9 @@ def metadata_paths(input_path: Path, explicit: Path | None) -> list[Path]:
 
 
 def combined_metadata(paths: list[Path]) -> dict[str, str]:
-    collected: dict[str, set[str]] = {field: set() for field in METADATA_ALIASES}
+    collected: dict[str, set[str]] = {
+        field: set() for field in METADATA_ALIASES
+    }
     for path in paths:
         for field, value in read_metadata(path).items():
             collected[field].add(value)
@@ -224,7 +236,9 @@ def combined_metadata(paths: list[Path]) -> dict[str, str]:
     return result
 
 
-def registered_identities(registry_path: Path) -> tuple[set[str], dict[str, set[str]]]:
+def registered_identities(
+    registry_path: Path,
+) -> tuple[set[str], dict[str, set[str]]]:
     registry = load_registry(registry_path)
     products: set[str] = set()
     components_by_product: dict[str, set[str]] = {}
@@ -235,32 +249,59 @@ def registered_identities(registry_path: Path) -> tuple[set[str], dict[str, set[
         if not product or not component:
             continue
         products.add(product)
-        components_by_product.setdefault(product.casefold(), set()).add(component)
+        components_by_product.setdefault(product.casefold(), set()).add(
+            component
+        )
     return products, components_by_product
 
 
-def exact_path_identifier(input_path: Path, choices: set[str], field: str) -> str:
+def exact_path_identifier(
+    input_path: Path, choices: set[str], field: str
+) -> str:
     lookup = {choice.casefold(): choice for choice in choices}
-    matches = {lookup[part.casefold()] for part in input_path.resolve().parts if part.casefold() in lookup}
+    matches = {
+        lookup[part.casefold()]
+        for part in input_path.resolve().parts
+        if part.casefold() in lookup
+    }
     if len(matches) > 1:
-        raise ValueError(f"input path contains multiple registered {field} values: {sorted(matches)}")
+        raise ValueError(
+            f"input path contains multiple registered {field} values: {sorted(matches)}"
+        )
     return next(iter(matches), "")
 
 
 def image_paths(input_path: Path) -> list[Path]:
     if input_path.is_file():
-        return [input_path] if input_path.suffix.casefold() in IMAGE_SUFFIXES else []
+        return (
+            [input_path]
+            if input_path.suffix.casefold() in IMAGE_SUFFIXES
+            else []
+        )
     if input_path.is_dir():
-        return [path for path in input_path.rglob("*") if path.is_file() and path.suffix.casefold() in IMAGE_SUFFIXES]
+        return [
+            path
+            for path in input_path.rglob("*")
+            if path.is_file() and path.suffix.casefold() in IMAGE_SUFFIXES
+        ]
     return []
 
 
 def _identifier_matches_filename(identifier: str, filename: str) -> bool:
     escaped = re.escape(identifier)
-    return re.search(rf"(?<![A-Za-z0-9]){escaped}(?![A-Za-z0-9])", filename, re.IGNORECASE) is not None
+    return (
+        re.search(
+            rf"(?<![A-Za-z0-9]){escaped}(?![A-Za-z0-9])",
+            filename,
+            re.IGNORECASE,
+        )
+        is not None
+    )
 
 
-def filename_identifier(paths: list[Path], choices: set[str], field: str) -> str:
+def filename_identifier(
+    paths: list[Path], choices: set[str], field: str
+) -> str:
     """Resolve one registered identifier; eliminate shorter prefix matches first."""
 
     found: set[str] = set()
@@ -325,10 +366,14 @@ def resolve_routing(args: argparse.Namespace, production) -> dict[str, str]:
     if not component and metadata.get("component"):
         component, component_source = metadata["component"], "metadata"
     if not component:
-        component = exact_path_identifier(input_path, registered_components, "component")
+        component = exact_path_identifier(
+            input_path, registered_components, "component"
+        )
         component_source = "folder" if component else ""
     if not component:
-        component = filename_identifier(images, registered_components, "component")
+        component = filename_identifier(
+            images, registered_components, "component"
+        )
         component_source = "filename" if component else ""
     if not component:
         raise ValueError(
@@ -349,7 +394,9 @@ def resolve_routing(args: argparse.Namespace, production) -> dict[str, str]:
         path_dates = {production_date(part) for part in input_path.parts}
         path_dates.discard("")
         if len(path_dates) > 1:
-            raise ValueError(f"input path contains multiple dates: {sorted(path_dates)}")
+            raise ValueError(
+                f"input path contains multiple dates: {sorted(path_dates)}"
+            )
         if path_dates:
             date, date_source = next(iter(path_dates)), "folder"
         else:
@@ -387,7 +434,9 @@ def annotate_output_production_date(output_root: Path, date: str) -> None:
         return
     payload = json.loads(summary_path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict):
-        raise TypeError(f"inference summary must be a JSON object: {summary_path}")
+        raise TypeError(
+            f"inference summary must be a JSON object: {summary_path}"
+        )
     payload["production_date"] = normalized
     temporary = summary_path.with_suffix(".json.tmp")
     temporary.write_text(
@@ -397,14 +446,18 @@ def annotate_output_production_date(output_root: Path, date: str) -> None:
 
 
 def annotate_output_routing(
-    output_root: Path, routing: dict[str, str], version: dict[str, Any] | None = None
+    output_root: Path,
+    routing: dict[str, str],
+    version: dict[str, Any] | None = None,
 ) -> None:
     summary_path = output_root.resolve() / "summary.json"
     if not summary_path.is_file():
         return
     payload = json.loads(summary_path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict):
-        raise TypeError(f"inference summary must be a JSON object: {summary_path}")
+        raise TypeError(
+            f"inference summary must be a JSON object: {summary_path}"
+        )
     payload.update(
         {
             "product": routing["product"],
@@ -420,9 +473,13 @@ def annotate_output_routing(
     if version is not None:
         payload["model_role"] = str(version.get("registry_role") or "active")
         payload["lifecycle"] = {
-            "threshold_status": str(version.get("threshold_status") or "CALIBRATING"),
+            "threshold_status": str(
+                version.get("threshold_status") or "CALIBRATING"
+            ),
             "stable_status": str(version.get("stable_status") or "COLLECTING"),
-            "deployment_status": str(version.get("deployment_status") or "SHADOW"),
+            "deployment_status": str(
+                version.get("deployment_status") or "SHADOW"
+            ),
             "daily_archive_allowed": lifecycle_allows_daily(version),
         }
     temporary = summary_path.with_suffix(".json.tmp")
@@ -440,24 +497,6 @@ def integration_path(config_path: Path, value: object, field: str) -> Path:
     if not path.is_absolute():
         path = config_path.resolve().parent / path
     return path.resolve()
-
-
-def archive_run_id(value: str = "") -> str:
-    requested = str(value or "").strip()
-    if requested:
-        return requested
-    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    return f"{timestamp}-{uuid.uuid4().hex[:8]}"
-
-
-def archive_daily_if_enabled(
-    args: argparse.Namespace,
-    production,
-    backend: str,
-    version: dict,
-) -> None:
-    """AutoFinetune history/Daily bridge is unavailable in standalone v8."""
-    return
 
 
 def run_routed_inference(
@@ -478,18 +517,24 @@ def run_routed_inference(
     )
     requested_visuals = getattr(args, "save_inference_visuals", None)
     save_inference_visuals = (
-        configured_visuals if requested_visuals is None else bool(requested_visuals)
+        configured_visuals
+        if requested_visuals is None
+        else bool(requested_visuals)
     )
     routing = resolve_routing(args, production)
     args.product = routing["product"]
     args.component = routing["component"]
     args.production_date = routing["production_date"]
     if production is not None:
-        backend = canonical_backend(args.backend or production.backend_for(args.component))
+        backend = canonical_backend(
+            args.backend or production.backend_for(args.component)
+        )
     else:
         backend = canonical_backend(args.backend or "bicov_v2_3")
         if backend != "patchcore" and args.backbone is None:
-            raise ValueError("BiCov/SubspaceAD inference also requires --backbone")
+            raise ValueError(
+                "BiCov/SubspaceAD inference also requires --backbone"
+            )
     print(
         "Resolved routing: "
         f"product={args.product!r} ({routing['product_source']}), "
@@ -505,13 +550,20 @@ def run_routed_inference(
     release_root = Path(__file__).resolve().parent
     threshold = version.get("deployment_threshold")
     common = [
-        "--model", str(model_path),
-        "--input", str(args.input.resolve()),
-        "--output", str(args.output.resolve()),
-        "--product", args.product,
-        "--component", args.component,
-        "--backend", backend,
-        "--model-version", str(version["version_id"]),
+        "--model",
+        str(model_path),
+        "--input",
+        str(args.input.resolve()),
+        "--output",
+        str(args.output.resolve()),
+        "--product",
+        args.product,
+        "--component",
+        args.component,
+        "--backend",
+        backend,
+        "--model-version",
+        str(version["version_id"]),
     ]
     common.append(
         "--save-inference-visuals"
@@ -520,13 +572,17 @@ def run_routed_inference(
     )
     if backend == "patchcore":
         if threshold is None:
-            raise ValueError("registered PatchCore model has no deployment threshold")
+            raise ValueError(
+                "registered PatchCore model has no deployment threshold"
+            )
         command = [
             sys.executable,
             str(release_root / "patchcore_inference.py"),
             *common,
-            "--threshold", str(threshold),
-            "--device", args.device,
+            "--threshold",
+            str(threshold),
+            "--device",
+            args.device,
             "--trust-registry-model",
         ]
     else:
@@ -536,21 +592,28 @@ def run_routed_inference(
             sys.executable,
             str(release_root / "inference.py"),
             *common,
-            "--backbone", str(args.backbone.resolve()),
-            "--batch-size", str(args.batch_size),
-            "--map-version", args.map_version,
-            "--score-field", str(version.get("score_field", "decision_score")),
+            "--backbone",
+            str(args.backbone.resolve()),
+            "--batch-size",
+            str(args.batch_size),
+            "--map-version",
+            args.map_version,
+            "--score-field",
+            str(version.get("score_field", "decision_score")),
         ]
         if threshold is not None:
             command.extend(("--threshold", str(threshold)))
         if args.save_components:
             command.append("--save-components")
-        if not bool(getattr(args, 'stop_at_last_feature_layer', True)):
-            command.append('--no-stop-at-last-feature-layer')
+        if not bool(getattr(args, "stop_at_last_feature_layer", True)):
+            command.append("--no-stop-at-last-feature-layer")
     if backend != "patchcore" and shared_extractor is not None:
         from inference import run_inference
         from inference_pipeline import prefetched_detector
-        detector = prefetched_detector(model_path, args.product, args.component, str(version['version_id']))
+
+        detector = prefetched_detector(
+            model_path, args.product, args.component, str(version["version_id"])
+        )
         if detector is None and detector_cache is not None:
             detector = detector_cache.get(model_path)
 
@@ -571,7 +634,9 @@ def run_routed_inference(
                 component=args.component,
                 backend=backend,
                 model_version=str(version["version_id"]),
-                stop_at_last_feature_layer=bool(getattr(args, 'stop_at_last_feature_layer', True)),
+                stop_at_last_feature_layer=bool(
+                    getattr(args, "stop_at_last_feature_layer", True)
+                ),
             ),
             extractor=shared_extractor,
             detector=detector,
@@ -579,7 +644,6 @@ def run_routed_inference(
     else:
         subprocess.run(command, cwd=release_root, check=True)
     annotate_output_routing(args.output, routing, version)
-    archive_daily_if_enabled(args, production, backend, version)
     return {
         "product": args.product,
         "component": args.component,

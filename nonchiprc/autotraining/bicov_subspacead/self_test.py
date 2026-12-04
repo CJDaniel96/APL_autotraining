@@ -18,7 +18,8 @@ def main() -> None:
         height, width, feature_dim
     )
     support = np.stack(
-        [basis + 0.015 * rng.standard_normal(basis.shape) for _ in range(8)], axis=0
+        [basis + 0.015 * rng.standard_normal(basis.shape) for _ in range(8)],
+        axis=0,
     ).astype(np.float32)
 
     config = BiCovConfig(

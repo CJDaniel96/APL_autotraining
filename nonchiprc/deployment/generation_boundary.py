@@ -1,4 +1,5 @@
 """Short publication handoff; training never holds the inference batch boundary."""
+
 from contextlib import contextmanager
 from pathlib import Path
 from common import LockBusy, atomic, inside, now, read, singleton
@@ -15,12 +16,15 @@ def pending_path(context):
 def recovery_pending(context, product):
     """Old-generation review writes must finish before the queue handoff."""
     with context.queue.connect() as db:
-        batches = db.execute("SELECT batch_id FROM batches WHERE product=? AND status IN ('RUNNING','FAILED','QUEUED')",
-                             (product,)).fetchall()
-    for batch_id, in batches:
+        batches = db.execute(
+            "SELECT batch_id FROM batches WHERE product=? AND status IN ('RUNNING','FAILED','QUEUED')",
+            (product,),
+        ).fetchall()
+    for (batch_id,) in batches:
         job = read(context.state / 'jobs' / (batch_id + '.json'), {})
         if job.get('status') in {'RUNNING', 'RECOVERY_QUEUED'} or (
-                job.get('status') == 'FAILED' and job.get('recoverable')):
+            job.get('status') == 'FAILED' and job.get('recoverable')
+        ):
             return True
     return False
 
@@ -47,7 +51,12 @@ def publication_waiting(context):
 @contextmanager
 def publishing(context, job_path):
     marker = pending_path(context)
-    atomic(marker, dict(job=str(Path(job_path).resolve()), product=context.product, at=now()))
+    atomic(
+        marker,
+        dict(
+            job=str(Path(job_path).resolve()), product=context.product, at=now()
+        ),
+    )
     try:
         with singleton(context.state / 'generation_boundary.lock'):
             if recovery_pending(context, context.product):

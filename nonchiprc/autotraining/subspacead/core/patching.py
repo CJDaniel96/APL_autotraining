@@ -13,7 +13,9 @@ def get_patch_coords(image_height, image_width, patch_size, overlap):
     for y in range(0, image_height, stride):
         for x in range(0, image_width, stride):
             x1, y1 = x, y
-            x2, y2 = min(x + patch_size, image_width), min(y + patch_size, image_height)
+            x2, y2 = min(x + patch_size, image_width), min(
+                y + patch_size, image_height
+            )
             # Ensure patches at the edges are full size
             if (x2 - x1) < patch_size or (y2 - y1) < patch_size:
                 x1, y1 = max(0, x2 - patch_size), max(0, y2 - patch_size)
@@ -29,7 +31,9 @@ def _get_patch_background_mask(
     for j, saliency_map in enumerate(saliency_masks_batch):
         try:
             if threshold_method == "percentile":
-                threshold = np.percentile(saliency_map, percentile_threshold * 100)
+                threshold = np.percentile(
+                    saliency_map, percentile_threshold * 100
+                )
                 background_mask[j] = saliency_map < threshold
             else:  # 'otsu'
                 norm_mask = cv2.normalize(
@@ -40,7 +44,9 @@ def _get_patch_background_mask(
                 )
                 background_mask[j] = binary_mask == 0
         except Exception as e:
-            logging.warning(f"Saliency mask failed for patch {j}: {e}. Skipping mask.")
+            logging.warning(
+                f"Saliency mask failed for patch {j}: {e}. Skipping mask."
+            )
     return background_mask
 
 
@@ -52,14 +58,22 @@ def _stitch_patches_to_canvas(
         x1, y1, x2, y2 = coord_batch[j]
         patch_h, patch_w = y2 - y1, x2 - x1
 
-        map_patch_resized = post_process_map(patch_map, (patch_h, patch_w), blur=blur)
+        map_patch_resized = post_process_map(
+            patch_map, (patch_h, patch_w), blur=blur
+        )
 
         full_map_canvas[y1:y2, x1:x2] += map_patch_resized
         count_map_canvas[y1:y2, x1:x2] += 1
 
 
 def _process_single_image_patched(
-    pil_img, extractor: FeatureExtractor, pca_params, args, h_p, w_p, feature_dim
+    pil_img,
+    extractor: FeatureExtractor,
+    pca_params,
+    args,
+    h_p,
+    w_p,
+    feature_dim,
 ):
     """Processes a single image in patches and returns one stitched anomaly map."""
     img_width, img_height = pil_img.size
@@ -76,7 +90,9 @@ def _process_single_image_patched(
     # Parse layer arguments once
     layers = parse_layer_indices(args.layers)
     grouped_layers = (
-        parse_grouped_layers(args.grouped_layers) if args.agg_method == "group" else []
+        parse_grouped_layers(args.grouped_layers)
+        if args.agg_method == "group"
+        else []
     )
 
     # Process patches in batches

@@ -26,7 +26,6 @@ from production_registry import (
     sha256_file,
 )
 
-
 SUPPORTED_BACKENDS = {"bicov_v2_3", "subspacead", "patchcore"}
 
 
@@ -108,7 +107,9 @@ def import_existing_model(
     override_threshold = validate_threshold(threshold, "--threshold")
     if selected_backend == "patchcore":
         if source.suffix.lower() != ".pt":
-            raise ValueError(f"PatchCore production model must use .pt: {source}")
+            raise ValueError(
+                f"PatchCore production model must use .pt: {source}"
+            )
         if override_threshold is None:
             raise ValueError("PatchCore import requires --threshold")
         if not trust_patchcore_model:
@@ -125,7 +126,9 @@ def import_existing_model(
         }
     else:
         if source.suffix.lower() != ".bicov":
-            raise ValueError(f"BiCov/SubspaceAD production model must use .bicov: {source}")
+            raise ValueError(
+                f"BiCov/SubspaceAD production model must use .bicov: {source}"
+            )
         bundle_manifest = read_bicov_manifest(source)
         # Fully load the artifact to validate arrays and preprocessing, not only its header.
         BiCovDeploymentModel(source)
@@ -133,7 +136,8 @@ def import_existing_model(
     source_hash = sha256_file(source)
     if selected_backend == "bicov_v2_3":
         bundled_threshold = validate_threshold(
-            bundle_manifest.get("decision_threshold"), "bundled decision_threshold"
+            bundle_manifest.get("decision_threshold"),
+            "bundled decision_threshold",
         )
         if bundled_threshold is None and override_threshold is None:
             raise ValueError(
@@ -149,7 +153,9 @@ def import_existing_model(
         / selected_backend
         / selected_version
     )
-    deployed_model = run_root / ("model.pt" if selected_backend == "patchcore" else "model.bicov")
+    deployed_model = run_root / (
+        "model.pt" if selected_backend == "patchcore" else "model.bicov"
+    )
     import_manifest_path = run_root / "import_manifest.json"
     result: dict[str, Any] = {
         "format": "aoi.production.model_import",
@@ -175,7 +181,9 @@ def import_existing_model(
     if dry_run:
         return result
     if run_root.exists():
-        raise FileExistsError(f"model version directory already exists: {run_root}")
+        raise FileExistsError(
+            f"model version directory already exists: {run_root}"
+        )
 
     run_root.mkdir(parents=True, exist_ok=False)
     temp_model = run_root / f".{deployed_model.name}.{uuid.uuid4().hex}.tmp"

@@ -1,0 +1,301 @@
+"""Regression tests for deployment, result serialization, and model policy."""
+
+import hashlib
+import json
+import pathlib
+import shutil
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path[:0] = [
+    str(ROOT / relative)
+    for relative in (
+        "chiprc",
+        "nonchiprc/deployment",
+        "nonchiprc/autotraining",
+        "nonchiprc/tools",
+        "tools",
+    )
+]
+
+from aoi_service import config
+from aoi_service import service
+from aoi_service import yolo_rules
+import adaptation_policy
+import configure_site
+import data_root_bootstrap
+import engine_integrity
+import tri_result
+
+
+class IntegrityTest(unittest.TestCase):
+
+    def test_delivery_chain_includes_the_refactored_modules(self):
+        engine_root = ROOT / "nonchiprc"
+        expected = engine_integrity.expected_file_hashes(engine_root)
+        self.assertFalse(engine_integrity.changed_files(engine_root, expected))
+        self.assertIn("deployment/tri_result.py", expected)
+        self.assertIn("deployment/engine_integrity.py", expected)
+
+    def test_manifest_rejects_unexpected_base_hash(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = pathlib.Path(temporary_directory)
+            source = root / "SOURCE_COPY_MANIFEST.json"
+            source.write_text(
+                '{"files":{"service.py":"original"}}', encoding="utf-8"
+            )
+            patch = root / "POLICY_PATCH_MANIFEST.json"
+            patch.write_text(
+                json.dumps(
+                    {
+                        "source_manifest_sha256": hashlib.sha256(
+                            source.read_bytes()
+                        ).hexdigest(),
+                        "files": {
+                            "service.py": {
+                                "before_sha256": "incorrect",
+                                "sha256": "new",
+                            }
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "Patch baseline mismatch"):
+                engine_integrity.expected_file_hashes(root)
+
+    def test_changed_files_resolves_windows_style_manifest_paths(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = pathlib.Path(temporary_directory)
+            target = root / "deployment/worker.py"
+            target.parent.mkdir()
+            target.write_bytes(b"worker")
+            expected = {
+                "deployment\\worker.py": hashlib.sha256(b"worker").hexdigest()
+            }
+            self.assertFalse(engine_integrity.changed_files(root, expected))
+            target.unlink()
+            self.assertEqual(
+                engine_integrity.changed_files(root, expected), list(expected)
+            )
+
+    def test_mirror_includes_new_modules_and_preserves_the_hash_chain(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory).resolve()
+            source = ROOT / "nonchiprc"
+            settings = data_root_bootstrap.load(
+                source / "config/deployment.json"
+            )
+            engine_root = data_root_bootstrap.sync(source, root, settings)
+            expected = engine_integrity.expected_file_hashes(engine_root)
+            self.assertTrue(
+                (engine_root / "deployment/tri_result.py").is_file()
+            )
+            self.assertFalse(
+                engine_integrity.changed_files(engine_root, expected)
+            )
+
+
+class SiteSetupTest(unittest.TestCase):
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.bundle = pathlib.Path(directory.name).resolve() / "bundle"
+        for relative in (
+            "deployment_site.json",
+            "nonchiprc/config/deployment.json",
+            "nonchiprc/config/production_ks.json",
+            "nonchiprc/config/product_template.json",
+            "nonchiprc/config/tri_integration.json",
+            "chiprc/config.json",
+        ):
+            target = self.bundle / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+        backbone = self.bundle / "assets/dinov2-with-registers-base"
+        backbone.mkdir(parents=True)
+        for filename in (
+            "model.safetensors",
+            "config.json",
+            "preprocessor_config.json",
+        ):
+            (backbone / filename).touch()
+
+    def test_writes_shared_python_and_paths_for_both_services(self):
+        result = configure_site.configure_site(
+            self.bundle, pathlib.Path(sys.executable)
+        )
+        self.assertEqual(result["status"], "CONFIGURED")
+        runtime = data_root_bootstrap.load(self.bundle / "runtimes.json")
+        settings = data_root_bootstrap.load(
+            self.bundle / "nonchiprc/config/deployment.json"
+        )
+        self.assertEqual(runtime["chiprc_python"], settings["python"])
+        self.assertEqual(
+            pathlib.Path(settings["data_root"]), self.bundle / "data"
+        )
+        self.assertTrue(pathlib.Path(result["aoi_inbox"]).is_dir())
+
+    def test_bad_chiprc_settings_do_not_partially_apply(self):
+        station_path = self.bundle / "deployment_site.json"
+        station = data_root_bootstrap.load(station_path)
+        station["chiprc_port"] = "invalid"
+        station_path.write_text(json.dumps(station), encoding="utf-8")
+        deployment_path = self.bundle / "nonchiprc/config/deployment.json"
+        original = deployment_path.read_bytes()
+        with self.assertRaises(ValueError):
+            configure_site.configure_site(
+                self.bundle, pathlib.Path(sys.executable)
+            )
+        self.assertEqual(deployment_path.read_bytes(), original)
+        self.assertFalse((self.bundle / "SITE_CONFIGURED.json").exists())
+
+
+class TriResultTest(unittest.TestCase):
+
+    def test_type2_keeps_other_board_unjudged_without_fabricating_results(self):
+        plan = {
+            "components": [
+                {"board": 1, "component": "R1", "window_names": ["W1"]},
+                {"board": 1, "component": "R2"},
+                {"board": 2, "component": "C1"},
+            ],
+            "identity": {"boards": {"1": "BOARD1", "2": "BOARD2"}},
+            "station": "TRI",
+            "timestamp": "2026-12-04T10:00:00",
+            "product": "BOARD",
+            "barcode": "PANEL",
+            "window_output": "xml_names_empty_status",
+        }
+        result = tri_result.machine_json(plan, {("1", "R1"): "OK"}, "type2")
+        self.assertEqual(result["panel_status"], "NG")
+        self.assertEqual(
+            result["boards"],
+            [
+                {
+                    "sn": "BOARD1",
+                    "status": "NG",
+                    "components": [
+                        {
+                            "component_name": "R1",
+                            "component_status": "OK",
+                            "windows": [
+                                {"window_status": "", "window_name": "W1"}
+                            ],
+                        }
+                    ],
+                }
+            ],
+        )
+
+    def test_type1_preserves_station_fields_and_sorts_components(self):
+        plan = {
+            "components": [
+                {"board": 1, "component": "R2"},
+                {"board": 1, "component": "R1"},
+            ],
+            "station": "TRI",
+            "timestamp": "2026-12-04T10:00:00",
+            "product": "BOARD",
+            "barcode": "PANEL",
+        }
+        decisions = {("1", "R2"): "OK", ("1", "R1"): "NG"}
+        result = tri_result.machine_json(plan, decisions, "type1")
+        self.assertEqual(result["ModelName"], "BOARD")
+        self.assertEqual(result["status"], "NG")
+        self.assertEqual(
+            result["keys"],
+            [
+                {"key_name": "R1", "box_name": "", "ai_result": "NG"},
+                {"key_name": "R2", "box_name": "", "ai_result": "OK"},
+            ],
+        )
+
+
+class ChiprcProcessingTest(unittest.TestCase):
+
+    def test_journaled_result_publishes_and_archives_with_a_fake_predictor(
+        self,
+    ):
+        class FakePredictor:
+
+            def infer(self, source, job_id, crop):
+                return yolo_rules.Decision(
+                    source.name == "ok.jpg", "fixture", ""
+                )
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            bom_file = root / "bom.txt"
+            bom_file.write_text("CHIP_TEST\n", encoding="utf-8")
+            bundle_config = config.Config.model_validate(
+                {
+                    "paths": {"bom_list": str(bom_file)},
+                    "watch": {"stable_seconds": 0},
+                }
+            ).resolve_paths(root)
+            bundle_config.prepare(require_model=False)
+            for filename in ("ok.jpg", "ng.jpg"):
+                (bundle_config.paths.image_input / filename).write_bytes(
+                    b"fixture"
+                )
+            xml_path = (
+                bundle_config.paths.xml_input / "20261204100000_BOARD1.xml"
+            )
+            xml_path.write_text(
+                '<Panel><Board><Component CompName="R1" Type="CHIP_TEST" Status="False Call">'
+                '<CompImage><Image PicPath="ok.jpg" X1="0" Y1="0" X2="8" Y2="8"/>'
+                '<Image PicPath="ng.jpg" X1="0" Y1="0" X2="8" Y2="8"/></CompImage>'
+                "</Component></Board></Panel>",
+                encoding="utf-8",
+            )
+            worker = service.Service(bundle_config, FakePredictor())
+            try:
+                worker.tick()
+                result_path = bundle_config.paths.xml_output / xml_path.name
+                component = ET.parse(result_path).find("./Board/Component")
+                self.assertEqual(component.get("AI_result"), "NG")
+                self.assertEqual(worker.state.counts().get("done"), 1)
+                self.assertFalse(xml_path.exists())
+            finally:
+                worker.close()
+
+
+class AdaptationPolicyTest(unittest.TestCase):
+
+    def test_round_limits_and_first_review_actions(self):
+        self.assertFalse(adaptation_policy.round_limit_reached(99, 0))
+        self.assertTrue(adaptation_policy.round_limit_reached(2, 2))
+        settings = dict(
+            adaptation_round=0,
+            minimum_second_round_ok=10,
+            second_round_overkill_threshold=0.3,
+            maximum_rounds=2,
+        )
+        scenarios = [
+            (0, 0, "WAITING_FIRST_REVIEW"),
+            (3, 0, "CALIBRATE"),
+            (3, 1, "TRAIN_CANDIDATE"),
+        ]
+        for reviewed, hard_ok, expected in scenarios:
+            with self.subTest(reviewed=reviewed, hard_ok=hard_ok):
+                self.assertEqual(
+                    adaptation_policy.decide_action(
+                        stats=dict(
+                            tracked_review_images=reviewed,
+                            hard_ok=hard_ok,
+                            confirmed_ok=reviewed,
+                            overkill_rate=0.0,
+                        ),
+                        **settings,
+                    )[0],
+                    expected,
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()

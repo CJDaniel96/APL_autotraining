@@ -8,6 +8,7 @@ from torchvision.transforms.v2 import functional
 
 
 class AspectRatioPadNormalize(torch.nn.Module):
+
     def __init__(
         self,
         size: int,
@@ -33,7 +34,9 @@ class AspectRatioPadNormalize(torch.nn.Module):
             value,
             [new_height, new_width],
             interpolation=(
-                InterpolationMode.NEAREST if is_mask else InterpolationMode.BILINEAR
+                InterpolationMode.NEAREST
+                if is_mask
+                else InterpolationMode.BILINEAR
             ),
             antialias=False if is_mask else True,
         )

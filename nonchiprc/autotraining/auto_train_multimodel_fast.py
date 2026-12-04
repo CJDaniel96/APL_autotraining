@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
 import threading
@@ -25,7 +24,6 @@ from typing import Any
 from auto_train_multimodel import (
     EXECUTABLE_TRAINING_BACKENDS,
     TrainingUnit,
-    canonical_backend,
     count_images,
     discover_units,
     filter_units_by_capture_channels,
@@ -90,9 +88,13 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--initial-threshold-split", type=int, default=None)
     parser.add_argument("--initial-threshold-min-support", type=int, default=1)
-    parser.add_argument("--initial-threshold-loo-max-count", type=int, default=None)
+    parser.add_argument(
+        "--initial-threshold-loo-max-count", type=int, default=None
+    )
     parser.add_argument("--initial-threshold-oof-folds", type=int, default=None)
-    parser.add_argument("--initial-threshold-quantile", type=float, default=0.995)
+    parser.add_argument(
+        "--initial-threshold-quantile", type=float, default=0.995
+    )
     parser.add_argument("--pseudo-count", type=int, default=32)
     parser.add_argument(
         "--bulk-threshold-mode",
@@ -139,7 +141,9 @@ def pending_from_journal(path: Path) -> list[dict[str, Any]]:
             request = dict(event["registration"])
             trained[str(request["version_id"])] = request
         elif event.get("event") == "registry_checkpoint":
-            committed.update(str(value) for value in event.get("version_ids") or [])
+            committed.update(
+                str(value) for value in event.get("version_ids") or []
+            )
     return [request for key, request in trained.items() if key not in committed]
 
 
@@ -191,7 +195,9 @@ def make_job(
         / safe_name(unit.backend)
         / version_id
     )
-    model_path = run_root / ("model.pt" if unit.backend == "patchcore" else "model.bicov")
+    model_path = run_root / (
+        "model.pt" if unit.backend == "patchcore" else "model.bicov"
+    )
     manifest_path = run_root / "training_manifest.json"
     config_path = run_root / "training_config.json"
     config = dict(template)
@@ -264,7 +270,11 @@ def record_failure(job: TrainingJob, error: Exception) -> str:
     )
     (job.run_root / "FAILED.json").write_text(
         json.dumps(
-            {"identity": job.unit.identity, "backend": job.unit.backend, "error": failure},
+            {
+                "identity": job.unit.identity,
+                "backend": job.unit.backend,
+                "error": failure,
+            },
             ensure_ascii=False,
             indent=2,
         ),
@@ -282,7 +292,7 @@ def train_patchcore_jobs(
     registration_role: str,
 ) -> list[str]:
     failures: list[str] = []
-    for display_index, job in enumerate(jobs,1):
+    for display_index, job in enumerate(jobs, 1):
         print(
             f"[{job.index}/{job.total}] {job.unit.identity} backend=patchcore "
             f"-> {job.model_path}",
@@ -290,7 +300,12 @@ def train_patchcore_jobs(
         )
         try:
             subprocess.run(
-                [sys.executable, str(release_root / "patchcore_train.py"), "--config", str(job.config_path)],
+                [
+                    sys.executable,
+                    str(release_root / "patchcore_train.py"),
+                    "--config",
+                    str(job.config_path),
+                ],
                 cwd=release_root,
                 check=True,
             )
@@ -308,8 +323,13 @@ def train_patchcore_jobs(
                 remove_packed_training_artifacts(job.run_root)
         except Exception as exc:
             failures.append(record_failure(job, exc))
-        emit_progress('訓練PatchCore',completed=display_index,total=len(jobs),
-                      scope='patchcore',detail=f'失敗{len(failures)}個')
+        emit_progress(
+            "訓練PatchCore",
+            completed=display_index,
+            total=len(jobs),
+            scope="patchcore",
+            detail=f"失敗{len(failures)}個",
+        )
     return failures
 
 
@@ -327,7 +347,9 @@ def main() -> None:
         or training_settings.get("bulk_threshold_mode", "preserve")
     ).lower()
     if mode not in {"preserve", "3fold"}:
-        raise ValueError("training.bulk_threshold_mode must be preserve or 3fold")
+        raise ValueError(
+            "training.bulk_threshold_mode must be preserve or 3fold"
+        )
     args.initial_threshold_loo_max_count = int(
         args.initial_threshold_loo_max_count
         if args.initial_threshold_loo_max_count is not None
@@ -346,7 +368,9 @@ def main() -> None:
     args.cpu_workers = int(
         args.cpu_workers
         if args.cpu_workers is not None
-        else training_settings.get("fast_cpu_workers", min(4, max(1, cpu_count // 2)))
+        else training_settings.get(
+            "fast_cpu_workers", min(4, max(1, cpu_count // 2))
+        )
     )
     args.registry_batch_size = int(
         args.registry_batch_size
@@ -356,7 +380,9 @@ def main() -> None:
     if args.cpu_workers < 1 or args.registry_batch_size < 1:
         raise ValueError("cpu-workers and registry-batch-size must be positive")
 
-    backend_override = single_component_backend_override(args.backend, args.component)
+    backend_override = single_component_backend_override(
+        args.backend, args.component
+    )
     backend_for = (
         (lambda _component: backend_override)
         if backend_override is not None
@@ -375,12 +401,20 @@ def main() -> None:
     for warning in warnings:
         print(f"WARNING: {warning}", flush=True)
     if not units:
-        raise RuntimeError("no model units found; expected train/product/component/OK")
+        raise RuntimeError(
+            "no model units found; expected train/product/component/OK"
+        )
     unsupported = sorted(
-        {unit.backend for unit in units if unit.backend not in EXECUTABLE_TRAINING_BACKENDS}
+        {
+            unit.backend
+            for unit in units
+            if unit.backend not in EXECUTABLE_TRAINING_BACKENDS
+        }
     )
     if unsupported:
-        raise RuntimeError("unsupported training backends: " + ", ".join(unsupported))
+        raise RuntimeError(
+            "unsupported training backends: " + ", ".join(unsupported)
+        )
 
     plan = [
         {
@@ -399,15 +433,26 @@ def main() -> None:
         "initial_threshold_loo_max_count": args.initial_threshold_loo_max_count,
         "initial_threshold_oof_folds": args.initial_threshold_oof_folds,
     }
-    print(json.dumps({"runtime": runtime, "training_plan": plan}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {"runtime": runtime, "training_plan": plan},
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     if args.dry_run:
         return
-    if any(unit.backend != "patchcore" for unit in units) and not production.backbone.exists():
+    if (
+        any(unit.backend != "patchcore" for unit in units)
+        and not production.backbone.exists()
+    ):
         raise FileNotFoundError(production.backbone)
 
     production.model_root.mkdir(parents=True, exist_ok=True)
     (production.model_root / "training_plan_fast.json").write_text(
-        json.dumps({"runtime": runtime, "units": plan}, ensure_ascii=False, indent=2),
+        json.dumps(
+            {"runtime": runtime, "units": plan}, ensure_ascii=False, indent=2
+        ),
         encoding="utf-8",
     )
     registry_path = production.registry_path
@@ -446,16 +491,28 @@ def main() -> None:
     pending_registrations: list[dict[str, Any]] = []
 
     if bicov_jobs:
-        emit_progress('載入訓練用DINO',total=len(bicov_jobs),completed=0,
-                      detail=f'CPU訓練併行{args.cpu_workers}個元件')
-        print(f"Loading one resident DINO extractor: {production.backbone}", flush=True)
-        extractor = LockedFeatureExtractor(FeatureExtractor(str(production.backbone)))
+        emit_progress(
+            "載入訓練用DINO",
+            total=len(bicov_jobs),
+            completed=0,
+            detail=f"CPU訓練併行{args.cpu_workers}個元件",
+        )
+        print(
+            f"Loading one resident DINO extractor: {production.backbone}",
+            flush=True,
+        )
+        extractor = LockedFeatureExtractor(
+            FeatureExtractor(str(production.backbone))
+        )
         try:
             from threadpoolctl import threadpool_limits
 
             threadpool_limits(limits=max(1, cpu_count // args.cpu_workers))
         except ImportError:
-            print("WARNING: threadpoolctl unavailable; BLAS may oversubscribe CPU", flush=True)
+            print(
+                "WARNING: threadpoolctl unavailable; BLAS may oversubscribe CPU",
+                flush=True,
+            )
         with ThreadPoolExecutor(
             max_workers=args.cpu_workers, thread_name_prefix="component-fit"
         ) as executor:
@@ -470,7 +527,9 @@ def main() -> None:
                 for job in bicov_jobs
             }
             display_completed = 0
-            emit_progress('訓練元件',completed=0,total=len(bicov_jobs),scope='bicov')
+            emit_progress(
+                "訓練元件", completed=0, total=len(bicov_jobs), scope="bicov"
+            )
             for future in as_completed(futures):
                 job = futures[future]
                 try:
@@ -480,7 +539,9 @@ def main() -> None:
                         {
                             "event": "trained",
                             "registration": request,
-                            "created_at": datetime.now(timezone.utc).isoformat(),
+                            "created_at": datetime.now(
+                                timezone.utc
+                            ).isoformat(),
                         },
                     )
                     pending_registrations.append(request)
@@ -492,10 +553,18 @@ def main() -> None:
                     display_completed += 1
                 except Exception as exc:
                     failures.append(record_failure(job, exc))
-                emit_progress('訓練元件',completed=display_completed,total=len(bicov_jobs),scope='bicov',
-                              detail=f'失敗{len(failures)}個')
+                emit_progress(
+                    "訓練元件",
+                    completed=display_completed,
+                    total=len(bicov_jobs),
+                    scope="bicov",
+                    detail=f"失敗{len(failures)}個",
+                )
         checkpoint_registry(registry_path, journal_path, pending_registrations)
-        print(f"Resident DINO extraction calls: {extractor.call_count}", flush=True)
+        print(
+            f"Resident DINO extraction calls: {extractor.call_count}",
+            flush=True,
+        )
 
     failures.extend(
         train_patchcore_jobs(

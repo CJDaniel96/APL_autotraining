@@ -18,11 +18,16 @@ def main() -> None:
     parser.add_argument("--component", required=True)
     parser.add_argument("--backend", default="bicov_v2_3")
     parser.add_argument("--threshold", type=float, required=True)
-    parser.add_argument("--source", required=True, help="Calibration provenance")
+    parser.add_argument(
+        "--source", required=True, help="Calibration provenance"
+    )
     args = parser.parse_args()
     identity = identity_dict(args.product, args.component)
     version = set_deployment_threshold(
-        args.registry.resolve(), identity, args.threshold, args.source,
+        args.registry.resolve(),
+        identity,
+        args.threshold,
+        args.source,
         backend=args.backend,
     )
     print(json.dumps(version, ensure_ascii=False, indent=2))

@@ -21,13 +21,21 @@ def digest(path: Path) -> str:
 
 def image_basename(value: str) -> str:
     name = value.replace("\\", "/").rsplit("/", 1)[-1]
-    if (not name or name in (".", "..") or name[-1:] in (".", " ")
-            or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
-            or name.split(".")[0].upper() in {
-                "CON", "PRN", "AUX", "NUL",
-                *(f"COM{i}" for i in range(1, 10)),
-                *(f"LPT{i}" for i in range(1, 10)),
-            }):
+    if (
+        not name
+        or name in (".", "..")
+        or name[-1:] in (".", " ")
+        or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
+        or name.split(".")[0].upper()
+        in {
+            "CON",
+            "PRN",
+            "AUX",
+            "NUL",
+            *(f"COM{i}" for i in range(1, 10)),
+            *(f"LPT{i}" for i in range(1, 10)),
+        }
+    ):
         raise ValueError(f"Invalid image filename in XML: {value!r}")
     return name
 
@@ -57,7 +65,9 @@ def atomic_bytes(path: Path, data: bytes) -> None:
             stream.flush()
             os.fsync(stream.fileno())
         if os.name == "nt":
-            os.rename(temporary, path)  # Windows rename refuses an existing target.
+            os.rename(
+                temporary, path
+            )  # Windows rename refuses an existing target.
         else:
             os.link(temporary, path)  # POSIX rename would overwrite the target.
     finally:
@@ -68,7 +78,9 @@ def verified_copy(source: Path, target: Path, expected: str) -> None:
     """Idempotent copy. A different existing archive is never overwritten."""
     if target.exists():
         if target.is_symlink() or digest(target) != expected:
-            raise FileExistsError(f"Archive collision (different content): {target}")
+            raise FileExistsError(
+                f"Archive collision (different content): {target}"
+            )
         return
     if source.is_symlink() or digest(source) != expected:
         raise RuntimeError(f"Source changed before archive: {source}")
@@ -100,12 +112,14 @@ def verified_copy(source: Path, target: Path, expected: str) -> None:
 
 
 class ProcessLock:
+
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
         self.stream = path.open("a+b")
         try:
             if os.name == "nt":
                 import msvcrt
+
                 self.stream.seek(0, os.SEEK_END)
                 if self.stream.tell() == 0:
                     self.stream.write(b"0")
@@ -114,10 +128,13 @@ class ProcessLock:
                 msvcrt.locking(self.stream.fileno(), msvcrt.LK_NBLCK, 1)
             else:
                 import fcntl
+
                 fcntl.flock(self.stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
             self.stream.close()
-            raise RuntimeError("Another service instance is using this state database") from exc
+            raise RuntimeError(
+                "Another service instance is using this state database"
+            ) from exc
 
     def close(self) -> None:
         self.stream.close()

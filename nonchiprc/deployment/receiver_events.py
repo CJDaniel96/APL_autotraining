@@ -1,5 +1,4 @@
 """Coalesce delivery hints before doing filesystem work; full scans supersede hints."""
-from pathlib import Path
 
 
 def select_candidates(events, pending=(), *, full=False):
@@ -19,6 +18,8 @@ def select_candidates(events, pending=(), *, full=False):
     for root in recursive:
         candidates.update(root.rglob('*.xml'))
     for parent in parents:
-        if parent not in recursive and not any(p in recursive for p in parent.parents):
+        if parent not in recursive and not any(
+            p in recursive for p in parent.parents
+        ):
             candidates.update(parent.glob('*.xml'))
     return candidates

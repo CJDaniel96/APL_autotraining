@@ -9,6 +9,8 @@ def options(settings):
     for name in ('stop_at_last_feature_layer', 'prefetch_model_and_scores'):
         enabled = value.get(name, True)
         if type(enabled) is not bool:
-            raise ValueError('inference_optimizations.' + name + ' must be boolean')
+            raise ValueError(
+                'inference_optimizations.' + name + ' must be boolean'
+            )
         result[name] = enabled
     return result

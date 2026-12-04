@@ -1,24 +1,7 @@
 from PIL import Image
 import numpy as np
 import cv2
-import os
-import logging
-from typing import Optional
 from pathlib import Path
-
-
-def _add_text_to_image(img_np: np.ndarray, text: str) -> np.ndarray:
-    """Adds standardized white text to the top-left corner of an image."""
-    return cv2.putText(
-        img_np.copy(),
-        text,
-        (10, 25),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        0.7,
-        (255, 255, 255),
-        2,
-        cv2.LINE_AA,
-    )
 
 
 def _ensure_rgb(img_np: np.ndarray) -> np.ndarray:
@@ -26,12 +9,6 @@ def _ensure_rgb(img_np: np.ndarray) -> np.ndarray:
     if len(img_np.shape) == 2:
         return cv2.cvtColor(img_np, cv2.COLOR_GRAY2RGB)
     return img_np
-
-
-def _create_heatmap(anom_map_norm_float: np.ndarray) -> np.ndarray:
-    """Converts a 0-1 float anomaly map to an 8-bit JET colormap."""
-    anom_map_u8 = (anom_map_norm_float * 255).astype(np.uint8)
-    return cv2.applyColorMap(anom_map_u8, cv2.COLORMAP_JET)
 
 
 def save_overlay_for_intro(
@@ -77,51 +54,3 @@ def save_overlay_for_intro(
 
     out_path = vis_dir / unique_filename
     Image.fromarray(final_image).save(out_path)
-
-
-def save_visualization(
-    path: str,
-    img: Image.Image,
-    gt_mask: np.ndarray,
-    anom_map: np.ndarray,
-    outdir: str,
-    category: str,
-    vis_idx: int,
-    saliency_mask: Optional[np.ndarray] = None,
-):
-    """Saves a 2x2 multi-panel visualization (Original, GT, Map, Saliency/Overlay)."""
-    target_shape = (anom_map.shape[1], anom_map.shape[0])  # (W, H)
-    target_shape_hw = (anom_map.shape[0], anom_map.shape[1])  # (H, W)
-
-    img_np = np.array(img.resize(target_shape))
-    img_np_rgb = _ensure_rgb(img_np)
-
-    heatmap = _create_heatmap(anom_map)
-
-    if gt_mask.shape != target_shape_hw:
-        logging.warning(
-            f"GT shape {gt_mask.shape} != Anom map shape {target_shape_hw}. Resizing GT."
-        )
-        gt_mask = cv2.resize(
-            gt_mask.astype(np.uint8),
-            target_shape,
-            interpolation=cv2.INTER_NEAREST,
-        )
-    gt_mask_vis = _ensure_rgb((gt_mask * 255).astype(np.uint8))
-    panel1 = _add_text_to_image(img_np_rgb, "Original")
-    panel2 = _add_text_to_image(gt_mask_vis, "Ground Truth")
-    panel3 = _add_text_to_image(heatmap, "Anomaly Map")
-
-    if saliency_mask is not None:
-        saliency_mask_u8 = (saliency_mask * 255).astype(np.uint8)
-        saliency_mask_vis = _ensure_rgb(saliency_mask_u8)
-        panel4 = _add_text_to_image(saliency_mask_vis, "Saliency Mask (FG)")
-    else:
-        overlay = cv2.addWeighted(img_np_rgb, 0.6, heatmap, 0.4, 0)
-        panel4 = _add_text_to_image(overlay, "Overlay")
-    combined_img = np.vstack([np.hstack([panel1, panel2]), np.hstack([panel3, panel4])])
-
-    vis_dir = Path(outdir) / "visualizations"
-    vis_dir.mkdir(parents=True, exist_ok=True)
-    out_path = vis_dir / f"{category}_example_{vis_idx}.png"
-    Image.fromarray(combined_img).save(out_path)
