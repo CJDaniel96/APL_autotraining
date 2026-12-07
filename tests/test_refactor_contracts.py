@@ -4,31 +4,28 @@ import hashlib
 import json
 import pathlib
 import shutil
+import sqlite3
+import subprocess
 import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from types import SimpleNamespace
+from unittest import mock
+
+from apl_autotraining.chiprc import config, service, yolo_rules
+from apl_autotraining.cli import configure_site
+from apl_autotraining.deployment import (
+    data_root_bootstrap,
+    engine_integrity,
+    layout,
+)
+from apl_autotraining.nonchiprc.deployment import recovery
+from apl_autotraining.nonchiprc.inference import adaptation_policy
+from apl_autotraining.nonchiprc.receiving import line_adapter, rs_adapter
+from apl_autotraining.tri import tri_result
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path[:0] = [
-    str(ROOT / relative)
-    for relative in (
-        "chiprc",
-        "nonchiprc/deployment",
-        "nonchiprc/autotraining",
-        "nonchiprc/tools",
-        "tools",
-    )
-]
-
-from aoi_service import config
-from aoi_service import service
-from aoi_service import yolo_rules
-import adaptation_policy
-import configure_site
-import data_root_bootstrap
-import engine_integrity
-import tri_result
 
 
 class IntegrityTest(unittest.TestCase):
@@ -92,11 +89,193 @@ class IntegrityTest(unittest.TestCase):
             engine_root = data_root_bootstrap.sync(source, root, settings)
             expected = engine_integrity.expected_file_hashes(engine_root)
             self.assertTrue(
-                (engine_root / "deployment/tri_result.py").is_file()
+                layout.manifest_path(
+                    engine_root, "deployment/tri_result.py"
+                ).is_file()
             )
             self.assertFalse(
                 engine_integrity.changed_files(engine_root, expected)
             )
+
+    def test_legacy_engine_upgrade_preserves_runtime_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_root = pathlib.Path(directory).resolve()
+            source = ROOT / "nonchiprc"
+            settings = data_root_bootstrap.load(
+                source / "config/deployment.json"
+            )
+            engine = data_root / "engine"
+            old_program = engine / "deployment/live.py"
+            old_program.parent.mkdir(parents=True)
+            old_program.write_text(
+                "raise RuntimeError('legacy file ran')", encoding="utf-8"
+            )
+            snapshot = data_root / ".program_snapshot.json"
+            old_core = {"deployment/live.py": "old"}
+            data_root_bootstrap.atomic_json(
+                snapshot,
+                {
+                    "schema_version": 2,
+                    "policy": data_root_bootstrap.SNAPSHOT_POLICY,
+                    "core_files": old_core,
+                    "source_files": old_core,
+                },
+            )
+            product = "REGISTERED_PRODUCT"
+            products = {product: {"initial_ok_policy": "filename_ok"}}
+            data_root_bootstrap.atomic_json(
+                engine / "config/deployment.json",
+                dict(settings, products=products),
+            )
+            product_path = engine / "config/products" / f"{product}.json"
+            data_root_bootstrap.atomic_json(product_path, {"product": product})
+            registry = engine / "runtime/models/registry.json"
+            data_root_bootstrap.atomic_json(
+                registry, {"models": {"record": {}}}
+            )
+            results = engine / "runtime/results.json"
+            data_root_bootstrap.atomic_json(results, {"received": 1})
+            database = engine / "runtime/queue.sqlite3"
+            with sqlite3.connect(database) as connection:
+                connection.execute("CREATE TABLE queue (status TEXT)")
+                connection.execute("INSERT INTO queue VALUES ('WAITING')")
+            connection.close()
+            original = {
+                path: path.read_bytes()
+                for path in (product_path, registry, results, database)
+            }
+            snapshot_before = snapshot.read_bytes()
+            with mock.patch.object(
+                data_root_bootstrap, "active_entries", return_value=["worker"]
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "while BATs are running"
+                ):
+                    data_root_bootstrap.sync(source, data_root, settings)
+            self.assertEqual(snapshot.read_bytes(), snapshot_before)
+            self.assertFalse((engine / "python").exists())
+            self.assertEqual(
+                data_root_bootstrap.sync(source, data_root, settings), engine
+            )
+            current = data_root_bootstrap.load(
+                engine / "config/deployment.json"
+            )
+            self.assertEqual(current["products"][product], products[product])
+            for path, before in original.items():
+                self.assertEqual(path.read_bytes(), before)
+            live = layout.manifest_path(engine, "deployment/live.py")
+            self.assertEqual(
+                live,
+                engine / "python/apl_autotraining/nonchiprc/deployment/live.py",
+            )
+            self.assertNotEqual(live.read_bytes(), old_program.read_bytes())
+            live.unlink()
+            data_root_bootstrap.sync(source, data_root, settings)
+            self.assertTrue(live.is_file())
+
+    def test_inference_child_uses_mirrored_package_and_validates_command(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_root = pathlib.Path(directory).resolve()
+            source = ROOT / "nonchiprc"
+            settings = data_root_bootstrap.load(
+                source / "config/deployment.json"
+            )
+            engine = data_root_bootstrap.sync(source, data_root, settings)
+            environment = layout.child_environment(engine)
+            from apl_autotraining.nonchiprc.inference import inference_session
+
+            request = {
+                "id": "test-rejected-command",
+                "command": layout.module_command(
+                    layout.module_name("autotraining/production_runner.py"),
+                    "--config",
+                    data_root / "outside-engine.json",
+                ),
+            }
+            command = layout.module_command(
+                "apl_autotraining.nonchiprc.inference.inference_host",
+                "--root",
+                engine,
+            )
+            result = subprocess.run(
+                command,
+                env=environment,
+                cwd=engine / "autotraining",
+                input=json.dumps(request) + "\n",
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=15,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 1, result.stderr)
+            responses = [
+                json.loads(line.removeprefix(inference_session.RESPONSE_PREFIX))
+                for line in result.stdout.splitlines()
+                if line.startswith(inference_session.RESPONSE_PREFIX)
+            ]
+            self.assertEqual(len(responses), 1, result.stdout + result.stderr)
+            self.assertEqual(responses[0]["id"], request["id"])
+            self.assertFalse(responses[0]["ok"])
+            self.assertIn(
+                "Unexpected production inference command", responses[0]["error"]
+            )
+
+    def test_recovery_checks_the_active_package_and_rejects_legacy_hash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_root = pathlib.Path(directory).resolve()
+            source = ROOT / "nonchiprc"
+            settings = data_root_bootstrap.load(
+                source / "config/deployment.json"
+            )
+            engine = data_root_bootstrap.sync(source, data_root, settings)
+            config_path = engine / "config/execution.json"
+            registry_path = engine / "runtime/registry.json"
+            code_path = layout.manifest_path(
+                engine, "autotraining/production_runner.py"
+            )
+            old_code = engine / "autotraining/production_runner.py"
+            for path in (config_path, registry_path, old_code):
+                path.write_bytes(b"legacy")
+            checksum = hashlib.sha256(b"legacy").hexdigest()
+            receipt = {
+                "config": str(config_path),
+                "registry": str(registry_path),
+                "config_sha256": checksum,
+                "registry_sha256": checksum,
+                "engine": {
+                    "production_runner.py": hashlib.sha256(
+                        code_path.read_bytes()
+                    ).hexdigest()
+                },
+            }
+            context = SimpleNamespace(root=engine)
+            recovery.validate_execution(context, receipt)
+            receipt["engine"]["production_runner.py"] = checksum
+            with self.assertRaisesRegex(
+                ValueError, "Recovery inference code changed"
+            ):
+                recovery.validate_execution(context, receipt)
+
+
+class AdapterLoadingTest(unittest.TestCase):
+
+    def test_loads_line_and_review_adapters_by_their_existing_names(self):
+        for name in ("apl", "ks"):
+            with self.subTest(line_adapter=name):
+                self.assertEqual(
+                    line_adapter.load({"line_adapter": name}).__name__.rsplit(
+                        ".", 1
+                    )[-1],
+                    name,
+                )
+        for name in ("apl", "apl_manual", "bak", "ks", "legacy"):
+            with self.subTest(rs_adapter=name):
+                context = SimpleNamespace(settings={"rs_adapter": name})
+                self.assertEqual(
+                    rs_adapter.load(context).__name__.rsplit(".", 1)[-1],
+                    {"legacy": "ks", "bak": "ks"}.get(name, name),
+                )
 
 
 class SiteSetupTest(unittest.TestCase):
@@ -223,7 +402,7 @@ class ChiprcProcessingTest(unittest.TestCase):
     ):
         class FakePredictor:
 
-            def infer(self, source, job_id, crop):
+            def infer(self, source, _job_id, _crop):
                 return yolo_rules.Decision(
                     source.name == "ok.jpg", "fixture", ""
                 )

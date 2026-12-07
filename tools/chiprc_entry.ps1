@@ -1,6 +1,8 @@
 param([switch]$Check)
 $ErrorActionPreference = 'Stop'
 $bundleRoot = Split-Path -Parent $PSScriptRoot
+$env:APL_BUNDLE_ROOT = $bundleRoot
+$env:PYTHONPATH = Join-Path $bundleRoot 'src'
 try {
     $runtime = Get-Content -LiteralPath (Join-Path $bundleRoot 'runtimes.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $python = [string]$runtime.chiprc_python
@@ -12,9 +14,9 @@ try {
     Push-Location (Join-Path $bundleRoot 'chiprc')
     try {
         if ($Check) {
-            & $python -B -X utf8 (Join-Path $PSScriptRoot 'check_chiprc.py')
+            & $python -B -X utf8 -m apl_autotraining.cli.check_chiprc
         } else {
-            & $python -B -u -X utf8 -m aoi_service --config (Join-Path $bundleRoot 'chiprc\config.json')
+            & $python -B -u -X utf8 -m apl_autotraining.chiprc --config (Join-Path $bundleRoot 'chiprc\config.json')
         }
         $result = $LASTEXITCODE
     } finally { Pop-Location }

@@ -20,7 +20,7 @@ set "TMP=%CD%\runtime\temp"
 set "HF_HOME=%CD%\runtime\cache\huggingface"
 set "TORCH_HOME=%CD%\runtime\cache\torch"
 set "MPLCONFIGDIR=%CD%\runtime\cache\matplotlib"
-"%KS_V9_PYTHON%" -B -u -X utf8 "%CD%\deployment\live.py" %*
+"%KS_V9_PYTHON%" -B -u -X utf8 -m apl_autotraining.nonchiprc.deployment.live %*
 set "_KS_EXIT=%ERRORLEVEL%"
 popd
 exit /b %_KS_EXIT%

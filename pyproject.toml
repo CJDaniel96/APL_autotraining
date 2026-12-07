@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "apl-autotraining"
 version = "0.1.0"
@@ -31,7 +35,6 @@ dependencies = [
 ]
 
 [tool.uv]
-package = false
 environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
 required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
 
@@ -43,6 +46,15 @@ torchvision = { index = "pytorch-cu128" }
 name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
 explicit = true
+
+[tool.setuptools]
+py-modules = ["patchcore_transforms"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"apl_autotraining.deployment" = ["engine_modules.json"]
 
 [tool.pyink]
 line-length = 80
@@ -57,4 +69,4 @@ target-version = "py312"
 extend-exclude = ["chiprc/vendor", "data"]
 
 [tool.ruff.lint]
-select = ["E702", "F"]
+select = ["E402", "E702", "F", "I"]

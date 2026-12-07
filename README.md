@@ -43,7 +43,7 @@ uv sync --locked
 
 ```powershell
 .\00_Setup_Paths.bat
-uv run --locked python -B -X utf8 tools/check_environment.py --load-models
+uv run --locked python -B -X utf8 -m apl_autotraining.cli.check_environment --load-models
 .\00_Check_All.bat
 ```
 
@@ -79,20 +79,29 @@ uv run --locked python -B -X utf8 tools/check_environment.py --load-models
 
 | 路徑 | 內容 |
 | --- | --- |
-| [`chiprc/`](chiprc/) | CHIPRC 推論服務、BOM、手動放置權重的目錄與 Ultralytics 套件。 |
-| [`nonchiprc/deployment/`](nonchiprc/deployment/) | TRI 整合、收件、人工覆判、推論調度與模型更新服務。 |
-| [`nonchiprc/autotraining/`](nonchiprc/autotraining/) | 特徵擷取、訓練、校準及推論程式。 |
-| [`assets/`](assets/) | nonCHIPRC 使用的 DINOv2 設定，以及下載或手動放入的權重。 |
-| [`tools/`](tools/) | 站點設定、環境檢查、輸出與歸檔狀態工具。 |
+| [`src/apl_autotraining/cli/`](src/apl_autotraining/cli/) | 站點設定、資產下載、環境檢查、輸出與歸檔狀態。 |
+| [`src/apl_autotraining/deployment/`](src/apl_autotraining/deployment/) | 程式同步、執行路徑與版本完整性檢查。 |
+| [`src/apl_autotraining/tri/`](src/apl_autotraining/tri/) 與 [`contracts/`](src/apl_autotraining/contracts/) | AOI 分流、TRI 結果合併及跨服務資料格式。 |
+| [`src/apl_autotraining/chiprc/`](src/apl_autotraining/chiprc/) | CHIPRC 偵測與 AOI 服務。 |
+| [`src/apl_autotraining/nonchiprc/`](src/apl_autotraining/nonchiprc/) | 收件、推論、人工覆判、訓練、模型實作與模型登錄。 |
+| [`src/apl_autotraining/storage/`](src/apl_autotraining/storage/) | 檔案寫入、快照、資料庫重試與儲存清理。 |
+| [`chiprc/`](chiprc/) 與 [`nonchiprc/`](nonchiprc/) | Windows 啟動腳本、產線設定、BOM、權重及隨附的 Ultralytics 套件。 |
+| [`assets/`](assets/) | DINOv2 設定，以及下載或手動放置的權重。 |
 
-首次安裝時，nonCHIPRC 需依現場已確認的 OK 樣本建立模型。模型、人工覆判、推論結果與執行狀態會存入 `data_root`，其中 `data_root/engine/` 是由啟動流程同步的執行目錄。更新程式時請先停止常駐服務，再保留既有 `data_root` 重新部署。
+### 升級既有站點
+
+1. 停止常駐服務，保留既有的 `deployment_site.json`、`data_root` 路徑與本機權重。
+2. 更新程式並執行 `uv sync --locked`，再執行 `00_Setup_Paths.bat`。
+3. 執行 `00_Check_All.bat`。啟動流程會將新版 Python 套件同步到 `data_root/engine/python/`，並沿用產品設定、模型登錄、SQLite 資料庫和既有輸出。先完成檢查，再重啟常駐服務。
+
+升級前可先讓推論批次處理完畢。中斷批次綁定原推論程式、設定和模型登錄的雜湊，升級後若驗證不相符，系統會保留紀錄並停止自動重播，供現場確認。
 
 ## 開發檢查
 
 在專案根目錄使用下列指令檢查第一方 Python 程式。回歸測試使用暫存目錄與替代的 CHIPRC 推論後端，可在未載入實際模型的情況下檢查 XML 發布和歸檔行為。
 
 ```powershell
-uvx pyink@26.5.1 --check tools nonchiprc chiprc/aoi_service tests
-uvx ruff@0.17.6 check tools nonchiprc chiprc/aoi_service tests
+uvx pyink@26.5.1 --check src tests
+uvx ruff@0.17.6 check src tests
 uv run --locked python -B -m unittest discover -s tests -v
 ```

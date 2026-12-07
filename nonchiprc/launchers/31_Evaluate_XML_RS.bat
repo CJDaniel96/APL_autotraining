@@ -13,9 +13,9 @@ if not exist "%KS_V9_PYTHON%" (
   exit /b 2
 )
 if "%~1"=="" (
-  "%KS_V9_PYTHON%" -B -u -X utf8 "%~dp0..\deployment\offline_xml_rs_report.py" --interactive
+  "%KS_V9_PYTHON%" -B -u -X utf8 -m apl_autotraining.nonchiprc.review.offline_xml_rs_report --interactive
 ) else (
-  "%KS_V9_PYTHON%" -B -u -X utf8 "%~dp0..\deployment\offline_xml_rs_report.py" %*
+  "%KS_V9_PYTHON%" -B -u -X utf8 -m apl_autotraining.nonchiprc.review.offline_xml_rs_report %*
 )
 set "_KS_EXIT=%ERRORLEVEL%"
 echo.

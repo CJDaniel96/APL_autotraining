@@ -125,7 +125,7 @@ wheels = [
 [[package]]
 name = "apl-autotraining"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "anomalib", marker = "platform_machine == 'AMD64' and sys_platform == 'win32'" },
     { name = "fastapi", marker = "platform_machine == 'AMD64' and sys_platform == 'win32'" },

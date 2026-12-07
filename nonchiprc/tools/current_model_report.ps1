@@ -19,11 +19,18 @@ try {
     $env:PYTHONIOENCODING = 'utf-8'
     $env:PYTHONDONTWRITEBYTECODE = '1'
     Write-Host "[32] Data: $engineRoot"
-    $script = Join-Path $programRoot 'deployment\current_model_evaluation.py'
-    if ($ForwardArgs.Count -eq 0) {
-        & $python -B -u -X utf8 $script --root $engineRoot --interactive
+    $env:APL_ENGINE_ROOT = $engineRoot
+    $env:APL_BUNDLE_ROOT = Split-Path -Parent $programRoot
+    $enginePython = Join-Path $engineRoot 'python'
+    if (Test-Path -LiteralPath $enginePython -PathType Container) {
+        $env:PYTHONPATH = $enginePython
     } else {
-        & $python -B -u -X utf8 $script --root $engineRoot @ForwardArgs
+        $env:PYTHONPATH = Join-Path $env:APL_BUNDLE_ROOT 'src'
+    }
+    if ($ForwardArgs.Count -eq 0) {
+        & $python -B -u -X utf8 -m apl_autotraining.nonchiprc.inference.current_model_evaluation --root $engineRoot --interactive
+    } else {
+        & $python -B -u -X utf8 -m apl_autotraining.nonchiprc.inference.current_model_evaluation --root $engineRoot @ForwardArgs
     }
     exit $LASTEXITCODE
 } catch {

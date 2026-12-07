@@ -22,23 +22,26 @@ try {
     $env:KS_V9_PYTHON = $python
 
     if ($env:KS_V9_DATA_MIRROR -ne '1') {
-        $bootstrap = Join-Path $root 'tools\data_root_bootstrap.py'
-        & $python -B -u -X utf8 $bootstrap $root $Entry @ForwardArgs
+        $env:APL_BUNDLE_ROOT = Split-Path -Parent $root
+        $env:PYTHONPATH = Join-Path $env:APL_BUNDLE_ROOT 'src'
+        & $python -B -u -X utf8 -m apl_autotraining.deployment.data_root_bootstrap $root $Entry @ForwardArgs
         exit $LASTEXITCODE
     }
 
+    $env:APL_ENGINE_ROOT = $root
+    $env:PYTHONPATH = Join-Path $root 'python'
+
     if ($Entry -eq 'receiver' -or $Entry -eq 'cutover') {
-        $cutover = Join-Path $root 'tools\production_cutover.py'
         if ($Entry -eq 'cutover') {
-            & $python -B -u -X utf8 $cutover @ForwardArgs
+            & $python -B -u -X utf8 -m apl_autotraining.nonchiprc.tools.production_cutover @ForwardArgs
             exit $LASTEXITCODE
         }
-        & $python -B -u -X utf8 $cutover
+        & $python -B -u -X utf8 -m apl_autotraining.nonchiprc.tools.production_cutover
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
 
     if ($Entry -eq 'control') {
-        & $python -B -u -X utf8 (Join-Path $root 'deployment\operator_console.py') --root $root @ForwardArgs
+        & $python -B -u -X utf8 -m apl_autotraining.nonchiprc.deployment.operator_console --root $root @ForwardArgs
         exit $LASTEXITCODE
     }
 
